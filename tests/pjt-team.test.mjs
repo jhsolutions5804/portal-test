@@ -1,4 +1,4 @@
-import { won, parseRate, teamsOf, teamView, summaryOf, abbr, calendarOf } from '../app/modules/pjt/team.js';
+import { resignShown, won, parseRate, teamsOf, teamView, summaryOf, abbr, calendarOf } from '../app/modules/pjt/team.js';
 import { aggregateMonth } from '../app/modules/pjt/roster-tools.js';
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('OK   ' + m); } else { fail++; console.log('FAIL ' + m); } };
 ok(won(1234567) === '1,234,567' && won(0) === '0' && won(1234.6) === '1,235' && won(NaN) === '0' && parseRate('180,000원') === 180000 && parseRate('') === 0 && parseRate(null) === 0 && parseRate('abc') === 0, '금액 표시(천 단위)·단가 입력(숫자만)');
@@ -7,6 +7,11 @@ const ADM = teamsOf(M, { admin: true });
 ok(ADM.teams.map((t) => t.leader.id).join() === 'L1,L2' && ADM.teams[0].members.map((m) => m.id).join() === 'A,B' && ADM.teams[1].members.map((m) => m.id).join() === 'C' && ADM.missing.length === 0, '★ 관리자: 재직 팀장 전체의 팀(퇴사한 팀장은 제외), 팀원은 퇴사자도 포함해 이름순');
 const LD = teamsOf(M, { teamIds: ['L2', 'ZZ', 'L1'] });
 ok(LD.teams.map((t) => t.leader.id).join() === 'L2,L1' && LD.missing.join() === 'ZZ' && teamsOf(M, { teamIds: [] }).teams.length === 0 && teamsOf(null, { admin: true }).teams.length === 0, '★ 팀장: 지정된 팀만(지정한 순서), 마스터에 없는 팀장 id 는 따로 알림');
+const RM = { L1: { name: '김팀장' }, A: { name: '재직', leaderId: 'L1' }, R1: { name: '팀장 팔월', leaderId: 'L1', resigned: true, resignedDate: '2026-08-15' }, R2: { name: '구월', leaderId: 'L1', resigned: true, resignedDate: '2026-09-30' }, R3: { name: '십이월', leaderId: 'L1', resigned: true, resignedDate: '2026-12-10' }, R4: { name: '날짜없음', leaderId: 'L1', resigned: true } };
+const ids = (ym) => teamsOf(RM, { admin: true, ym }).teams[0].members.map((m) => m.id).sort().join();
+ok(ids('2026-08') === 'A,R1,R2,R3' && ids('2026-09') === 'A,R1,R2,R3' && ids('2026-10') === 'A,R2,R3' && ids('2026-11') === 'A,R3', '★ 퇴사자는 퇴사한 달과 다음 달까지만 보임(팔월 퇴사→9월까지, 구월 퇴사→10월까지, 11월엔 둘 다 숨김, 퇴사일 없으면 숨김)');
+ok(ids('2026-12') === 'A,R3' && ids('2027-01') === 'A,R3' && ids('2027-02') === 'A' && ids('2026-06') === 'A,R1,R2,R3' && resignShown({ name: 'x' }, '2026-11') === true && resignShown({ resigned: true, resignedDate: '2026-12-31' }, '2027-01') === true && resignShown({ resigned: true, resignedDate: '2026-12-31' }, '2027-02') === false, '해 넘김(12월 퇴사→다음 해 1월까지)·지난 달 보기·재직자는 항상 보임');
+ok(teamsOf(RM, { admin: true }).teams[0].members.length === 5, 'ym 을 안 주면 거르지 않음(기존 동작 유지)');
 const PJ = [{ key: 'a', name: 'P4 Ph2 (FAB)', roster: { L1: {}, A: {} }, rows: [['2026-10-01', { L1: 1, A: 2, C: 0.5 }], ['2026-10-02', { A: 1.5, B: 1 }]] }, { key: 'b', name: 'M15X', ended: true, roster: { L1: {} }, rows: [['2026-10-01', { L1: 0.5, C: 1 }]] }];
 const AG = aggregateMonth(PJ, M);
 const V = teamView(ADM.teams, AG, { L1: { rate: 200000, err: false }, L2: { rate: null, err: true } });
