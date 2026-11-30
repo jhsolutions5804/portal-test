@@ -104,10 +104,10 @@ ok(/rpHist = hist; hist\.attach\(\);/.test(idx) && /if \(rpHist\) rpHist\.detach
 { const i = idx.indexOf("act === 'closepop'"); const seg = idx.slice(i, i + 400);
   ok(i > 0 && /await askClose\(\)\)/.test(seg) && /hist\.closeByButton\(\)/.test(seg) && /closePopup\(st\); paint\(\)/.test(seg), '★ 닫기 버튼: 확인을 거친 뒤, 쌓아 둔 기록이 있으면 되돌리고 없으면 직접 닫는다'); }
 ok(/requestClose: async \(cancel\) => \{ if \(await askClose\(cancel\)\) \{ closePopup\(st\); paint\(\); \} \}/.test(idx), '★ 뒤로 가기: 같은 확인 흐름을 거쳐 팝업만 닫는다');
-ok(/const loadDay0 = async \(\) =>/.test(idx) && /const loadDay = async \(\) => \{ await loadDay0\(\); draftApply\(\); st\.snap = JSON.stringify\(st\.form\); \};/.test(idx), '★ 하루를 읽은 직후의 폼을 기준(snap)으로 저장한다 — 모든 호출 경로(날짜 이동·취소·처음 열기)가 같은 감싸개를 쓴다');
+ok(/const loadDay0 = async \(\) =>/.test(idx) && /const loadDay = async \(\) => \{ await loadDay0\(\); await draftApply\(\); st\.snap = JSON.stringify\(st\.form\); \};/.test(idx), '★ 하루를 읽은 직후의 폼을 기준(snap)으로 저장한다 — 모든 호출 경로(날짜 이동·취소·처음 열기)가 같은 감싸개를 쓴다');
 ok(!/act === 'closepop'[^;]*st\.editing = true/.test(idx), '닫기가 수정 상태를 켜지 않는다');
 ok(/data-rp-act="draft"/.test(fs.readFileSync(new URL('../app/modules/pjt/report-view.js', import.meta.url), 'utf8')) && /act === 'draft' && st\.manage/.test(idx), '★ 임시저장: 작성 화면에 [임시저장] 버튼과 처리(관리 권한만)가 있다');
-ok(/draftClear\(\); toast\('저장했습니다\.'\)/.test(idx) && /act === 'cancel-edit'\) \{ draftClear\(\);/.test(idx), '★ 정식 저장하거나 취소하면 임시저장본을 지운다');
+ok(/await draftClear\(\); toast\('저장했습니다\.'\)/.test(idx) && /act === 'cancel-edit'\) \{ await draftClear\(\);/.test(idx), '★ 정식 저장하거나 취소하면 임시저장본을 지운다');
 ok(/jh-rpt-draft:' \+ \(me\.uid \|\| ''\) \+ ':' \+ st\.proj \+ ':' \+ st\.date/.test(idx), '★ 임시저장본은 사람·프로젝트·날짜마다 따로 보관한다');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); if (fail) process.exit(1);
