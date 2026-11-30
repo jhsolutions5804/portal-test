@@ -1,50 +1,50 @@
 /* PJT 관리(통합 새 모듈) — 설계서 docs/pjt-design.md. Ph2·Ph4·경량PJT를 한 모듈로 합친다.
  * 지금 새 화면은 "출역·공수"(근태·공수 탭) 하나다 — 구포털 PJT 메뉴에서 프로젝트를 고르면 그 아래 "👷 출역·공수 (새)" 탭으로 열린다(legacy/frame.js 의 nativeSubs, modules/index.js hostNative). 프로젝트는 화면 안에서 고르지 않는다. 나머지 탭은 만들면서 구포털 항목을 하나씩 교체한다.
  * 저장 형식은 구포털 그대로(출역 { checks }, 공수 { md }, 날짜별 문서) — 영업기획의 공수 연동·팀별 노무비가 읽는다. 경로는 adapter.js, 규칙은 attendance.js. */
-import { db, functions, httpsCallable, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, documentId, serverTimestamp } from '../../core/firebase.js?v=20261130d';
-import { esc, toast } from '../../core/ui.js?v=20261130d';
-import { confirmDialog } from '../../core/dialog.js?v=20261130d';
-import { pathsFor, featuresOf, defaultMandayOf, isDateKey } from './adapter.js?v=20261130d';
-import { applyManday, applyAdjust, applyAllManday, toggleCheck, toggleAll, canWorkOn, hasManday, cumulativeByWorker, recentTotals, monthSheet, appToday, shiftDate, clampManday } from './attendance.js?v=20261130d';
-import { visibleProjects } from './projects.js?v=20261130d';
-import { cleanRole, rolePatch } from '../../shared/career.js?v=20261130d';
-import { loadHolidays } from '../../shared/holidays.js?v=20261130d';
-import { attendHtml, dayWorkers } from './attend-view.js?v=20261130d';
-import { normalizeDay, stateAt, cellState, keyOf, stagesOf } from './progress.js?v=20261130d';
-import { structureFor, planSave } from './structure-store.js?v=20261130d';
-import { toRuntime, diffStructure, hasChanges, impactOf, validateStructure, setPpt, setFeature, addStage, removeStage, moveStage, toggleInstall, addGroup, renameGroup, removeGroup, addItems, removeItem, parseItemList } from './structure.js?v=20261130d';
-import { progressHtml } from './progress-view.js?v=20261130d';
-import { diffText } from './structure-view.js?v=20261130d';
-import { activeWorkersForDate } from './attendance.js?v=20261130d';
-import { buildDeck, loadPptxGen } from './progress-ppt.js?v=20261130d';
-import { buildWeekly } from './weekly-ppt.js?v=20261130d';
-import { boxFromGesture, normalizeSizes, cleanBox, withPoint, withoutPoint, remapByOrder, unmatchedKeys, snapToTuesday, weekNo, weekRange } from './layout.js?v=20261130d';
-import { fileToDataUrl, imageInfo } from './image-tools.js?v=20261130d';
-import { layoutEditorHtml } from './layout-view.js?v=20261130d';
-import { scheduleHtml } from './schedule-view.js?v=20261130d';
-import { reportHtml } from './report-view.js?v=20261130d';
-import { runReportLog } from '../../shared/pjt-log.js?v=20261130d';
-import { isDirty, openPopup, closePopup, createPopupHistory } from './report-popup.js?v=20261130d'; // 공사일보 폰 폭 팝업(대표님 2026-10-19)
-import { homeHtml } from './home-view.js?v=20261130d';
-import { settingsHtml } from './settings-view.js?v=20261130d';
-import { formOf as settingsFormOf, buildData as settingsBuild, changedFields, endText, parseDefaultManday } from './settings.js?v=20261130d';
-import { dday, monthMandayTotal, latestReports } from './home.js?v=20261130d';
-import { calcAll } from './progress.js?v=20261130d';
-import { fromStored, toStored, totalOf, attendanceSummary, autoContent, docHtml, docTitle, isLegacyDoc, dateText, WORK_SHIFTS, authorLabel, normalizeEquip, withEditor } from './report.js?v=20261130d';
-import { itemsForKey, buildDoc, formOf, detectCat, addDays, weekDays, isKey } from './schedule.js?v=20261130d';
+import { db, functions, httpsCallable, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, documentId, serverTimestamp } from '../../core/firebase.js?v=20261130e';
+import { esc, toast } from '../../core/ui.js?v=20261130e';
+import { confirmDialog } from '../../core/dialog.js?v=20261130e';
+import { pathsFor, featuresOf, defaultMandayOf, isDateKey } from './adapter.js?v=20261130e';
+import { applyManday, applyAdjust, applyAllManday, toggleCheck, toggleAll, canWorkOn, hasManday, cumulativeByWorker, recentTotals, monthSheet, appToday, shiftDate, clampManday } from './attendance.js?v=20261130e';
+import { visibleProjects } from './projects.js?v=20261130e';
+import { cleanRole, rolePatch } from '../../shared/career.js?v=20261130e';
+import { loadHolidays } from '../../shared/holidays.js?v=20261130e';
+import { attendHtml, dayWorkers } from './attend-view.js?v=20261130e';
+import { normalizeDay, stateAt, cellState, keyOf, stagesOf } from './progress.js?v=20261130e';
+import { structureFor, planSave } from './structure-store.js?v=20261130e';
+import { toRuntime, diffStructure, hasChanges, impactOf, validateStructure, setPpt, setFeature, addStage, removeStage, moveStage, toggleInstall, addGroup, renameGroup, removeGroup, addItems, removeItem, parseItemList } from './structure.js?v=20261130e';
+import { progressHtml } from './progress-view.js?v=20261130e';
+import { diffText } from './structure-view.js?v=20261130e';
+import { activeWorkersForDate } from './attendance.js?v=20261130e';
+import { buildDeck, loadPptxGen } from './progress-ppt.js?v=20261130e';
+import { buildWeekly } from './weekly-ppt.js?v=20261130e';
+import { boxFromGesture, normalizeSizes, cleanBox, withPoint, withoutPoint, remapByOrder, unmatchedKeys, snapToTuesday, weekNo, weekRange } from './layout.js?v=20261130e';
+import { fileToDataUrl, imageInfo } from './image-tools.js?v=20261130e';
+import { layoutEditorHtml } from './layout-view.js?v=20261130e';
+import { scheduleHtml } from './schedule-view.js?v=20261130e';
+import { reportHtml } from './report-view.js?v=20261130e';
+import { runReportLog } from '../../shared/pjt-log.js?v=20261130e';
+import { isDirty, openPopup, closePopup, createPopupHistory } from './report-popup.js?v=20261130e'; // 공사일보 폰 폭 팝업(대표님 2026-10-19)
+import { homeHtml } from './home-view.js?v=20261130e';
+import { settingsHtml } from './settings-view.js?v=20261130e';
+import { formOf as settingsFormOf, buildData as settingsBuild, changedFields, endText, parseDefaultManday } from './settings.js?v=20261130e';
+import { dday, monthMandayTotal, latestReports } from './home.js?v=20261130e';
+import { calcAll } from './progress.js?v=20261130e';
+import { fromStored, toStored, totalOf, attendanceSummary, autoContent, docHtml, docTitle, isLegacyDoc, dateText, WORK_SHIFTS, authorLabel, normalizeEquip, withEditor } from './report.js?v=20261130e';
+import { itemsForKey, buildDoc, formOf, detectCat, addDays, weekDays, isKey } from './schedule.js?v=20261130e';
 
-export { mountRoster } from './roster-index.js?v=20261130d';
-export { mountEnded } from './overview-index.js?v=20261130d';
-export { mountTeam } from './team-index.js?v=20261130d';
-import { mountOverview, notifyPjtChanged } from './overview-index.js?v=20261130d';
-import { installFilesDock as installDock } from './files-drawer.js?v=20261130d';
-import { syncWithNote } from './daily-note.js?v=20261130d';
-import { logHtml } from './log-view.js?v=20261130d';
-import { createLogPanel } from './log-panel.js?v=20261130d';
-import { monthlyHtml, printHtml } from './monthly-view.js?v=20261130d';
-import { ckParseNames, ckRowsFrom, ckCheck, ckMove, ckPayload, ckDirty } from './closeout.js?v=20261130d';
-import { hasMoney as lgHasMoney, hasPersonal as lgHasPersonal, friendlyError as lgFriendlyError } from '../../shared/pjt-log.js?v=20261130d';
-import { printWithTitle } from '../../shared/print-title.js?v=20261130d';
+export { mountRoster } from './roster-index.js?v=20261130e';
+export { mountEnded } from './overview-index.js?v=20261130e';
+export { mountTeam } from './team-index.js?v=20261130e';
+import { mountOverview, notifyPjtChanged } from './overview-index.js?v=20261130e';
+import { installFilesDock as installDock } from './files-drawer.js?v=20261130e';
+import { syncWithNote } from './daily-note.js?v=20261130e';
+import { logHtml } from './log-view.js?v=20261130e';
+import { createLogPanel } from './log-panel.js?v=20261130e';
+import { monthlyHtml, printHtml } from './monthly-view.js?v=20261130e';
+import { ckParseNames, ckRowsFrom, ckCheck, ckMove, ckPayload, ckDirty } from './closeout.js?v=20261130e';
+import { hasMoney as lgHasMoney, hasPersonal as lgHasPersonal, friendlyError as lgFriendlyError } from '../../shared/pjt-log.js?v=20261130e';
+import { printWithTitle } from '../../shared/print-title.js?v=20261130e';
 export const manifest = { id: 'pjt', order: 40, title: 'PJT 관리', icon: '🏗️', defaultHash: '#/pjt/attend', perm: (me) => !!me && me.admin === true };
 export async function mount(root) { root.innerHTML = '<div class="jh-empty">PJT 화면은 구포털 틀 안의 메뉴로 열립니다.</div>'; }
 const pushHash = (h) => { if (location.hash === h) return; try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } };
@@ -455,7 +455,13 @@ export async function mountReport(root, route, ctx) {
     const [att, nc] = await Promise.all([attSummary(st.date), newChecks(st.date)]);   // 저장된 일보가 없으면 그날의 공정 체크와 출역·공수로 미리 채운다
     st.form = { legacy: false, author: authorLabel(me), checkIn: '', checkOut: '', shift: '', equipText: '', content: autoContent(st.structure, nc), tomorrow: '', headcount: att.headcount, manday: att.manday, mandayTotal: att.mandayTotal, equip: [], eqNo: {}, eqHrs: {}, note: '' };
   };
-  const loadDay = async () => { await loadDay0(); st.snap = JSON.stringify(st.form); }; // 하루를 읽은 직후의 폼을 기준으로 저장 — 닫을 때 입력 중인 내용이 있는지 비교(날짜 이동·취소·처음 열기 모두 이 감싸개를 거친다)
+  /* 임시저장(대표님 2026-11-30): 이 기기·브라우저에 보관(서버 저장 아님) — 사람·프로젝트·날짜마다 따로, 정식 저장하면 지운다. 같은 날 일보를 다시 열면 임시저장본이 폼에 덮여 들어온다 */
+  const draftKey = () => 'jh-rpt-draft:' + (me.uid || '') + ':' + st.proj + ':' + st.date;
+  const draftGet = () => { try { const v = JSON.parse(localStorage.getItem(draftKey()) || 'null'); return v && v.form ? v : null; } catch (e) { return null; } };
+  const draftSet = () => { try { const at = new Date().toISOString(); localStorage.setItem(draftKey(), JSON.stringify({ at, form: st.form })); st.draftAt = at; return true; } catch (e) { return false; } };
+  const draftClear = () => { try { localStorage.removeItem(draftKey()); } catch (e) { /* 저장소를 못 쓰면 무시 */ } st.draftAt = null; };
+  const draftApply = () => { st.draftAt = null; const d = draftGet(); if (!d || !st.form || st.form.legacy || d.form.legacy) return; st.form = Object.assign({}, st.form, d.form); st.draftAt = d.at || ''; if (st.exists) st.editing = true; };   // 이미 작성된 일보도 임시저장본이 있으면 수정 화면으로 연다
+  const loadDay = async () => { await loadDay0(); draftApply(); st.snap = JSON.stringify(st.form); }; // 하루를 읽은 직후의 폼을 기준으로 저장 — 닫을 때 입력 중인 내용이 있는지 비교(날짜 이동·취소·처음 열기 모두 이 감싸개를 거친다)
   try { await loadStructureR(); await loadList(); await loadDay(); st.ready = true; } catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">불러오지 못했습니다: ' + esc((e && (e.code || e.message)) || '') + '</div>'; return; }
   paint();
   const go = async (d) => { if (!isKey(d)) return; st.date = d; const [y, m] = d.split('-').map(Number); st.month = { y, m: m - 1 }; pushHash('#/pjt/' + st.proj + '/report/' + d); st.ready = false; paint(); try { await loadDay(); } catch (e) { toast('불러오기 실패: ' + ((e && (e.code || e.message)) || '')); } st.ready = true; paint(); };
@@ -473,7 +479,7 @@ export async function mountReport(root, route, ctx) {
     readForm(); if (st.busy) return; st.busy = true;
     try {
       if (st.exists) st.form.editors = withEditor(st.form.editors, st.form.author, authorLabel(me), new Date().toISOString());   // 이미 있는 일보를 최초 작성자가 아닌 사람이 고치면 수정자로 기록
-      const doc0 = toStored(st.form, st.ctx); await setDoc(doc(db, P.reports, st.date), Object.assign({}, doc0, { updatedAt: serverTimestamp(), savedAt: serverTimestamp() }), { merge: true }); st.dates.add(st.date); st.exists = true; st.editing = false; st.form.legacy = false; toast('저장했습니다.');   // 저장하면 다시 인쇄 미리보기 모양으로
+      const doc0 = toStored(st.form, st.ctx); await setDoc(doc(db, P.reports, st.date), Object.assign({}, doc0, { updatedAt: serverTimestamp(), savedAt: serverTimestamp() }), { merge: true }); st.dates.add(st.date); st.exists = true; st.editing = false; st.form.legacy = false; draftClear(); toast('저장했습니다.');   // 저장하면 다시 인쇄 미리보기 모양으로
       const note = await syncWithNote(doc0.content, () => (ctx && ctx.syncDaily ? ctx.syncDaily(doc0) : defaultSync(doc0))); if (note) toast('저장했습니다. ' + note);   // 모든 프로젝트가 저장하면 전자결재 업무일지도 만든다 — 연동 실패는 일보 저장을 막지 않고, 결과(상신·임시저장·실패 이유)는 화면에 알린다(C3: 이전에는 조용히 넘어가 원인을 알 수 없었음)
     } catch (e) { toast('저장 실패: ' + ((e && (e.code || e.message)) || '')); }
     st.busy = false; paint();
@@ -498,7 +504,8 @@ export async function mountReport(root, route, ctx) {
   if (act === 'closeprev') { st.preview = false; paint(); return; } if (act === 'preview') { readForm(); st.preview = true; paint(); return; } if (act === 'print') { readForm(); printDoc(docHtml(st.form, st.ctx), docTitle(st.date, st.label)); return; }
     if (act === 'upgrade' && st.manage) { st.form.legacy = false; st.form.equipText = ''; st.editing = true; paint(); return; }
     if (act === 'edit' && st.manage) { st.editing = true; paint(); return; }   // 작성 완료된 일보: [수정]을 눌러야 수정 화면
-    if (act === 'cancel-edit') { await loadDay(); st.editing = false; paint(); return; }   // 고치던 내용을 버리고 저장된 일보를 다시 보여 준다
+    if (act === 'draft' && st.manage) { readForm(); if (draftSet()) { st.snap = JSON.stringify(st.form); toast('임시저장했습니다. (이 기기에 보관 — 정식 저장은 [저장])'); } else toast('임시저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); paint(); return; }
+    if (act === 'cancel-edit') { draftClear(); await loadDay(); st.editing = false; paint(); return; }   // 고치던 내용을 버리고 저장된 일보를 다시 보여 준다
     if (act === 'addeq' && st.manage) { readForm(); const inp = body.querySelector('[data-rp-eqin]'); const v = inp ? inp.value.trim() : ''; if (v && st.form.equip.indexOf(v) === -1) st.form.equip.push(v); paint(); return; } if (act === 'save' && st.manage) { await save(); return; }
     if (act === 'att' && st.manage) { readForm(); const a = await attSummary(st.date); st.form.headcount = a.headcount; st.form.manday = a.manday; st.form.mandayTotal = a.mandayTotal; toast('출역·공수에서 불러왔습니다(' + a.headcount + '명, 합계 ' + a.mandayTotal + '공수).'); paint(); return; }
     if (act === 'auto' && st.manage) { readForm(); const text = autoContent(st.structure, await newChecks(st.date)); if (!text) { toast('이 날짜에 체크된 공정 항목이 없습니다.'); return; } if (st.form.content.trim()) { const ok = await confirmDialog({ title: '자동 채우기', body: '금일 작업에 쓴 내용을 공정 체크 내용으로 바꿉니다. 바꿀까요?', confirmLabel: '바꾸기' }); if (!ok.ok) return; } st.form.content = text; paint(); }
@@ -545,7 +552,7 @@ export async function mountSettings(root, route, ctx) {
   const P = pathsFor(st.proj); st.label = st.projects.find((p) => p.key === st.proj).label; if (!st.admin) { paint(); return; }
   const ref = doc(db, P.settings.col, P.settings.id);
   const load = async () => { const s = await getDoc(ref); st.doc = s.exists() ? s.data() : {}; st.form = settingsFormOf(st.doc); st.ended = st.doc.status === 'ended'; st.mandayText = defaultMandayOf(st.doc) == null ? '' : String(defaultMandayOf(st.doc)); };
-  const mountPpt = (box) => { Promise.resolve().then(async () => { const mp = (ctx && ctx.mountParticipants) || (await import('../../shared/pjt-participants.js?v=20261130d')).mountParticipants; await mp(box, { db, id: P.settings.id, me: { uid: me.uid } }); }).catch((e) => { box.innerHTML = '<div class="jh-field__hint">참여자 지정 구역을 불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; }); };
+  const mountPpt = (box) => { Promise.resolve().then(async () => { const mp = (ctx && ctx.mountParticipants) || (await import('../../shared/pjt-participants.js?v=20261130e')).mountParticipants; await mp(box, { db, id: P.settings.id, me: { uid: me.uid } }); }).catch((e) => { box.innerHTML = '<div class="jh-field__hint">참여자 지정 구역을 불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; }); };
   try { await load(); st.ready = true; } catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">설정을 불러오지 못했습니다: ' + esc((e && (e.code || e.message)) || '') + '</div>'; return; }
   paint();
   const readForm = () => { body.querySelectorAll('[data-st-f]').forEach((el) => { st.form[el.getAttribute('data-st-f')] = el.value; }); };

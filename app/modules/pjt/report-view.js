@@ -1,8 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261130d';
-import { holidayName } from '../../shared/holidays.js?v=20261130d';
-import { monthGrid, dowOf } from './schedule.js?v=20261130d';
-import { WORK_SHIFTS, shiftOf, EQUIPS, docHtml, dateText, totalOf, fmtAt, docTitle } from './report.js?v=20261130d';
-import { CATEGORIES, reportLogState } from '../../shared/pjt-log.js?v=20261130d';
+import { esc } from '../../core/ui.js?v=20261130e';
+import { holidayName } from '../../shared/holidays.js?v=20261130e';
+import { monthGrid, dowOf } from './schedule.js?v=20261130e';
+import { WORK_SHIFTS, shiftOf, EQUIPS, docHtml, dateText, totalOf, fmtAt, docTitle } from './report.js?v=20261130e';
+import { CATEGORIES, reportLogState } from '../../shared/pjt-log.js?v=20261130e';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const hrs = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')), mins = ['00', '10', '20', '30', '40', '50'];
 const split = (t) => { const [h, m] = String(t || '').split(':'); return t ? { h: (h || '00').padStart(2, '0'), m: String(Math.floor((parseInt(m, 10) || 0) / 10) * 10).padStart(2, '0') } : { h: '', m: '' }; };
@@ -32,7 +32,7 @@ function formHtml(st) {
     + row('투입 인원 · 공수', '(출역·공수 탭 값으로 자동 채움 · 고칠 수 있음)', '<div class="jh-pjt__bar"><span class="jh-plan__line"><button type="button" class="jh-btn" data-variant="ghost" data-rp-hc="-1"' + dis + ' aria-label="인원 감소">−</button><strong data-rp-hc-val>' + (parseInt(f.headcount, 10) || 0) + '</strong><span>명</span><button type="button" class="jh-btn" data-variant="ghost" data-rp-hc="1"' + dis + ' aria-label="인원 증가">＋</button></span><span class="jh-plan__line"><span class="jh-field__hint">1인당</span><input class="jh-input jh-pjt__mdin" inputmode="decimal" data-rp-f="manday" value="' + (f.manday ? Number(f.manday).toFixed(1) : '') + '" placeholder="0.0"' + dis + '><span class="jh-field__hint">공수 → 합계</span><strong data-rp-total>' + total.toFixed(1) + '</strong></span><button type="button" class="jh-btn" data-variant="ghost" data-rp-act="att"' + (ro ? ' disabled' : '') + '>출역·공수에서 다시 불러오기</button></div>')
     + row('사용 장비', '(지게차·크레인은 둘 다 고를 수 있고, 누르면 바로 옆에 차량번호와 사용 시간 칸이 나옵니다)', '<div class="jh-pjt__cats jh-pjt__eqrow">' + eqBtns + '</div>' + (chips ? '<div class="jh-pjt__chips">' + chips + '</div>' : '') + (ro ? '' : '<div class="jh-pjt__bar"><span class="jh-plan__line"><input class="jh-input" data-rp-eqin placeholder="그 밖의 장비 직접 입력 (선택)"><button type="button" class="jh-btn" data-variant="secondary" data-rp-act="addeq">추가</button></span></div>'))
     + row('특이사항', '', '<textarea class="jh-input" rows="3" data-rp-f="note" placeholder="안전·품질·민원 등 특이사항"' + dis + '>' + esc(f.note) + '</textarea>')
-    + '<div class="jh-pjt__bar"><button type="button" class="jh-btn" data-variant="secondary" data-rp-act="preview">미리보기</button><span class="jh-plan__line">' + (st.exists ? '<button type="button" class="jh-btn" data-variant="ghost" data-rp-act="cancel-edit">취소</button>' : '') + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="print">PDF·인쇄</button>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-rp-act="save">저장</button>' : '') + '</span></div></div></section>';
+    + '<div class="jh-pjt__bar"><button type="button" class="jh-btn" data-variant="secondary" data-rp-act="preview">미리보기</button><span class="jh-plan__line">' + (st.exists ? '<button type="button" class="jh-btn" data-variant="ghost" data-rp-act="cancel-edit">취소</button>' : '') + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="print">PDF·인쇄</button>' + (st.manage ? (st.draftAt ? '<span class="jh-field__hint">임시저장 ' + esc(fmtAt(st.draftAt)) + '</span>' : '') + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="draft">임시저장</button><button type="button" class="jh-btn" data-variant="primary" data-rp-act="save">저장</button>' : '') + '</span></div></div></section>';
 }
 /** 작성 완료된 일보: 인쇄(PDF) 미리보기처럼 문서 모양으로 보여 주고, [수정]을 눌러야 수정 화면으로 간다 */
 /** 조회 화면의 "이력으로 올리기" — 특이사항(새 양식 note·옛 양식 remarks 를 fromStored 가 note 로 환산)을 프로젝트 이력 1건으로 올린다. 서버가 저장된 일보를 읽어 만들므로 저장된 일보의 조회 화면에만 둔다(수정·새 일보 화면에는 없음).
