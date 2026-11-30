@@ -487,6 +487,8 @@
 /* PJT 자료 패널(SharePoint 파일 패널) 안쪽 — 틀(도킹 자리)은 셸 CSS(.jh-dock). */
 .jh-fp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-bottom: var(--u-1) solid var(--c-line); }
 .jh-fp__headbtns { display: inline-flex; gap: var(--sp-2); }
+.jh-fp__pick { padding: var(--sp-2) var(--sp-4); border-bottom: var(--u-1) solid var(--c-line); }
+.jh-fp__pick select { width: 100%; }
 .jh-fp__body { flex: 1; overflow: auto; padding: var(--sp-3) var(--sp-4); }
 .jh-fp__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-3); font-size: var(--fs-sm); color: var(--c-ink-2); }
 .jh-fp__crumb, .jh-fp__dir { background: none; border: 0; padding: 0; color: var(--c-primary); cursor: pointer; font: inherit; text-align: left; text-decoration: underline; }

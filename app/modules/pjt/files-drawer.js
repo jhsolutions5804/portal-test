@@ -2,7 +2,7 @@
  *  · 셸(core/shell.js)의 오른쪽 도킹 영역에 고정되고, 상단 바의 📁 버튼으로 숨기고 보인다(선택은 localStorage 에 기억). 1500px 이상에서는 본문이 비켜 고정 열처럼, 좁으면 위에 덮는다. 900px 미만(모바일)에서는 쓰지 않는다.
  *  · 화면(작업 탭)에 붙이지 않는다: 작업 탭은 화면을 지우지 않고 숨겼다 다시 보여 주므로 화면 안에 붙은 패널은 다시 붙지 않아 사라졌다. 이 모듈이 hashchange 를 직접 듣고 프로젝트 주소(#/pjt/<프로젝트>/<탭>)일 때만 켠다.
  *  · 이 파일은 Firebase 를 가져오지 않는다(서버 호출은 deps.callFiles 로 받음 — 시험 가능). 서버가 준 값은 모두 이스케이프하고, 웹/앱 열기 주소는 https 일 때만 쓴다. */
-import { esc } from '../../core/ui.js?v=20261127g';
+import { esc } from '../../core/ui.js?v=20261130a';
 
 const TABS = ['home', 'schedule', 'progress', 'attend', 'report', 'settings'];
 const RESERVED = TABS.concat(['ended', 'roster']);
@@ -58,8 +58,14 @@ function bodyHtml(st) {
       + (st.folderUrl && /^https:\/\//.test(st.folderUrl) && (st.kind !== 'pjt' || st.isAdmin) ? '<div class="jh-fp__foot"><a class="jh-btn" data-variant="secondary" href="' + esc(st.folderUrl) + '" target="_blank" rel="noopener noreferrer">SharePoint에서 폴더 열기</a></div>' : '');
   }
 }
+/** 다른 프로젝트 자료도 업무 참고용으로 볼 수 있게 — PJT 패널에서 폴더가 연결된 프로젝트가 둘 이상일 때만 선택 상자를 보인다 */
+function pickHtml(st) {
+  const ps = st.kind === 'pjt' && Array.isArray(st.projects) ? st.projects : []; if (ps.length < 2) return '';
+  const hasCur = ps.some((x) => x.id === st.proj);
+  return '<div class="jh-fp__pick"><select class="jh-select" data-fp-pick aria-label="프로젝트 선택">' + (hasCur ? '' : '<option value="' + esc(st.proj) + '" selected>(현재 프로젝트)</option>') + ps.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === st.proj ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></div>';
+}
 export function drawerHtml(st) {
-  return '<div class="jh-fp__head"><strong>📁 ' + esc(st.title || 'PJT 자료') + '</strong><span class="jh-fp__headbtns"><button type="button" class="jh-btn" data-variant="secondary" data-fp="refresh" aria-label="새로고침">↻</button><button type="button" class="jh-btn" data-variant="secondary" data-fp="close" aria-label="패널 숨기기" title="패널 숨기기">»</button></span></div><div class="jh-fp__body">' + bodyHtml(st) + '</div>';
+  return '<div class="jh-fp__head"><strong>📁 ' + esc(st.title || 'PJT 자료') + '</strong><span class="jh-fp__headbtns"><button type="button" class="jh-btn" data-variant="secondary" data-fp="refresh" aria-label="새로고침">↻</button><button type="button" class="jh-btn" data-variant="secondary" data-fp="close" aria-label="패널 숨기기" title="패널 숨기기">»</button></span></div>' + pickHtml(st) + '<div class="jh-fp__body">' + bodyHtml(st) + '</div>';
 }
 /** 오류 문구: 서버가 한글로 준 메시지(권한 없음·설정 확인 등)는 그대로, SDK 가 만든 일반 코드(함수가 아직 배포되지 않았거나 닿지 않음 등)는 실제 상황에 맞는 안내로 바꾼다 */
 const errText = (e) => { const m = e && e.message ? String(e.message) : ''; if (/알 수 없는 요청/.test(m)) return '서버 함수가 아직 최신 버전이 아닙니다(배포 필요). 관리자에게 알려 주세요.'; if (/[가-힣]/.test(m)) return m.slice(0, 200); const code = String((e && e.code) || '').replace(/^functions\//, ''); if (code === 'unauthenticated') return '로그인이 만료됐습니다. 다시 로그인해 주세요.'; return '서버의 SharePoint 연결 기능에 닿지 못했습니다(아직 배포되지 않았거나 일시적인 문제입니다). 관리자에게 알려 주세요.'; };
@@ -74,6 +80,8 @@ export function installFilesDock(host, me, deps) {
   const readPref = () => { try { const v = store && store.getItem(PREF_KEY); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } };
   const savePref = (v) => { try { if (store) store.setItem(PREF_KEY, v ? '1' : '0'); } catch (e) { /* 저장 못 해도 이번 화면에서는 동작 */ } };
   let pref = readPref(), seq = 0, disposed = false; const st = { isAdmin, linking: '', notice: '', kind: 'pjt', proj: '', title: 'PJT 자료', rootLabel: '프로젝트 폴더', open: false, status: 'idle', path: [], items: [], folderUrl: '', truncated: false, error: '' };
+  /** 프로젝트 선택 목록은 한 번만 받는다(실패하면 선택 상자 없이 현재 프로젝트만) */
+  async function loadProjects() { if (st.projects !== undefined) return; st.projects = null; try { const r = await call({ action: 'projects' }); st.projects = r && r.ok && Array.isArray(r.projects) ? r.projects : null; if (!disposed && st.open) render(); } catch (e) { st.projects = null; } }
   const render = () => { host.el.innerHTML = drawerHtml(st); };
   const apply = (r) => { if (!r || r.ok !== true) { st.status = 'error'; st.error = '불러오지 못했습니다.'; return; } if (r.configured === false) st.status = 'notConfigured'; else if (r.mapped === false) st.status = 'unmapped'; else if (r.missing) st.status = 'missing'; else { st.status = 'ok'; st.items = Array.isArray(r.items) ? r.items : []; st.folderUrl = typeof r.folderUrl === 'string' ? r.folderUrl : ''; st.truncated = !!r.truncated; } };
   async function load() { const my = ++seq; st.status = 'loading'; st.error = ''; st.notice = ''; st.linking = ''; render(); try { const r = await call(st.kind === 'module' ? { action: 'listModule', moduleId: st.proj, path: st.path.join('/') } : { action: 'list', pjtId: st.proj, path: st.path.join('/') }); if (my !== seq || disposed) return; apply(r); } catch (e) { if (my !== seq || disposed) return; st.status = 'error'; st.error = errText(e); } render(); }
@@ -84,7 +92,7 @@ export function installFilesDock(host, me, deps) {
     if (disposed) return; const tg = width() >= 900 ? dockTargetFromHash(win.location.hash) : null; const proj = tg && canSeeDock(m, tg) ? tg.key : '';
     if (!proj) { off(); return; }   // 대상 화면이 아니거나 권한이 없음: 숨기기만 한다(상태는 그대로 — 같은 대상으로 돌아오면 이어서 쓴다)
     host.toggle.hidden = false;
-    if (proj !== st.proj || tg.kind !== st.kind) { st.kind = tg.kind; st.title = tg.title; st.rootLabel = tg.rootLabel; st.proj = proj; st.path = []; st.items = []; st.status = 'idle'; st.folderUrl = ''; st.truncated = false; st.error = ''; seq++; }   // 다른 프로젝트: 맨 위 폴더부터, 진행 중이던 응답은 무효
+    if (proj !== st.hashProj || tg.kind !== st.kind) { st.hashProj = proj; st.kind = tg.kind; st.title = tg.title; st.rootLabel = tg.rootLabel; st.proj = proj; st.path = []; st.items = []; st.status = 'idle'; st.folderUrl = ''; st.truncated = false; st.error = ''; seq++; if (tg.kind === 'pjt') loadProjects(); }   // 다른 프로젝트: 맨 위 폴더부터, 진행 중이던 응답은 무효
     st.open = pref === null ? width() >= 1500 : pref; paint();
   }
   const setOpen = (v) => { pref = !!v; savePref(pref); sync(); const f = pref ? host.el.querySelector('[data-fp="close"]') : host.toggle; if (f && f.focus) f.focus(); };
@@ -96,6 +104,7 @@ export function installFilesDock(host, me, deps) {
     } catch (e) { if (my !== seq || disposed) return; st.notice = errText(e); }
     st.linking = ''; render();
   }
+  const onPick = (ev) => { const t = ev.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-fp-pick')) return; const v = String(t.value || ''); if (!v || v === st.proj) return; st.proj = v; st.path = []; st.items = []; st.folderUrl = ''; st.truncated = false; st.error = ''; seq++; load(); };
   const onToggle = () => setOpen(!st.open);
   const onPanel = (ev) => { const t = ev.target; if (!t || !t.closest) return; const b = t.closest('[data-fp],[data-fp-open],[data-fp-crumb],[data-fp-link]'); if (!b || !host.el.contains(b)) return;
     if (b.hasAttribute('data-fp-open')) { const it = st.items[Number(b.getAttribute('data-fp-open'))]; if (it && it.isFolder) { st.path = st.path.concat(it.name); load(); } return; }
@@ -103,7 +112,7 @@ export function installFilesDock(host, me, deps) {
     if (b.hasAttribute('data-fp-crumb')) { const n = Number(b.getAttribute('data-fp-crumb')); if (n >= 0 && n <= st.path.length) { st.path = st.path.slice(0, n); load(); } return; }
     const a = b.getAttribute('data-fp'); if (a === 'close') setOpen(false); else if (a === 'refresh') load(); };
   const onKey = (ev) => { if (ev.key === 'Escape' && st.open) setOpen(false); };
-  host.toggle.addEventListener('click', onToggle); host.el.addEventListener('click', onPanel); host.el.addEventListener('keydown', onKey); win.addEventListener('hashchange', sync); win.addEventListener('resize', sync);
-  function dispose() { if (disposed) return; disposed = true; host.toggle.removeEventListener('click', onToggle); host.el.removeEventListener('click', onPanel); host.el.removeEventListener('keydown', onKey); win.removeEventListener('hashchange', sync); win.removeEventListener('resize', sync); off(); host.el.innerHTML = ''; }
+  host.toggle.addEventListener('click', onToggle); host.el.addEventListener('click', onPanel); host.el.addEventListener('change', onPick); host.el.addEventListener('keydown', onKey); win.addEventListener('hashchange', sync); win.addEventListener('resize', sync);
+  function dispose() { if (disposed) return; disposed = true; host.toggle.removeEventListener('click', onToggle); host.el.removeEventListener('click', onPanel); host.el.removeEventListener('change', onPick); host.el.removeEventListener('keydown', onKey); win.removeEventListener('hashchange', sync); win.removeEventListener('resize', sync); off(); host.el.innerHTML = ''; }
   sync(); return { st, sync, setOpen, dispose };
 }

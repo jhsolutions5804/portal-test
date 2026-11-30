@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261127g';
-import { fmtTel, telHref, mailHref } from './logic.js?v=20261127g';
-import { renderMarkdown } from '../../shared/markdown.js?v=20261127g';
+import { esc } from '../../core/ui.js?v=20261130a';
+import { fmtTel, telHref, mailHref } from './logic.js?v=20261130a';
+import { renderMarkdown } from '../../shared/markdown.js?v=20261130a';
 
 export function orgHtml(groups, total, query) {
   const body = groups.length ? groups.map((g) => '<section class="jh-card jh-company__dept"><div class="jh-panel__head"><h3>📂 ' + esc(g.dept) + '</h3><span class="jh-chip">' + g.people.length + '명</span></div><div class="jh-company__people">' +
