@@ -3,7 +3,7 @@
  * 포털에 없거나 동명이인이면 반영하지 않고 목록으로 표시) ④반영 전 미리보기. 저장 모양은 관리자 입력과 같다(buildAttRecord).
  * 파일에서 확인한 읽기 규칙: 시각은 H:MM·HH:MM(·HH:MM:SS) 혼재, 퇴근 칸의 "+HH:MM" 은 다음 날 퇴근(야간 근무) — 포털은 시작한 날짜 하나에 checkIn·checkOut(출근보다 이르거나 같으면 익일)로 저장한다.
  * 캡스의 기본·연장·총합·인정 칸과 근무일명칭은 쓰지 않는다(근무시간은 포털 규칙으로 다시 계산). */
-import { buildAttRecord, attKey } from './attendance.js?v=20261130f';
+import { buildAttRecord, attKey } from './attendance.js?v=20261130g';
 export const CAPS_TOL_MIN = 10; // 이 이내 차이는 같은 값으로 본다
 const pad2 = (n) => String(n).padStart(2, '0');
 const isoOk = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d; };
@@ -80,7 +80,7 @@ export function buildCapsPlan({ records, workers, existing, from, to, today }) {
       if (clearable) { items.push(Object.assign(base, { status, write: true, cleared: true, after: { in: e.checkIn || '', out: e.checkOut || '', brk: Number.isInteger(e.breakMinutes) ? e.breakMinutes : '', hours: Number(e.workHours) || 0 }, data: Object.assign({}, CLEAR) })); return; }   // 시각은 같고 확인 필요 표시만 푼다
       items.push(Object.assign(base, { status, write: false, after: null })); return;
     }
-    const r = buildAttRecord(w.id, w.name, rec.date, { checkIn: nIn, checkOut: nOut, breakMinutes: e && Number.isInteger(e.breakMinutes) ? e.breakMinutes : '', isBusinessTrip: !!(e && e.isBusinessTrip), tripType: e ? e.tripType : '' });
+    const r = buildAttRecord(w.id, w.name, rec.date, { checkIn: nIn, checkOut: nOut, breakMinutes: e && Number.isInteger(e.breakMinutes) ? e.breakMinutes : '', outingMinutes: e && Number(e.outingMinutes) > 0 ? Number(e.outingMinutes) : '', isBusinessTrip: !!(e && e.isBusinessTrip), tripType: e ? e.tripType : '' });
     if (!r.ok) return flag(r.errors[0]);
     items.push(Object.assign(base, { status, write: true, cleared: clearable, after: { in: r.data.checkIn, out: r.data.checkOut, brk: r.data.breakMinutes, hours: r.data.workHours }, data: clearable ? Object.assign({}, r.data, CLEAR) : r.data }));
   });

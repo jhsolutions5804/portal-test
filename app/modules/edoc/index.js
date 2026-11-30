@@ -1,30 +1,30 @@
-import { fetchAll, fetchOne } from './data.js?v=20261130f';
-import { listHtml, detailHtml } from './views.js?v=20261130f';
-import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261130f';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261130f';
-import { buildHash, navigate } from '../../core/router.js?v=20261130f';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261130f';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261130f';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261130f';
-import { toast } from '../../core/ui.js?v=20261130f';
-import { confirmDialog } from '../../core/dialog.js?v=20261130f';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261130f';
-import { act, partAct } from './api.js?v=20261130f';
-import * as C from './compose.js?v=20261130f';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261130f';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261130f';
-import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261130f';
-import { kstKey } from './home-daily.js?v=20261130f';
-import { isOffDay } from '../../shared/holidays.js?v=20261130f';
-import { todoCounts } from './home-stats.js?v=20261130f';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261130f';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261130f';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261130f';
-import * as AT from './attach-logic.js?v=20261130f';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261130f';
-import * as SL from './settings-logic.js?v=20261130f';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261130f';
-import { printWithTitle } from '../../shared/print-title.js?v=20261130f';
+import { fetchAll, fetchOne } from './data.js?v=20261130g';
+import { listHtml, detailHtml } from './views.js?v=20261130g';
+import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261130g';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261130g';
+import { buildHash, navigate } from '../../core/router.js?v=20261130g';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261130g';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261130g';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261130g';
+import { toast } from '../../core/ui.js?v=20261130g';
+import { confirmDialog } from '../../core/dialog.js?v=20261130g';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261130g';
+import { act, partAct } from './api.js?v=20261130g';
+import * as C from './compose.js?v=20261130g';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261130g';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261130g';
+import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261130g';
+import { kstKey } from './home-daily.js?v=20261130g';
+import { isOffDay } from '../../shared/holidays.js?v=20261130g';
+import { todoCounts } from './home-stats.js?v=20261130g';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261130g';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261130g';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261130g';
+import * as AT from './attach-logic.js?v=20261130g';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261130g';
+import * as SL from './settings-logic.js?v=20261130g';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261130g';
+import { printWithTitle } from '../../shared/print-title.js?v=20261130g';
 
 
 export const manifest = {
@@ -272,7 +272,7 @@ async function mountCompose(root, route, ctx) {
   let attendSeq = 0;
   const updateAttend = async () => {   // 근태 요청: 근무시간 계산과 그 날의 현재 기록(날짜가 바뀌면 다시 조회)
     const v = S.values; const ok = /^([01]\d|2[0-3]):[0-5]\d$/;
-    const hours = ok.test(v.checkIn || '') && ok.test(v.checkOut || '') && v.checkIn !== v.checkOut ? C.attendHoursOf(v.checkIn, v.checkOut, v.breakOverride) : null;
+    const hours = ok.test(v.checkIn || '') && ok.test(v.checkOut || '') && v.checkIn !== v.checkOut ? C.attendHoursOf(v.checkIn, v.checkOut, v.breakOverride, v.outingMinutes) : null;
     S.attend = Object.assign({}, S.attend, { date: v.date, hours });
     const el = () => root.querySelector('#edoc-attend-hint'); if (el()) el().innerHTML = attendHintHtml(S.attend);
     if (S.attend.loadedDate !== v.date && /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') && S.worker) {

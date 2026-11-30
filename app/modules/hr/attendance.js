@@ -2,8 +2,8 @@
  * 데이터: worker_attendance_log/{근로자번호}_{날짜}(출퇴근 모듈이 같은 문서를 쓴다), 유급휴가는 edoc_leave(승인·게시), 업무일지는 edoc_daily.
  * 근무시간 계산은 출퇴근 모듈과 같은 공용 규칙(shared/worktime.js)을 쓴다: 휴게는 식사 1시간 고정 + 식사 뺀 근무 4시간마다 30분(출근~퇴근 5시간 이하면 0), 같은 시각은 입력 오류.
  * 화면·네트워크 없이 시험할 수 있는 순수 함수만 둔다. */
-import { calcWorkHours, breakFor, validHHMM, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary } from '../../shared/worktime.js?v=20261130f';
-import { computeLeaveHoursForMonth } from '../../shared/leave-hours.js?v=20261130f';
+import { calcWorkHours, breakFor, validHHMM, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary } from '../../shared/worktime.js?v=20261130g';
+import { computeLeaveHoursForMonth } from '../../shared/leave-hours.js?v=20261130g';
 const pad = (n) => String(n).padStart(2, '0');
 export const TRIP_TYPES = { personal_near: '🚗 개인차량 · 40km 이내 (1만원/일)', personal_far: '🚗 개인차량 · 40km 초과 (2만원/일)', company_car: '🚙 회사차량 (거리무관 1만원/일)', longtrip: '🚄 지방장기출장 · 왕복KTX 실비' };
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
@@ -16,10 +16,11 @@ export function buildAttRecord(workerId, name, date, form) {
   if (!workerId) errors.push('근로자를 선택해 주세요.'); if (!isDate(date)) errors.push('날짜를 입력해 주세요.');
   if (!validHHMM(f.checkIn) || !validHHMM(f.checkOut)) errors.push('출근·퇴근 시간을 모두 올바르게 입력해 주세요(예: 07:00).'); else if (f.checkIn === f.checkOut) errors.push('출근과 퇴근 시각이 같습니다. 시각을 확인해 주세요.');
   const brk = f.breakMinutes === '' || f.breakMinutes == null ? attDefaultBreak(f.checkIn, f.checkOut) : Number(f.breakMinutes); if (!Number.isInteger(brk) || brk < 0 || brk > 600) errors.push('휴게시간은 0~600분의 정수로 입력해 주세요.');
+  const og = f.outingMinutes === '' || f.outingMinutes == null ? 0 : Number(f.outingMinutes); if (!Number.isInteger(og) || og < 0 || og > 600) errors.push('외출은 0~600분의 정수로 입력해 주세요.');
   if (errors.length) return { ok: false, errors };
-  const nextDay = f.checkOut <= f.checkIn; const span = calcWorkHours(f.checkIn, f.checkOut, nextDay, 0); if (brk / 60 >= span) return { ok: false, errors: ['휴게시간이 근무시간 이상입니다. 시각과 휴게를 확인해 주세요.'] };
-  const hours = Math.round(calcWorkHours(f.checkIn, f.checkOut, nextDay, brk) * 100) / 100; const trip = !!f.isBusinessTrip;
-  return { ok: true, errors: [], key: attKey(workerId, date), data: { workerId, name: name || '', date, yearMonth: date.slice(0, 7), checkIn: f.checkIn, checkOut: f.checkOut, breakMinutes: brk, workHours: hours, isBusinessTrip: trip, tripType: trip ? (TRIP_TYPES[f.tripType] ? f.tripType : 'personal_near') : '', updatedByAdmin: true } };
+  const nextDay = f.checkOut <= f.checkIn; const span = calcWorkHours(f.checkIn, f.checkOut, nextDay, 0); if ((brk + og) / 60 >= span) return { ok: false, errors: [og ? '휴게·외출 시간이 근무시간 이상입니다. 시각과 휴게·외출을 확인해 주세요.' : '휴게시간이 근무시간 이상입니다. 시각과 휴게를 확인해 주세요.'] };
+  const hours = Math.round(calcWorkHours(f.checkIn, f.checkOut, nextDay, brk + og) * 100) / 100; const trip = !!f.isBusinessTrip;
+  return { ok: true, errors: [], key: attKey(workerId, date), data: { workerId, name: name || '', date, yearMonth: date.slice(0, 7), checkIn: f.checkIn, checkOut: f.checkOut, breakMinutes: brk, outingMinutes: og, workHours: hours, isBusinessTrip: trip, tripType: trip ? (TRIP_TYPES[f.tripType] ? f.tripType : 'personal_near') : '', updatedByAdmin: true } };
 }
 /** 달력: 칸마다 상태 — work(평일 근무)·holidayWork(주말·공휴일 근무)·leave(연차·휴가, 결근 아님)·absent(평일 기록·휴가 둘 다 없음)·off(쉬는 날)·future(오늘 이후 평일은 결근으로 보지 않음) */
 export function attCalendar(year, month, rows, leaveDocs, holidaySet, todayStr) {

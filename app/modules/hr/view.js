@@ -1,30 +1,30 @@
-import { esc } from '../../core/ui.js?v=20261130f';
-import { pageTableHtml } from '../../shared/pager.js?v=20261130f';
-import { rtWon, retireRecordsSorted } from './retire.js?v=20261130f';
-import { otSummary, otPerson, otAmount } from './overtime.js?v=20261130f';
-import { PS_TRAVEL_LABEL, PS_TRAVEL_PER_DAY, PS_LONGTRIP_WEEKLY_MAX, PS_DOC_VER, payslipCalc, travelItemAmount } from './payslip.js?v=20261130f';
-import { PS_HISTORY_V7 } from './payslip-doc.js?v=20261130f';
-import { weeklyCardHtml } from './weekly-view.js?v=20261130f';
-import { purgeCardHtml, purgeChipHtml } from './recruit-purge-view.js?v=20261130f';
-import { historyCardHtml } from './history-view.js?v=20261130f';
-import { careerCardHtml } from './career-view.js?v=20261130f';
-import { docTplVer, DOC_TPL_CURRENT, DOC_TPL_HISTORY } from './frozen-docs.js?v=20261130f';
-import { shortTypeCardHtml, shortFormCardsHtml } from './short-view.js?v=20261130f';
-import { c7TypeCardHtml, c7PeriodCardHtml, c7PlaceCardHtml, c7HoursHtml, c7ItemsCardHtml, c7SumHtml } from './contract-v7-view.js?v=20261130f';
-import { capsInit, capsPanelHtml } from './caps-view.js?v=20261130f';
-import { PAY_BASIS_LABELS, payConv, annualStatus, annualSorted } from './annual.js?v=20261130f';
-import { sendLogText } from './sign.js?v=20261130f';
-import { maskedView } from './identity.js?v=20261130f';
-import { HOME_LISTS, homeListRows, SEAL_KEYS } from './home.js?v=20261130f';
-import { TRIP_TYPES, attCalendar, attMonthSummary, attDefaultBreak } from './attendance.js?v=20261130f';
-import { ADMIN_LEAVE_TYPES, ENTRY_LEAVE_TYPES } from './leave-admin.js?v=20261130f';
-import { LP_STAGE, LP_METHODS, LP_REPLY_LABEL, lpItems, lpSummary, lpFormCtx, lpFormInfo, lpRecsSorted } from './leave-promo.js?v=20261130f';
-import { _hzDot } from './leave-promo-docs.js?v=20261130f';
-import { DS_REASON, DS_EXEMPT, DS_DELIVERY, dsCalc, dsMessages } from './dismissal.js?v=20261130f';
-import { offerCalc, offerNotes, OFFER_KIND, OFFER_HB, OFFER_HW, OFFER_HF } from './offer.js?v=20261130f';
-import { isOffDay, holidayName } from '../../shared/holidays.js?v=20261130f';
-import { RANK_ORDER, deptOptions } from '../../shared/org.js?v=20261130f';
-import { counts, filterWorkers, stepNow, workPeriod, maskJumin, maskAccount, birthText, contractState, isResigned, EMP_TYPES, historyText, nextEmpNo, kstToday, leaveRows, leaveEntries, leaveTotals, wonText, filterEvents, JOB_PAGES, JOB_STATUS, JOB_OPT, JOB_OPT_DEFAULT, jobCompose, jobOrder, jobMeta, interviewsSorted, RRQ_STATUS, rrqKindOf, rrqDone, rrqFilter, rrqCounts, HC_TYPES, hcGrid, hcByDate, hcSort, EVAL_GRADES, gradeLabel, evalSorted, APP_STATUS, appStatusOf, appFilter, appCounts, splitInterview, resumeSections, SAL_POSITIONS, salRows, salMatrix, taxInfoOf, taxBasisNote } from './logic.js?v=20261130f';
+import { esc } from '../../core/ui.js?v=20261130g';
+import { pageTableHtml } from '../../shared/pager.js?v=20261130g';
+import { rtWon, retireRecordsSorted } from './retire.js?v=20261130g';
+import { otSummary, otPerson, otAmount } from './overtime.js?v=20261130g';
+import { PS_TRAVEL_LABEL, PS_TRAVEL_PER_DAY, PS_LONGTRIP_WEEKLY_MAX, PS_DOC_VER, payslipCalc, travelItemAmount } from './payslip.js?v=20261130g';
+import { PS_HISTORY_V7 } from './payslip-doc.js?v=20261130g';
+import { weeklyCardHtml } from './weekly-view.js?v=20261130g';
+import { purgeCardHtml, purgeChipHtml } from './recruit-purge-view.js?v=20261130g';
+import { historyCardHtml } from './history-view.js?v=20261130g';
+import { careerCardHtml } from './career-view.js?v=20261130g';
+import { docTplVer, DOC_TPL_CURRENT, DOC_TPL_HISTORY } from './frozen-docs.js?v=20261130g';
+import { shortTypeCardHtml, shortFormCardsHtml } from './short-view.js?v=20261130g';
+import { c7TypeCardHtml, c7PeriodCardHtml, c7PlaceCardHtml, c7HoursHtml, c7ItemsCardHtml, c7SumHtml } from './contract-v7-view.js?v=20261130g';
+import { capsInit, capsPanelHtml } from './caps-view.js?v=20261130g';
+import { PAY_BASIS_LABELS, payConv, annualStatus, annualSorted } from './annual.js?v=20261130g';
+import { sendLogText } from './sign.js?v=20261130g';
+import { maskedView } from './identity.js?v=20261130g';
+import { HOME_LISTS, homeListRows, SEAL_KEYS } from './home.js?v=20261130g';
+import { TRIP_TYPES, attCalendar, attMonthSummary, attDefaultBreak } from './attendance.js?v=20261130g';
+import { ADMIN_LEAVE_TYPES, ENTRY_LEAVE_TYPES } from './leave-admin.js?v=20261130g';
+import { LP_STAGE, LP_METHODS, LP_REPLY_LABEL, lpItems, lpSummary, lpFormCtx, lpFormInfo, lpRecsSorted } from './leave-promo.js?v=20261130g';
+import { _hzDot } from './leave-promo-docs.js?v=20261130g';
+import { DS_REASON, DS_EXEMPT, DS_DELIVERY, dsCalc, dsMessages } from './dismissal.js?v=20261130g';
+import { offerCalc, offerNotes, OFFER_KIND, OFFER_HB, OFFER_HW, OFFER_HF } from './offer.js?v=20261130g';
+import { isOffDay, holidayName } from '../../shared/holidays.js?v=20261130g';
+import { RANK_ORDER, deptOptions } from '../../shared/org.js?v=20261130g';
+import { counts, filterWorkers, stepNow, workPeriod, maskJumin, maskAccount, birthText, contractState, isResigned, EMP_TYPES, historyText, nextEmpNo, kstToday, leaveRows, leaveEntries, leaveTotals, wonText, filterEvents, JOB_PAGES, JOB_STATUS, JOB_OPT, JOB_OPT_DEFAULT, jobCompose, jobOrder, jobMeta, interviewsSorted, RRQ_STATUS, rrqKindOf, rrqDone, rrqFilter, rrqCounts, HC_TYPES, hcGrid, hcByDate, hcSort, EVAL_GRADES, gradeLabel, evalSorted, APP_STATUS, appStatusOf, appFilter, appCounts, splitInterview, resumeSections, SAL_POSITIONS, salRows, salMatrix, taxInfoOf, taxBasisNote } from './logic.js?v=20261130g';
 
 const chip = (text, tone) => '<span class="jh-chip" data-tone="' + tone + '">' + esc(text) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -445,7 +445,7 @@ export function attendEditHtml(st, w) {
   const f = st.acForm; const ex = st.acRows.find((r) => r.date === st.acSel); const lv = (st.acLeaves || []).find((l) => l.startDate && l.endDate && st.acSel >= l.startDate && st.acSel <= l.endDate);
   const leaveBlock = lv ? '<div class="jh-alert" data-tone="warn" role="status">🌴 이 날짜는 <b>' + esc(lv.leaveType || '휴가') + '</b> 기간입니다 (' + esc(lv.startDate) + '~' + esc(lv.endDate) + ')</div><div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="secondary" data-ac-leave="edit|' + esc(lv.id || '') + '">휴가 수정·삭제</button></div>' : '<div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="secondary" data-ac-leave="new|">🌴 이 날짜에 휴가 등록</button></div>';
   const hint = '자동 계산 휴게 ' + attDefaultBreak(f.checkIn, f.checkOut) + '분';
-  const body = '<div class="jh-hr__pad">' + leaveBlock + '<div class="jh-hr__grid"><div class="jh-field"><label class="jh-field__label">날짜</label><input class="jh-input" type="date" value="' + esc(st.acSel) + '" disabled></div><div></div><div class="jh-field"><label class="jh-field__label">출근시간</label><input class="jh-input" type="time" step="600" data-ac-f="checkIn" value="' + esc(f.checkIn) + '"></div><div class="jh-field"><label class="jh-field__label">퇴근시간</label><input class="jh-input" type="time" step="600" data-ac-f="checkOut" value="' + esc(f.checkOut) + '"></div><div class="jh-field"><label class="jh-field__label">휴게시간(분)</label><input class="jh-input" type="number" min="0" step="10" data-ac-f="breakMinutes" value="' + esc(f.breakMinutes) + '"><div class="jh-field__hint" id="ac-hint">' + esc(hint) + '</div></div></div>'
+  const body = '<div class="jh-hr__pad">' + leaveBlock + '<div class="jh-hr__grid"><div class="jh-field"><label class="jh-field__label">날짜</label><input class="jh-input" type="date" value="' + esc(st.acSel) + '" disabled></div><div></div><div class="jh-field"><label class="jh-field__label">출근시간</label><input class="jh-input" type="time" step="600" data-ac-f="checkIn" value="' + esc(f.checkIn) + '"></div><div class="jh-field"><label class="jh-field__label">퇴근시간</label><input class="jh-input" type="time" step="600" data-ac-f="checkOut" value="' + esc(f.checkOut) + '"></div><div class="jh-field"><label class="jh-field__label">휴게시간(분)</label><input class="jh-input" type="number" min="0" step="10" data-ac-f="breakMinutes" value="' + esc(f.breakMinutes) + '"><div class="jh-field__hint" id="ac-hint">' + esc(hint) + '</div></div><div class="jh-field"><label class="jh-field__label">외출시간(분)</label><input class="jh-input" type="number" min="0" step="10" data-ac-f="outingMinutes" value="' + esc(f.outingMinutes == null ? '0' : f.outingMinutes) + '"><div class="jh-field__hint">근무 중 자리를 비운 시간(병원 등) — 근무시간에서 빠집니다</div></div></div>'
     + '<div class="jh-field" style="border:var(--u-1) solid var(--c-line);border-radius:var(--radius);padding:var(--sp-3)"><label class="jh-field__hint"><input type="checkbox" data-ac-ck="isBusinessTrip"' + (f.isBusinessTrip ? ' checked' : '') + '> ✈️ 출장 (외근·타 현장 파견 등)</label>' + (f.isBusinessTrip ? '<select class="jh-select" data-ac-f="tripType">' + Object.keys(TRIP_TYPES).map((t) => '<option value="' + t + '"' + (f.tripType === t ? ' selected' : '') + '>' + esc(TRIP_TYPES[t]) + '</option>').join('') + '</select><div class="jh-field__hint">여기서 고른 이동유형은 급여명세서 작성 시 "근로시간에서 불러오기"로 한 번에 반영할 수 있습니다.</div>' : '') + '</div>'
     + '<div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="primary" data-ac-act="save">저장</button>' + (ex ? '<button type="button" class="jh-btn" data-variant="ghost" data-ac-act="delete">삭제</button>' : '') + '<button type="button" class="jh-btn" data-variant="ghost" data-ac-act="daily">📋 업무일지</button><button type="button" class="jh-btn" data-variant="ghost" data-ac-act="close">닫기</button></div>'
     + (st.acDaily ? '<h4 class="jh-hr__sub">' + esc(st.acSel) + ' 업무일지</h4>' + (st.acDaily.length ? st.acDaily.map((d) => '<div class="jh-hr__post"><strong>' + esc(d.title || '(제목없음)') + (d.pjtName ? ' · ' + esc(d.pjtName) : '') + '</strong><div class="jh-field__hint"><b>금일 진행:</b> ' + esc(d.todayWork || '-') + '<br><b>익일 예정:</b> ' + esc(d.tomorrowWork || '-') + (d.issue ? '<br><b>특이사항:</b> ' + esc(d.issue) : '') + '</div></div>').join('') : '<div class="jh-field__hint">해당 날짜에 작성된 업무일지가 없습니다.</div>') : '') + '</div>';
