@@ -1,19 +1,19 @@
 /* 평가 운영 화면(정기평가·수시평가) — 사장단·인사팀. 인사 모듈에서 분리했다(메뉴 단위 권한: 급여·계약서 같은 인사 화면은 열리지 않는다).
  * 화면(마크업)과 저장은 evaluation-view/evaluation-io/adhoc-view/adhoc-io 를 그대로 쓰고, 메뉴가 탭 역할을 하므로 화면 안 탭은 두지 않는다. */
-import { pagerAction, pagerApply } from '../../shared/pager.js?v=20261201c';
-import { db, functions, httpsCallable, collection, getDocs, getDoc, setDoc, doc, serverTimestamp } from '../../core/firebase.js?v=20261201c';
-import { confirmDialog } from '../../core/dialog.js?v=20261201c';
-import { esc, toast } from '../../core/ui.js?v=20261201c';
-import { IS_TEST } from '../../core/config.js?v=20261201c';
-import { isEvalOps } from '../../shared/eval-perm.js?v=20261201c';
-import { evalBoardHtml, evalPanelHtml } from './evaluation-view.js?v=20261201c';
-import { createCycleController } from './evaluation-io.js?v=20261201c';
-import { adhocBoardHtml, adhocProjectHtml } from './adhoc-view.js?v=20261201c';
-import { createAdhocController } from './adhoc-io.js?v=20261201c';
-import { cycleCardHtml } from './cycle-admin-view.js?v=20261201c';
-import { createCycleAdminController } from './cycle-admin-io.js?v=20261201c';
-import { resultBoardHtml, resultPanelHtml } from './result-view.js?v=20261201c';
-import { createResultController } from './result-io.js?v=20261201c';
+import { pagerAction, pagerApply } from '../../shared/pager.js?v=20261202a';
+import { db, functions, httpsCallable, collection, getDocs, getDoc, setDoc, doc, serverTimestamp } from '../../core/firebase.js?v=20261202a';
+import { confirmDialog } from '../../core/dialog.js?v=20261202a';
+import { esc, toast } from '../../core/ui.js?v=20261202a';
+import { IS_TEST } from '../../core/config.js?v=20261202a';
+import { isEvalOps } from '../../shared/eval-perm.js?v=20261202a';
+import { evalBoardHtml, evalPanelHtml } from './evaluation-view.js?v=20261202a';
+import { createCycleController } from './evaluation-io.js?v=20261202a';
+import { adhocBoardHtml, adhocProjectHtml } from './adhoc-view.js?v=20261202a';
+import { createAdhocController } from './adhoc-io.js?v=20261202a';
+import { cycleCardHtml } from './cycle-admin-view.js?v=20261202a';
+import { createCycleAdminController } from './cycle-admin-io.js?v=20261202a';
+import { resultBoardHtml, resultPanelHtml } from './result-view.js?v=20261202a';
+import { createResultController } from './result-io.js?v=20261202a';
 
 /** 근로자 목록(퇴사 제외, 사번순) — 인사평가 화면과 같은 기준 */
 async function loadWorkers() {

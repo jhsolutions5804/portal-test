@@ -1,0 +1,11 @@
+import { settleDocHtml } from '../app/modules/plan/settlement-doc.js';
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('OK   ' + m); } else { fail++; console.log('FAIL ' + m); } };
+const base = { id: 'q', docType: 'invoice', no: '2612001', issueDate: '2026-12-02', baseMonth: '2026-11', payDate: '2026-12-31', pjtId: 'p1', supply: 34600000, vat: 3460000, total: 38060000, sender: { company: 'A' }, recipient: { company: 'B' } };
+const withQ = settleDocHtml(Object.assign({}, base, { lines: [{ name: 'FCU', spec: '', qty: 4, price: 700000, amount: 2800000 }, { name: '관리자', spec: '', amount: 12000000 }] }), []);
+ok(withQ.includes('<th style="width:56px">수량</th>') && withQ.includes('<th style="width:96px">단가</th>'), '수량·단가가 있으면 인쇄 표에 수량·단가 열이 생김');
+ok(withQ.includes('>4</td><td style="text-align:right">700,000</td>'), '수량 4, 단가 700,000 이 표시됨');
+ok(withQ.includes('>-</td><td style="text-align:right">-</td><td style="text-align:right">12,000,000'), '수량·단가가 없는 줄은 - 로 표시');
+ok((withQ.match(/colspan="5"/g) || []).length === 3, '합계 줄 3개가 5칸을 차지해 금액 열에 맞음');
+const noQ = settleDocHtml(Object.assign({}, base, { lines: [{ name: '설치', spec: '', amount: 100 }] }), []);
+ok(!noQ.includes('수량') && (noQ.match(/colspan="3"/g) || []).length === 3, '수량·단가가 모두 없으면 기존 4열 그대로');
+console.log(fail ? '\n실패 ' + fail : '\n전부 통과 (' + pass + '건)'); if (fail) process.exit(1);

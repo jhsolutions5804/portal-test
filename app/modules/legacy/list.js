@@ -1,11 +1,11 @@
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261201c';
-import { canAccessProject } from '../../shared/pjt-access.js?v=20261201c';
-import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261201c';
-import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261201c';
-import { companyPerm } from '../../shared/company-perm.js?v=20261201c';
-import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261201c';
-import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261201c';
-import { isProjectKey } from '../../shared/pjt-key.js?v=20261201c';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261202a';
+import { canAccessProject } from '../../shared/pjt-access.js?v=20261202a';
+import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261202a';
+import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261202a';
+import { companyPerm } from '../../shared/company-perm.js?v=20261202a';
+import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261202a';
+import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261202a';
+import { isProjectKey } from '../../shared/pjt-key.js?v=20261202a';
 export { isProjectKey };
 /* 옛 모듈 어댑터의 목록과 규칙 — 화면(DOM)·네트워크 없이 시험할 수 있는 순수 함수만 둔다.
  * 옛 모듈이 새 모듈로 바뀌면 여기서 항목을 지우고 modules/index.js 의 새 모듈 목록으로 옮긴다. */

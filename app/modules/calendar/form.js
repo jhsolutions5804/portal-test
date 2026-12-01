@@ -1,7 +1,7 @@
-import { validateDraft } from './logic.js?v=20261201c';
-import { createCompanyEvent, updateCompanyEvent } from './data.js?v=20261201c';
-import { formHtml, readForm } from './view.js?v=20261201c';
-import { toast } from '../../core/ui.js?v=20261201c';
+import { validateDraft } from './logic.js?v=20261202a';
+import { createCompanyEvent, updateCompanyEvent } from './data.js?v=20261202a';
+import { formHtml, readForm } from './view.js?v=20261202a';
+import { toast } from '../../core/ui.js?v=20261202a';
 
 /** 일정 등록·수정 창. editing = 수정할 문서 번호(없으면 새로 등록). 저장에 성공하면 onSaved(draft) */
 export function openEventForm({ me, draft, editing, onSaved }) {
