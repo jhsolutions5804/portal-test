@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261130g';
-import { pageInfo, pagerSync, pagerHtml } from '../../shared/pager.js?v=20261130g';
-import { ACTION_LABEL, ROLE_LABEL, KIND_LABEL, RESULT_LABEL, kstText } from './accesslog-logic.js?v=20261130g';
+import { esc } from '../../core/ui.js?v=20261201a';
+import { pageInfo, pagerSync, pagerHtml } from '../../shared/pager.js?v=20261201a';
+import { ACTION_LABEL, ROLE_LABEL, KIND_LABEL, RESULT_LABEL, kstText } from './accesslog-logic.js?v=20261201a';
 
 export function accessLogHtml(st) {
   const s = st.sum; const chk = st.check;

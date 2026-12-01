@@ -1,8 +1,8 @@
-import { esc } from './ui.js?v=20261130g';
-import { openSettings } from './settings.js?v=20261130g';
-import { openProfile } from './profile.js?v=20261130g';
-import { phoneTabs } from './nav.js?v=20261130g';
-import { IS_TEST } from './config.js?v=20261130g';
+import { esc } from './ui.js?v=20261201a';
+import { openSettings } from './settings.js?v=20261201a';
+import { openProfile } from './profile.js?v=20261201a';
+import { phoneTabs } from './nav.js?v=20261201a';
+import { IS_TEST } from './config.js?v=20261201a';
 
 export function renderLogin(root, { onSubmit, onMicrosoft, message }) {
   root.innerHTML =

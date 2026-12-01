@@ -1,9 +1,9 @@
 /* 영업기획 정산서 발행 — 순수 규칙(화면·네트워크 없이 시험 가능). 구포털 기획(gihoek)의 발행 계산을 그대로 옮겼다.
  * 방식: 직접 입력(manual), 수량 정산(qty), 공수 연동(manday, 지급예정서), 공정 연동(progress, 청구서) — 구포털의 정산서 발행 4방식을 모두 옮겼다.
  * 번호: yymm + 세 자리, 청구서·지급예정서 따로 센다(구포털은 "개수 + 1" 이라 삭제 뒤 같은 번호가 다시 나올 수 있어 "가장 큰 번호 + 1" 로 한다 — 빈 번호가 없으면 결과는 같다). */
-import { itemAmt, getLinkPjt } from './projects.js?v=20261130g';
-import { setProgressOverrides, getProgProfile, isTrackable, zoneGuess, calcProgressRow, toggleProgressEst, setProgressZone, toggleProgressDeposit, setProgressBill, applyProgress, progressLine, accumulateDays } from './progress.js?v=20261130g';
-import { num, blankItem, itemSetQty, itemSetPrice, itemSetAmount, partySnap, suppliers, clients, DEFAULT_ISSUER } from './estimates.js?v=20261130g';
+import { itemAmt, getLinkPjt } from './projects.js?v=20261201a';
+import { setProgressOverrides, getProgProfile, isTrackable, zoneGuess, calcProgressRow, toggleProgressEst, setProgressZone, toggleProgressDeposit, setProgressBill, applyProgress, progressLine, accumulateDays } from './progress.js?v=20261201a';
+import { num, blankItem, itemSetQty, itemSetPrice, itemSetAmount, partySnap, suppliers, clients, DEFAULT_ISSUER } from './estimates.js?v=20261201a';
 export { num, blankItem, itemSetQty, itemSetPrice, itemSetAmount, suppliers, clients, setProgressOverrides, getProgProfile, isTrackable, zoneGuess, calcProgressRow, toggleProgressEst, setProgressZone, toggleProgressDeposit, setProgressBill, applyProgress };
 export const SUPPORTED = { invoice: ['progress', 'manual', 'qty'], payment: ['manday', 'manual', 'qty'] };   // 새 화면에서 계산하는 방식
 export const METHOD_OPTIONS = { invoice: [['progress', '공정 연동 (반입·설치 자동)'], ['qty', '수량 정산 (견적 품목별)'], ['manual', '직접 입력']], payment: [['manday', '공수 연동'], ['qty', '수량 정산 (견적 품목별)'], ['manual', '직접 입력']] };
@@ -191,6 +191,15 @@ export function manualPjtPlan(d, projects) {
   out.pjtId = out.pjtIds[0] || '';
   return out;
 }
+/** 직접 입력 줄에서 고를 수 있는 견적: 그 줄의 프로젝트 견적 중 폐기·완결이 아닌 것(발행 뒤 「항목별 견적 연결」 linkableEstimates 와 같은 기준). 프로젝트를 안 골랐으면 없음 */
+export const rowEstimates = (it, estimates) => (it && typeof it.pjtId === 'string' && it.pjtId ? (estimates || []).filter((e) => e.pjtId === it.pjtId && e.status !== 'void' && e.status !== 'closed') : []);
+/** 직접 입력 청구서의 줄별 견적 연결: 정산서 내역(lines = 품명 있는 줄)의 순서 기준 perEstLines(줄 번호→견적)·견적별 합계 perEst, 못 찾는 견적을 고른 줄은 errors(줄 번호) */
+export function manualEstLinks(d, estimates, projects) {
+  const out = { perEst: {}, perEstLines: {}, errors: [] }; if (d.docType !== 'invoice' || d.method !== 'manual') return out;
+  const named = (d.manualItems || []).map((it, i) => ({ it, i })).filter((x) => x.it && String(x.it.name || '').trim());
+  named.forEach((x, idx) => { const eid = x.it.estId; if (!eid) return; if (!rowEstimates(x.it, estimates).some((e) => e.id === eid)) { out.errors.push((x.i + 1) + '번 줄의 연결 견적을 찾을 수 없습니다. 다시 선택하세요.'); return; } out.perEstLines[idx] = eid; out.perEst[eid] = (out.perEst[eid] || 0) + Math.round(itemAmt(x.it)); });
+  return out;
+}
 export function issueLines(d, estimates, projects, settlements) {
   if (d.method === 'manual') return d.manualItems.filter((i) => (i.name || '').trim()).map((i) => ({ name: i.name.trim(), spec: i.spec || '', qty: i.qty || 0, price: i.price || 0, amount: Math.round(itemAmt(i)), pjtId: typeof i.pjtId === 'string' ? i.pjtId : '' }));
   if (d.method === 'qty') { const lines = []; d.estIds.forEach((id) => { const e = (estimates || []).find((x) => x.id === id); if (!e) return; (e.items || []).forEach((it, idx) => { const q = qtyValue(d, id, idx); const amt = qtyAmount(d, id, idx, it); if (q > 0 || amt > 0) lines.push({ name: it.name, spec: (it.spec || '') + ' · 수량 ' + q, qty: q, price: it.price || 0, amount: amt }); }); }); return lines; }
@@ -213,6 +222,7 @@ export function buildSettlement(d, o) {
   const x = o || {}; const estimates = x.estimates || [], me = x.me || {}; const errors = [], warnings = [];
   if (!isSupported(d.docType, d.method)) return { ok: false, errors: ['이 정산 방식은 아직 옛 발행 화면에서 발행합니다.'], warnings };
   const sup = effSupply(d, estimates, x.projects, x.settlements); if (!(sup > 0)) errors.push('정산 금액이 없습니다.');
+  const mel = manualEstLinks(d, estimates, x.projects); mel.errors.forEach((e) => errors.push(e));   // 직접 입력 청구서: 줄마다 고른 견적(기청구에 반영)
   const mp = d.method === 'manual' ? manualPjtPlan(d, x.projects) : null; if (mp) mp.errors.forEach((e) => errors.push(e)); // 직접 입력은 줄마다 프로젝트(없으면 발행 안 됨)
   if (!DATE.test(String(d.issueDate || ''))) errors.push('발행일을 입력하세요.'); if (!MONTH.test(String(d.baseMonth || ''))) errors.push('기준월을 입력하세요.'); if (d.payDate && !DATE.test(d.payDate)) errors.push('지급일 형식이 올바르지 않습니다.');
   const pjtIds = mp ? mp.pjtIds : (Array.isArray(d.pjtIds) ? d.pjtIds.filter(Boolean) : (d.pjtId ? [d.pjtId] : []));   // 프로젝트 없이 발행하는 정산서는 빈 목록
@@ -221,7 +231,7 @@ export function buildSettlement(d, o) {
   if (!d.recipientId) warnings.push('수신자(거래처)가 선택되지 않았습니다. 그래도 발행할까요?');
   if (d.method === 'manday' && d.mandayMonth && d.mandayMonth !== d.baseMonth) warnings.push('불러온 공수의 기준월(' + d.mandayMonth + ')과 정산서 기준월(' + d.baseMonth + ')이 다릅니다. 그래도 발행할까요?');
   const no = nextSettleNo(x.settlements, d.docType, d.issueDate); const comp = (id) => (x.companies || []).find((c) => c.id === id) || null;
-  const perEst = {}, perItem = {};
+  const perEst = Object.assign({}, mel.perEst), perItem = {}; const perEstLines = mel.perEstLines;
   if (d.method === 'progress') { d.estIds.forEach((eid) => { const e = estimates.find((y) => y.id === eid); if (e) perEst[eid] = calcProgressRow(d, e, progressZonesOf(d, e, x.projects), x.settlements).thisBill; }); }
   if (d.method === 'qty') d.estIds.forEach((eid) => { const e = estimates.find((y) => y.id === eid); if (!e) return; perItem[eid] = {}; let es = 0; (e.items || []).forEach((it, idx) => { const q = qtyValue(d, eid, idx), amt = qtyAmount(d, eid, idx, it); if (q > 0 || amt > 0) { perItem[eid][idx] = { qty: q, amount: amt }; es += amt; } }); perEst[eid] = es; });
   const perPjtAmount = {}; let mandayUsed = 0;
@@ -233,12 +243,13 @@ export function buildSettlement(d, o) {
   const payload = { pjtId: mp ? mp.pjtId : d.pjtId, pjtIds, perPjtAmount, no, docType: d.docType, method: d.method, baseMonth: d.baseMonth, issueDate: d.issueDate, payDate, acctMonth,
     senderId: d.senderId || '', sender: partySnap(comp(d.senderId), d.senderContact) || {}, recipientId: d.recipientId || '', recipient: partySnap(comp(d.recipientId), d.recipientContact) || {},
     estIds: d.estIds || [], perEst, perItem, mandayUsed, lines: issueLines(d, estimates, x.projects, x.settlements), supply: sup, vat, total: sup + vat, amount: sup, status: 'active', author: me.name || '', authorUid: me.uid || '', notes };
+  if (Object.keys(perEstLines).length) payload.perEstLines = perEstLines;   // 직접 입력 청구서에서 줄마다 고른 견적(없으면 필드 없음)
   return { ok: true, errors: [], warnings, id: 'set_' + (x.now || Date.now()), no, payload, message: (d.docType === 'invoice' ? '대금청구서' : '지급예정서') + ' ' + no + ' 발행' };
 }
 /** 저장된 정산서로 발행 초안을 되짚어 만든다(점검·대조용): 직접 입력은 내역을 품목으로, 수량 정산은 perItem 의 수량·금액으로 */
 export function draftFromSettlement(s) {
   const d = { notes: s.notes || '', docType: s.docType, pjtId: s.pjtId, pjtIds: s.pjtIds || [s.pjtId], method: s.method, baseMonth: s.baseMonth, issueDate: s.issueDate, payDate: s.payDate || '', senderId: s.senderId || '', recipientId: s.recipientId || '', senderContact: (s.sender && s.sender.contact) || '', recipientContact: (s.recipient && s.recipient.contact) || '', estIds: (s.estIds || []).slice(), qtyInput: {}, qtyAmt: {}, supplyOverride: null, vatOverride: null, manualItems: [], mandayRate: null, mandayInput: null, mandayAuto: null, mandayBreakdown: {}, mandayOverride: {}, mandayRateOverride: {}, mandayMonth: '', estZone: {}, prog: {}, eqs: {}, deposit: {}, billOverride: {} };
-  if (s.method === 'manual') d.manualItems = (s.lines || []).map((l) => ({ name: l.name, spec: l.spec || '', qty: l.qty, price: l.price, amount: l.amount, pjtId: typeof l.pjtId === 'string' && l.pjtId ? l.pjtId : (typeof s.pjtId === 'string' ? s.pjtId : '') }));
+  if (s.method === 'manual') d.manualItems = (s.lines || []).map((l, i) => ({ name: l.name, spec: l.spec || '', qty: l.qty, price: l.price, amount: l.amount, pjtId: typeof l.pjtId === 'string' && l.pjtId ? l.pjtId : (typeof s.pjtId === 'string' ? s.pjtId : ''), estId: (s.perEstLines && s.perEstLines[i]) || '' }));
   if (s.method === 'manday') { const ids = s.pjtIds || [s.pjtId]; if (ids.length > 1) { d.mandayOverride = {}; d.mandayRateOverride = {}; ids.forEach((pid, i) => { const l = (s.lines || [])[i] || {}; d.mandayOverride[pid] = l.qty; d.mandayRateOverride[pid] = l.price; }); } else { const l = (s.lines || [])[0] || {}; d.mandayInput = s.mandayUsed != null ? s.mandayUsed : l.qty; d.mandayRate = l.price; } }
   if (s.method === 'progress') { d.billOverride = {}; Object.keys(s.perEst || {}).forEach((eid) => { d.billOverride[eid] = s.perEst[eid]; }); }
   if (s.method === 'qty') Object.keys(s.perItem || {}).forEach((eid) => { d.qtyInput[eid] = {}; d.qtyAmt[eid] = {}; Object.keys(s.perItem[eid]).forEach((idx) => { d.qtyInput[eid][idx] = s.perItem[eid][idx].qty; d.qtyAmt[eid][idx] = s.perItem[eid][idx].amount; }); });
