@@ -1,5 +1,5 @@
-import { docFileName } from '../../shared/doc-filename.js?v=20261201b';
-import { carSummary } from '../../shared/car-cost.js?v=20261201b';
+import { docFileName } from '../../shared/doc-filename.js?v=20261201c';
+import { carSummary } from '../../shared/car-cost.js?v=20261201c';
 export const DOC_TYPES = ['daily', 'leave', 'resign', 'cert', 'purchase', 'expense', 'attend', 'drive'];
 /** 승인으로 끝나고 게시하지 않는 문서(업무일지, 근태 기록 수정 요청 — 승인되면 출퇴근 기록에 바로 반영) */
 export const NO_POST_TYPES = ['daily', 'attend', 'drive'];   // 차량 운행일지도 승인으로 끝(게시 안 함) — 총무가 운행기록부로 취합
@@ -95,6 +95,7 @@ export function availableActions(doc, me) {
     const actives = line.filter((s) => !isPassive(s.role)); const last = actives[actives.length - 1];
     if (me.admin || me.isRequired || isMyStep(last, me)) out.push({ key: 'post', label: '게시', variant: 'primary', group: 'primary' });
   }
+  if ((st === 'approved' || st === 'posted') && doc.dtype === 'expense' && (mine || me.admin) && Array.isArray(doc.items) && doc.items.length) out.push({ key: 'supplement', label: '보완(링크 수정)', variant: 'secondary', group: 'secondary' });   // 승인된 지출결의서의 품목 링크만 보완(금액 등은 그대로, 이력 기록)
   if (st === 'approved' || st === 'posted') out.push({ key: 'print', label: '인쇄 · PDF', variant: st === 'approved' && out.some(a => a.key === 'post') ? 'secondary' : 'primary', group: 'secondary' });
   if ((mine && st === 'draft') || me.admin) out.push({ key: 'delete', label: '삭제', variant: 'ghost', group: 'danger' });
   return out;

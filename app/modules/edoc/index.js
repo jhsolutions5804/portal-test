@@ -1,30 +1,30 @@
-import { fetchAll, fetchOne } from './data.js?v=20261201b';
-import { listHtml, detailHtml } from './views.js?v=20261201b';
-import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261201b';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261201b';
-import { buildHash, navigate } from '../../core/router.js?v=20261201b';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261201b';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261201b';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261201b';
-import { toast } from '../../core/ui.js?v=20261201b';
-import { confirmDialog } from '../../core/dialog.js?v=20261201b';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261201b';
-import { act, partAct } from './api.js?v=20261201b';
-import * as C from './compose.js?v=20261201b';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261201b';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261201b';
-import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261201b';
-import { kstKey } from './home-daily.js?v=20261201b';
-import { isOffDay } from '../../shared/holidays.js?v=20261201b';
-import { todoCounts } from './home-stats.js?v=20261201b';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261201b';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261201b';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261201b';
-import * as AT from './attach-logic.js?v=20261201b';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261201b';
-import * as SL from './settings-logic.js?v=20261201b';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261201b';
-import { printWithTitle } from '../../shared/print-title.js?v=20261201b';
+import { fetchAll, fetchOne } from './data.js?v=20261201c';
+import { listHtml, detailHtml } from './views.js?v=20261201c';
+import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261201c';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261201c';
+import { buildHash, navigate } from '../../core/router.js?v=20261201c';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261201c';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261201c';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261201c';
+import { toast, esc } from '../../core/ui.js?v=20261201c';
+import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261201c';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261201c';
+import { act, partAct } from './api.js?v=20261201c';
+import * as C from './compose.js?v=20261201c';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261201c';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261201c';
+import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261201c';
+import { kstKey } from './home-daily.js?v=20261201c';
+import { isOffDay } from '../../shared/holidays.js?v=20261201c';
+import { todoCounts } from './home-stats.js?v=20261201c';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261201c';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261201c';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261201c';
+import * as AT from './attach-logic.js?v=20261201c';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261201c';
+import * as SL from './settings-logic.js?v=20261201c';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261201c';
+import { printWithTitle } from '../../shared/print-title.js?v=20261201c';
 
 
 export const manifest = {
@@ -146,6 +146,20 @@ async function mountBox(root, route, ctx) {
     if (key === 'recall') {
       const r = await confirmDialog({ title: '회수', body: '상신을 거두고 임시저장 상태로 되돌립니다. 이미 받은 결재 진행은 초기화됩니다.', confirmLabel: '회수' });
       if (r.ok) await call({ action: 'recall' }, '회수했습니다. 임시저장 상태입니다.'); return;
+    }
+    if (key === 'supplement') {   // 승인된 지출결의서의 품목 참고 링크 보완 — 서버가 금액·결재 상태는 그대로 두고 변경 내용을 이력에 남긴다
+      const items = Array.isArray(d.items) ? d.items : []; const vals = items.map((it) => String(it.link || '')); let note = '';
+      const onInput = (ev) => { const t = ev.target; if (!t || !t.getAttribute) return; const i = t.getAttribute('data-sup-i'); if (i != null) vals[Number(i)] = t.value.trim(); else if (t.hasAttribute('data-sup-note')) note = t.value.trim(); };
+      for (;;) {
+        document.addEventListener('input', onInput, true);
+        const key2 = await infoDialog({ title: '지출결의서 보완 — 참고 링크', bodyHtml: '<div class="jh-field__hint">승인된 문서라 품목·수량·금액은 바꿀 수 없고 품목별 참고 링크만 추가·수정할 수 있습니다. 변경 내용은 이력에 남습니다.</div>' + items.map((it, i) => '<div class="jh-field"><label class="jh-field__label">' + (i + 1) + '. ' + esc(it.name || '품목') + '</label><input class="jh-input" type="text" data-sup-i="' + i + '" placeholder="https://" value="' + esc(vals[i]) + '"></div>').join('') + '<div class="jh-field"><label class="jh-field__label">보완 사유(선택)</label><input class="jh-input" type="text" maxlength="300" data-sup-note value="' + esc(note) + '"></div>', actions: [{ key: 'cancel', label: '취소', variant: 'ghost' }, { key: 'save', label: '저장', variant: 'primary' }] });
+        document.removeEventListener('input', onInput, true);
+        if (key2 !== 'save') return;
+        const links = []; items.forEach((it, i) => { if (vals[i] !== String(it.link || '')) links.push({ index: i, link: vals[i] }); });
+        if (!links.length) { toast('바뀐 링크가 없습니다.'); continue; }
+        const bad = links.find((l) => l.link && !/^https?:\/\/\S+$/.test(l.link)); if (bad) { toast((bad.index + 1) + '번 링크는 http:// 또는 https:// 로 시작해야 합니다.'); continue; }
+        await call({ action: 'supplement', links, comment: note }, '링크를 보완했습니다.'); return;
+      }
     }
     if (key === 'post') {
       const r = await confirmDialog({ title: '게시', body: '승인된 문서를 게시합니다.' + (d.dtype === 'leave' ? '\n연차는 회사 일정에 자동으로 등록됩니다.' : ''), confirmLabel: '게시' });
