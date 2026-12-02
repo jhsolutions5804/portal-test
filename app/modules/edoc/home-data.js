@@ -1,2 +1,2 @@
-export { loadWorkers, loadMonthAttendance } from '../../shared/workers-data.js?v=20261202b';
-export { loadHolidays } from '../../shared/holidays.js?v=20261202b';
+export { loadWorkers, loadMonthAttendance } from '../../shared/workers-data.js?v=20261202c';
+export { loadHolidays } from '../../shared/holidays.js?v=20261202c';

@@ -237,6 +237,13 @@
 /* 근로자 연명부 — 입력 폼(2단계) */
 .jh-ro__lh { padding: var(--sp-3); border-bottom: var(--u-1) solid var(--c-line); }
 .jh-ro__lh .jh-btn { width: 100%; }
+.jh-ro__lh .jh-btn + .jh-btn { margin-top: var(--sp-2); }
+/* 엑셀 일괄 등록(4-7-102): 버튼 줄·미리보기 표(가로로 넘치면 표 안에서 밀기) */
+.jh-ro__impbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); }
+.jh-ro__impbar > span { flex: 1 1 auto; }
+.jh-ro__impwrap { overflow-x: auto; }
+.jh-ro__main .jh-ro__impwrap .jh-ro__t { margin: 0 0 var(--sp-3); width: 100%; min-width: 48rem; }
+.jh-ro__imp tr[data-st="warn"] td { background: var(--c-warn-weak); }
 .jh-ro__newhd { display: flex; }
 .jh-ro__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--u-220), 1fr)); gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
 /* 신규 프로젝트 폼: 3칸씩 — 1행 PJT 코드·프로젝트명·현장명 / 2행 거래처(발주처)·시공사·협력사 / 3행 PJT 내용(전체 폭) / 4행 품목·물량·공사 시작일(대표님 2026-10-26) */

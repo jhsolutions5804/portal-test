@@ -1,14 +1,17 @@
 /* 근로자 연명부(새 화면) — 구포털 PJT 메뉴의 "근로자 연명부" 칸. 주소 #/pjt/roster(목록) · #/pjt/roster/<근로자 id>(상세 조회).
  * 왼쪽 명단(재직·조치 필요·퇴사·전체, 검색, 정렬) + 오른쪽(사람을 고르면 상세, 아니면 조치 필요 현황). 2단계: 카드마다 따로 수정(인적사항·급여/계좌·비고), 신규 등록, 삭제(관리자), 퇴사·팀장 연결, 주민번호 저장·보기(사유 선택, 서버 함수).
  * 첨부·건강검진·원청별 교육·자격 입력은 다음 단계. 규칙은 roster.js, 표시는 roster-view.js. */
-import { db, storage, collection, doc, getDoc, getDocs, writeBatch, deleteField, serverTimestamp, arrayUnion, arrayRemove, storageRef, uploadBytesResumable, deleteObject, getBlob } from '../../core/firebase.js?v=20261202b';
-import { esc, toast } from '../../core/ui.js?v=20261202b';
-import { confirmDialog } from '../../core/dialog.js?v=20261202b';
-import { revealWorker, saveJumin } from '../../shared/identity.js?v=20261202b';
-import { compressImage } from './roster-image.js?v=20261202b';
-import { validDateInput, mergePrivs, summaryOf, visibleList, rowOf, todayKey, birthFromJumin, parseJumin, fmtJumin, fmtPhone, fmtMoney, blankForm, formOfMaster, validateWorker, payOf, deleteBlock, pdfPathsOf, slotDocId, FILE_SLOTS, slotOf, filesMeta, fileMetaOf, photoDocOf, anyFile, downloadName, canEditSlot, healthRowsOf, blankHealthRow, healthRowSet, planHealth, checkPdf, pdfStoragePath, pdfMeta, pdfDownloadName, fmtKB, eduFormOf, eduToggle, eduExpSet, eduSavePatch, certRowsOf, blankCertRow, certRowSet, planCerts, legalRowsOf, addLegalRow, planLegal, contractorsOf, chemRowsOf, blankChemRow, chemFormOf, planChem, chemAccountPatch, chemDownloadName } from './roster.js?v=20261202b';
-import { rosterHtml } from './roster-view.js?v=20261202b';
-import { mountRosterTools } from './roster-tools-index.js?v=20261202b';
+import { db, storage, collection, doc, getDoc, getDocs, writeBatch, deleteField, serverTimestamp, arrayUnion, arrayRemove, storageRef, uploadBytesResumable, deleteObject, getBlob } from '../../core/firebase.js?v=20261202c';
+import { esc, toast } from '../../core/ui.js?v=20261202c';
+import { confirmDialog } from '../../core/dialog.js?v=20261202c';
+import { revealWorker, saveJumin } from '../../shared/identity.js?v=20261202c';
+import { compressImage } from './roster-image.js?v=20261202c';
+import { validDateInput, mergePrivs, summaryOf, visibleList, rowOf, todayKey, birthFromJumin, parseJumin, fmtJumin, fmtPhone, fmtMoney, blankForm, formOfMaster, validateWorker, payOf, deleteBlock, pdfPathsOf, slotDocId, FILE_SLOTS, slotOf, filesMeta, fileMetaOf, photoDocOf, anyFile, downloadName, canEditSlot, healthRowsOf, blankHealthRow, healthRowSet, planHealth, checkPdf, pdfStoragePath, pdfMeta, pdfDownloadName, fmtKB, eduFormOf, eduToggle, eduExpSet, eduSavePatch, certRowsOf, blankCertRow, certRowSet, planCerts, legalRowsOf, addLegalRow, planLegal, contractorsOf, chemRowsOf, blankChemRow, chemFormOf, planChem, chemAccountPatch, chemDownloadName } from './roster.js?v=20261202c';
+import { rosterHtml } from './roster-view.js?v=20261202c';
+import { planImport, parseCsv, templateRows } from './roster-import.js?v=20261202c';
+import { readXlsx } from '../../shared/xlsx-read.js?v=20261202c';
+import { csvText } from '../../shared/csv.js?v=20261202c';
+import { mountRosterTools } from './roster-tools-index.js?v=20261202c';
 const pushHash = (h) => { if (location.hash === h) return; try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } };
 const lst = (snap) => { const a = []; snap.forEach((d) => a.push({ id: d.id, data: d.data() })); return a; };
 export async function mountRoster(root, route, ctx) {
@@ -74,6 +77,32 @@ export async function mountRoster(root, route, ctx) {
       await reload(); st.edit = null; st.sel = v.id; pushHash('#/pjt/roster/' + encodeURIComponent(v.id)); toast(warn || (isNew ? '등록했습니다.' : '저장했습니다.'));
     } catch (err) { e.msg = '저장 실패: ' + ((err && (err.code || err.message)) || ''); }
     st.busy = false; paint();
+  };
+  /* ── 엑셀 일괄 등록(외주, 4-7-102): 파일은 브라우저에서만 읽고 저장하지 않는다. 저장은 한 명 등록과 같은 규칙(validateWorker) — 주민번호는 서버(identityAct)가 암호화 ── */
+  const impTemplate = () => { try { const b = new Blob([csvText(templateRows())], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = '연명부_일괄등록_양식.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); } catch (e) { toast('양식을 만들지 못했습니다.'); } };
+  const impRead = async (f) => {
+    const e = st.edit; if (!e || e.card !== 'import') return; e.msg = ''; e.done = null; e.plan = null; e.fileName = f.name; paint();
+    try {
+      let rows;
+      if (/\.csv$/i.test(f.name)) rows = parseCsv(await f.text());
+      else { const wb = await readXlsx(await f.arrayBuffer()); const sh = (wb.sheets || []).find((x) => (x.rows || []).some((r) => r.some((c) => c !== ''))); rows = sh ? sh.rows : []; }
+      const p = planImport(rows, { masters: st.masters, hrLinked: (n, b) => !!st.hrMatch(n, b) }); if (!p.ok) e.msg = p.error; else e.plan = p;
+    } catch (err) { e.msg = '파일을 읽지 못했습니다: ' + ((err && err.message) || '') + ' (.xlsx 또는 .csv 만 됩니다)'; }
+    paint();
+  };
+  const impSave = async () => {
+    const e = st.edit; if (!e || !e.plan || st.busy) return; const list = e.plan.rows.filter((r) => r.base && (r.status === 'ok' || r.status === 'warn')); if (!list.length) return;
+    const warn = list.filter((r) => r.status === 'warn').length;
+    const ok = await confirmDialog({ title: '엑셀 일괄 등록', body: list.length + '명을 연명부에 등록합니다.' + (warn ? '\n그중 ' + warn + '명은 확인이 필요한 항목(생년월일·주민번호 검증)이 있지만 그대로 등록합니다.' : '') + '\n"등록 안 함" 줄은 건너뜁니다.', confirmLabel: '등록' }); if (!ok.ok) return;
+    st.busy = true; paint(); let saved = 0; const jFail = []; let err = '';
+    try {
+      for (let i = 0; i < list.length; i += 200) { const b = writeBatch(db); list.slice(i, i + 200).forEach((r) => { b.set(doc(db, 'master_workers', r.id), r.base, { merge: true }); b.set(doc(db, 'master_worker_info', r.id), Object.assign({}, r.info, { updatedAt: serverTimestamp() }), { merge: true }); }); await b.commit(); saved += Math.min(200, list.length - i); }
+      for (const r of list) { if (!r.digits) continue; try { await ident.save('roster', r.id, r.digits); } catch (x) { jFail.push(r.name); } }
+    } catch (x) { err = (x && (x.code || x.message)) || ''; }
+    try { await reload(); } catch (x) { /* 다시 읽기 실패는 아래 안내로 충분 */ }
+    st.busy = false;
+    const text = err ? saved + '명까지 등록하고 멈췄습니다: ' + err + ' — 남은 줄은 파일을 다시 올려 등록해 주세요(이미 등록된 사람은 자동으로 건너뜁니다).' : saved + '명을 등록했습니다.' + (jFail.length ? ' 주민번호 저장 실패 ' + jFail.length + '명(' + jFail.join(', ') + ') — 그 사람을 열어 [번호 변경]으로 입력해 주세요.' : '');
+    e.plan = null; e.fileName = ''; e.done = { text, fail: !!(err || jFail.length) }; paint(); toast(text);
   };
   const savePay = async () => {
     const m = masterOf(st.sel); if (!m || !st.admin) return; const e = st.edit; const pay = payOf(e.form); st.busy = true; e.msg = ''; paint();
@@ -191,7 +220,10 @@ export async function mountRoster(root, route, ctx) {
     if (t.closest('[data-ro-back]')) { st.sel = ''; st.edit = null; st.photo = null; clearJr(); pushHash('#/pjt/roster'); paint(); return; }
     if (t.closest('[data-ro-new]')) { st.sel = ''; clearJr(); st.edit = { card: 'new', form: blankForm(), msg: '', jchange: true }; pushHash('#/pjt/roster'); paint(); return; }
     if ((el = t.closest('[data-ro-edit]'))) { openEdit(el.getAttribute('data-ro-edit')); return; }
-    if (t.closest('[data-ro-cancel]')) { st.edit = null; paint(); return; }
+    if (t.closest('[data-ro-import]')) { if (st.busy) return; st.sel = ''; clearJr(); st.edit = { card: 'import', plan: null, fileName: '', msg: '', done: null }; pushHash('#/pjt/roster'); paint(); return; }
+    if (t.closest('[data-ro-imptpl]')) { impTemplate(); return; }
+    if (t.closest('[data-ro-impgo]')) { impSave(); return; }
+    if (t.closest('[data-ro-cancel]')) { if (st.busy) return; st.edit = null; paint(); return; }
     if (t.closest('[data-ro-jchange]')) { if (st.edit) { st.edit.jchange = true; paint(); } return; }
     if ((el = t.closest('[data-ro-save]')) && !st.busy) { const c = el.getAttribute('data-ro-save'); if (c === 'personal' || c === 'new') await savePersonal(); else if (c === 'pay') await savePay(); else if (c === 'note') await saveNote(); else if (c === 'health') await saveHealth(); else if (c === 'edu') await saveEdu(); else if (c === 'chem') await saveChem(); else if (c === 'cert' || c === 'legal') await saveRows(c); return; }
     if (t.closest('[data-ro-del]') && !st.busy) { await deleteWorker(); return; }
@@ -223,6 +255,7 @@ export async function mountRoster(root, route, ctx) {
   root.oninput = (ev) => { const t = ev.target; if (!(t instanceof Element)) return; if (t.hasAttribute('data-ro-rf')) { if (!(t.type === 'date' || t.tagName === 'SELECT')) rfSet(t, false); return; } if (t.hasAttribute('data-ro-ef') && /^(id|pw)$/.test(t.getAttribute('data-ro-ef'))) { efSet(t); return; } if (setField(t)) return; if (t.hasAttribute('data-ro-q')) { st.query = t.value.trim(); recompute(); paint(); } };
   root.onchange = (ev) => {
     const t = ev.target; if (!(t instanceof Element)) return;
+    if (t.hasAttribute('data-ro-impfile')) { const f = t.files && t.files[0]; t.value = ''; if (f) impRead(f); return; }
     if (t.hasAttribute('data-ro-jreason')) { if (st.jr) st.jr.reason = t.value; return; }
     if (t.hasAttribute('data-ro-rf')) { rfSet(t, true); return; }
     if (t.hasAttribute('data-ro-ef')) { efSet(t); return; }
