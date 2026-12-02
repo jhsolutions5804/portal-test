@@ -1,21 +1,21 @@
 /* 플랫폼에 꽂는 모듈 목록 — 모듈을 더하거나 빼는 일은 이 파일 한 곳만 고친다.
  * 각 항목은 { manifest, mount }. 핵심부(core/)는 모듈 폴더를 직접 알지 못하고 이 목록만 읽는다. */
-import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261202a';
-import * as edoc from './edoc/index.js?v=20261202a';
-import * as attendance from './attendance/index.js?v=20261202a';
-import * as calendar from './calendar/index.js?v=20261202a';
-import * as company from './company/index.js?v=20261202a';
-import * as evalm from './eval/index.js?v=20261202a';
-import * as finance from './finance/index.js?v=20261202a';
-import * as plan from './plan/index.js?v=20261202a';
-import * as general from './general/index.js?v=20261202a';
-import * as hr from './hr/index.js?v=20261202a';
-import * as entry from './entry/index.js?v=20261202a';
-import * as myinfo from './myinfo/index.js?v=20261202a';
-import * as deploy from './deploy/index.js?v=20261202a';
-import * as myresume from './myresume/index.js?v=20261202a';
-import * as pjt from './pjt/index.js?v=20261202a';
-import { modules as legacy, hostNative } from './legacy/index.js?v=20261202a';
+import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261202b';
+import * as edoc from './edoc/index.js?v=20261202b';
+import * as attendance from './attendance/index.js?v=20261202b';
+import * as calendar from './calendar/index.js?v=20261202b';
+import * as company from './company/index.js?v=20261202b';
+import * as evalm from './eval/index.js?v=20261202b';
+import * as finance from './finance/index.js?v=20261202b';
+import * as plan from './plan/index.js?v=20261202b';
+import * as general from './general/index.js?v=20261202b';
+import * as hr from './hr/index.js?v=20261202b';
+import * as entry from './entry/index.js?v=20261202b';
+import * as myinfo from './myinfo/index.js?v=20261202b';
+import * as deploy from './deploy/index.js?v=20261202b';
+import * as myresume from './myresume/index.js?v=20261202b';
+import * as pjt from './pjt/index.js?v=20261202b';
+import { modules as legacy, hostNative } from './legacy/index.js?v=20261202b';
 
 export const MODULES = [
   { manifest: edoc.manifest, mount: edoc.mount },
@@ -41,7 +41,6 @@ hostNative('pjt', 'home', pjt.mountHome);   // PJT 새 모듈 — 프로젝트 �
 hostNative('pjt', 'report', pjt.mountReport);   // PJT 새 모듈 — 공사일보(프로젝트 아래 탭)
 hostNative('pjt', 'schedule', pjt.mountSchedule);   // PJT 새 모듈 — 일정(프로젝트 아래 탭)
 hostNative('pjt', 'monthly', pjt.mountMonthly);   // PJT 새 모듈 — 월간 보고서(현장 층, 프로젝트 아래 탭, 서버 함수 monthlyReportAct 만 사용)
-hostNative('pjt', 'log', pjt.mountLog);   // PJT 새 모듈 — 이력: 변경·결정·요청 로그(프로젝트 아래 탭, 서버 함수 pjtLogAct 만 사용)
 hostNative('pjt', 'progress', pjt.mountProgress);   // PJT 새 모듈 — 공정(프로젝트 아래 탭)
 hostNative('pjt', 'attend', pjt.mountAttend);   // PJT 새 모듈의 첫 화면 — 출역·공수(구포털 PJT 메뉴 안에서 열린다)
 hostNative('plan', 'schedule', (root, route, ctx) => mountScheduleBoard(root, route, ctx, SCHEDULE_CONFIG.plan));   // 영업기획 일정(직접 입력 + 정산서 청구일·지급일 자동, Outlook 공유 사서함으로 반영)

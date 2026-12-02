@@ -2,9 +2,9 @@
 서버 접근(core/firebase.js)만 가짜이고, 서버 함수(monthlyReportAct)는 페이지 안의 가짜(window.__ck)가 저장·검증·실패를 흉내 낸다 — 클릭 → 서버 호출 → 화면 갱신이 실제로 이어지는지(문자열 시험으로는 못 잡는 연결)를 본다.
 공개 저장소이므로 가짜 값만 쓴다. 항목 이름은 코드에 없다(여기 이름은 예시). 크로미움이 없으면 건너뛴다. 이 파일은 파이썬 % 서식을 쓰지 않는다."""
 import os, sys, re, json, datetime
-_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pjt-report-tolog.test.py'), encoding='utf-8').read().split('\n')
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_pjt_harness.py'), encoding='utf-8').read().split('\n')
 _end = next(i for i, l in enumerate(_src) if l.startswith('CALLM = '))
-_prefix = '\n'.join(_src[:_end]).replace('mountReport', 'mountMonthly').replace('__file__', repr(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pjt-report-tolog.test.py'))))
+_prefix = '\n'.join(_src[:_end]).replace('mountReport', 'mountMonthly').replace('__file__', repr(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_pjt_harness.py'))))
 _ns = {'__name__': 'ckprefix'}
 exec(compile(_prefix, 'prefix', 'exec'), _ns)
 sync_playwright = _ns['sync_playwright']; b_launch = None; BASE = _ns['BASE']; FAKE_FB = _ns['FAKE_FB']; PAGE = _ns['PAGE']

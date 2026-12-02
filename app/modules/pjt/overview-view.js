@@ -1,9 +1,9 @@
 /* PJT 전체 홈·종료 PJT 화면(표시만). 규칙은 overview.js, 불러오기·저장·이벤트는 overview-index.js. */
-import { esc } from '../../core/ui.js?v=20261202a';
-import { holidayName } from '../../shared/holidays.js?v=20261202a';
-import { monthGrid, itemsForKey, dowOf } from './schedule.js?v=20261202a';
-import { FIELDS } from './settings.js?v=20261202a';
-import { colorOf, monthLabel, groupByDay, legendOf } from './overview.js?v=20261202a';
+import { esc } from '../../core/ui.js?v=20261202b';
+import { holidayName } from '../../shared/holidays.js?v=20261202b';
+import { monthGrid, itemsForKey, dowOf } from './schedule.js?v=20261202b';
+import { FIELDS } from './settings.js?v=20261202b';
+import { colorOf, monthLabel, groupByDay, legendOf } from './overview.js?v=20261202b';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const dayHead = (k) => { const [, m, d] = k.split('-').map(Number); return m + '/' + d; };
 const offKind = (k) => (holidayName(k) || dowOf(k) === 0 ? 'red' : dowOf(k) === 6 ? 'sat' : '');
@@ -35,11 +35,11 @@ export function detailInner(st) {
   const sel = groupByDay(st.items, [st.sel])[st.sel] || [];
   return '<div class="jh-panel__head"><h3>' + dayHead(st.sel) + ' (' + DOW[dowOf(st.sel)] + ')' + (holidayName(st.sel) ? ' · ' + esc(holidayName(st.sel)) : '') + ' 일정</h3></div><div class="jh-ov__detail">' + (sel.length ? sel.map((s) => itemHtml(st, s)).join('') : '<div class="jh-field__hint">이 날 일정이 없습니다.</div>') + '</div>';
 }
-/** PJT 전체 홈: 왼쪽에 통합 일정 월 달력, 가운데에 고른 날짜의 일정 목록, 오른쪽에 이력관리(내가 볼 수 있는 모든 프로젝트의 이력 요약 — 자리표시자를 이력 패널 부품이 채운다). 남은 폭이 좁으면 이력은 아래 한 줄, 더 좁으면 위아래 — 프로젝트 이동은 사이드 메뉴 */
+/** PJT 전체 홈: 왼쪽에 통합 일정 월 달력, 오른쪽에 고른 날짜의 일정 목록(좁으면 위아래) — 프로젝트 이동은 사이드 메뉴. 이력관리 칸은 2026-12-02 이력 기능 삭제로 뺐다 */
 export function overviewHtml(st) {
   if (!st.ready) return '<div class="jh-pjt jh-pjt--prog"><div class="jh-pjt__main jh-pjt__mainwide">' + head() + (st.err ? '<div class="jh-alert" data-tone="danger" role="alert">' + esc(st.err) + '</div>' : '<div class="jh-empty">불러오는 중...</div>') + '</div></div>';
   return '<div class="jh-pjt jh-pjt--prog"><div class="jh-pjt__main jh-pjt__mainwide">' + head(st.admin ? '<button type="button" class="jh-btn" data-variant="primary" data-ov-new style="margin-left:auto"' + (st.form ? ' disabled' : '') + '>＋ 신규 프로젝트</button>' : '') + (st.form ? newForm(st) : '')
-    + '<div class="jh-ov__wrap"><div class="jh-ov__layout"><section class="jh-card jh-ov__main" id="ov-sched">' + schedInner(st) + '</section><aside class="jh-card jh-ov__detailcard" id="ov-detail" aria-label="선택한 날 일정">' + detailInner(st) + '</aside><div class="jh-ov__log" data-ov-log></div></div></div></div></div>';
+    + '<div class="jh-ov__wrap"><div class="jh-ov__layout"><section class="jh-card jh-ov__main" id="ov-sched">' + schedInner(st) + '</section><aside class="jh-card jh-ov__detailcard" id="ov-detail" aria-label="선택한 날 일정">' + detailInner(st) + '</aside></div></div></div></div>';
 }
 /** 종료 PJT 목록 */
 export function endedHtml(st) {
