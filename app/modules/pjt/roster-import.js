@@ -2,7 +2,7 @@
  * 순수 규칙만 둔다(화면·네트워크 없음 — tests/pjt-roster-import.test.mjs). 저장 규칙은 한 명씩 등록할 때와 같은 validateWorker 를 그대로 쓴다.
  * 받는 칸: 이름·생년월일·성별·전화번호·입사일·소속(팀장 이름)·주민(외국인)등록번호. 일당·은행·계좌는 받지 않는다(등록 뒤 한 명씩).
  * 파일은 브라우저에서만 읽고 어디에도 저장하지 않는다. 주민번호는 화면에 가려서 보이고, 저장은 서버(identityAct)가 암호화해서 한다. */
-import { validateWorker, parseJumin, fmtPhone, fmtJumin } from './roster.js?v=20261202c';
+import { validateWorker, parseJumin, fmtPhone, fmtJumin } from './roster.js?v=20261203a';
 
 export const MAX_ROWS = 200;
 /** 칸 이름(머리글) — 업체마다 이름이 달라서 비슷한 말을 함께 받는다. 띄어쓰기·별표·괄호는 무시하고 비교 */
