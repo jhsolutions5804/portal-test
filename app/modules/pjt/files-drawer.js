@@ -2,7 +2,7 @@
  *  · 셸(core/shell.js)의 오른쪽 도킹 영역에 고정되고, 상단 바의 📁 버튼으로 숨기고 보인다(선택은 localStorage 에 기억). 1500px 이상에서는 본문이 비켜 고정 열처럼, 좁으면 위에 덮는다. 900px 미만(모바일)에서는 쓰지 않는다.
  *  · 화면(작업 탭)에 붙이지 않는다: 작업 탭은 화면을 지우지 않고 숨겼다 다시 보여 주므로 화면 안에 붙은 패널은 다시 붙지 않아 사라졌다. 이 모듈이 hashchange 를 직접 듣고 프로젝트 주소(#/pjt/<프로젝트>/<탭>)일 때만 켠다.
  *  · 이 파일은 Firebase 를 가져오지 않는다(서버 호출은 deps.callFiles 로 받음 — 시험 가능). 서버가 준 값은 모두 이스케이프하고, 웹/앱 열기 주소는 https 일 때만 쓴다. */
-import { esc } from '../../core/ui.js?v=20261203a';
+import { esc } from '../../core/ui.js?v=20261207a';
 
 const TABS = ['home', 'schedule', 'progress', 'attend', 'report', 'settings'];
 const RESERVED = TABS.concat(['ended', 'roster']);
@@ -50,7 +50,9 @@ function bodyHtml(st) {
   switch (st.status) {
     case 'idle': case 'loading': return '<div class="jh-field__hint" role="status">불러오는 중…</div>';
     case 'notConfigured': return '<div class="jh-field__hint">SharePoint 연결이 아직 설정되지 않았습니다. 관리자가 연결을 마치면 이 서랍에서 PJT 자료를 볼 수 있습니다.</div>';
-    case 'unmapped': return '<div class="jh-field__hint">' + (st.kind === 'module' ? '이 모듈에 연결된 SharePoint 폴더가 없습니다.' : '이 프로젝트에 연결된 SharePoint 폴더가 없습니다.') + ' 관리자에게 폴더 연결을 요청해 주세요.</div>';
+    case 'unmapped': { const mk = st.kind === 'pjt' && st.isAdmin;   // 관리자는 프로젝트 이름으로 폴더를 만들고 바로 연결할 수 있다(서버 provision)
+      return (st.notice ? '<div class="jh-alert" data-tone="danger" role="alert">' + esc(st.notice) + '</div>' : '') + '<div class="jh-field__hint">' + (st.kind === 'module' ? '이 모듈에 연결된 SharePoint 폴더가 없습니다.' : '이 프로젝트에 연결된 SharePoint 폴더가 없습니다.') + (mk ? '' : ' 관리자에게 폴더 연결을 요청해 주세요.') + '</div>'
+        + (mk ? '<div class="jh-fp__foot"><button type="button" class="jh-btn" data-variant="primary" data-fp="provision"' + (st.provisioning ? ' disabled' : '') + '>' + (st.provisioning ? '만드는 중…' : '폴더 만들고 연결') + '</button></div>' : ''); }
     case 'missing': return (st.path.length ? crumbsHtml(st.path, st.rootLabel) : '') + '<div class="jh-field__hint">연결된 SharePoint 폴더를 찾을 수 없습니다(이름이 바뀌었거나 삭제됐을 수 있습니다).</div>';
     case 'error': return '<div class="jh-alert" data-tone="danger" role="alert">' + esc(st.error || '불러오지 못했습니다.') + '</div>';
     default: return (st.notice ? '<div class="jh-alert" data-tone="danger" role="alert">' + esc(st.notice) + '</div>' : '') + crumbsHtml(st.path, st.rootLabel) + (st.items.length ? '<ul class="jh-fp__list">' + st.items.map((x, i) => rowHtml(x, i, st)).join('') + '</ul>' : '<div class="jh-field__hint">이 폴더는 비어 있습니다.</div>')
@@ -105,12 +107,21 @@ export function installFilesDock(host, me, deps) {
     st.linking = ''; render();
   }
   const onPick = (ev) => { const t = ev.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-fp-pick')) return; const v = String(t.value || ''); if (!v || v === st.proj) return; st.proj = v; st.path = []; st.items = []; st.folderUrl = ''; st.truncated = false; st.error = ''; seq++; load(); };
+  /** 관리자: 이 프로젝트의 SharePoint 폴더를 만들고 연결 — 성공하면 목록을 다시 불러오고 프로젝트 선택 목록도 새로 받는다 */
+  async function provision() {
+    if (st.provisioning || st.kind !== 'pjt' || !st.isAdmin || !st.proj) return; const my = seq, pj = st.proj; st.provisioning = true; st.notice = ''; render();
+    try { const r = await call({ action: 'provision', pjtId: pj }); if (my !== seq || disposed) return; st.provisioning = false;
+      if (r && r.ok === true) { st.projects = undefined; loadProjects(); load(); return; }
+      st.notice = '폴더를 만들지 못했습니다.';
+    } catch (e) { if (my !== seq || disposed) return; st.notice = errText(e); }
+    st.provisioning = false; render();
+  }
   const onToggle = () => setOpen(!st.open);
   const onPanel = (ev) => { const t = ev.target; if (!t || !t.closest) return; const b = t.closest('[data-fp],[data-fp-open],[data-fp-crumb],[data-fp-link]'); if (!b || !host.el.contains(b)) return;
     if (b.hasAttribute('data-fp-open')) { const it = st.items[Number(b.getAttribute('data-fp-open'))]; if (it && it.isFolder) { st.path = st.path.concat(it.name); load(); } return; }
     if (b.hasAttribute('data-fp-link')) { openLink(st.items[Number(b.getAttribute('data-fp-link'))]); return; }
     if (b.hasAttribute('data-fp-crumb')) { const n = Number(b.getAttribute('data-fp-crumb')); if (n >= 0 && n <= st.path.length) { st.path = st.path.slice(0, n); load(); } return; }
-    const a = b.getAttribute('data-fp'); if (a === 'close') setOpen(false); else if (a === 'refresh') load(); };
+    const a = b.getAttribute('data-fp'); if (a === 'close') setOpen(false); else if (a === 'refresh') load(); else if (a === 'provision') provision(); };
   const onKey = (ev) => { if (ev.key === 'Escape' && st.open) setOpen(false); };
   host.toggle.addEventListener('click', onToggle); host.el.addEventListener('click', onPanel); host.el.addEventListener('change', onPick); host.el.addEventListener('keydown', onKey); win.addEventListener('hashchange', sync); win.addEventListener('resize', sync);
   function dispose() { if (disposed) return; disposed = true; host.toggle.removeEventListener('click', onToggle); host.el.removeEventListener('click', onPanel); host.el.removeEventListener('change', onPick); host.el.removeEventListener('keydown', onKey); win.removeEventListener('hashchange', sync); win.removeEventListener('resize', sync); off(); host.el.innerHTML = ''; }

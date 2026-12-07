@@ -110,4 +110,11 @@ const src = fs.readFileSync(new URL('../app/modules/pjt/files-drawer.js', import
   await e.go('#/pjt/p4ph2/home'); await tick(10); ok(e.host.el.querySelector('[data-fp-pick]').value === 'p4ph2' && e.projCalls.length === 1, '다시 바뀌어도 목록은 다시 요청하지 않음');
 }
 { const e = mkEnv('#/pjt/p4ph2/home', { admin: false, perms: { pjt: true } }, undefined, { projects: [{ id: 'p4ph2', name: 'P4 Ph2' }] }); e.install(); await tick(10); ok(!e.host.el.querySelector('[data-fp-pick]'), '프로젝트가 하나뿐이면 선택 상자 없음'); }
+// ── 폴더 만들고 연결(provision): 관리자에게만 단추, 성공하면 목록과 프로젝트 선택 목록을 다시 받음
+ok(/data-fp="provision"/.test(H({ status: 'unmapped', kind: 'pjt', isAdmin: true })) && !/data-fp="provision"/.test(H({ status: 'unmapped', kind: 'pjt', isAdmin: false })) && !/data-fp="provision"/.test(H({ status: 'unmapped', kind: 'module', isAdmin: true })) && /관리자에게 폴더 연결을 요청/.test(H({ status: 'unmapped', kind: 'pjt', isAdmin: false })), '★ 폴더 연결이 없을 때 「폴더 만들고 연결」 단추는 관리자의 PJT 패널에만(그 밖은 요청 안내)');
+{ let mapped = false; const e = mkEnv('#/pjt/m15a/home', { admin: true }, (p) => (p.action === 'provision' ? (mapped = true, { ok: true, folder: '청주 M15A', created: true }) : (mapped ? { ok: true, configured: true, mapped: true, path: [], items: [], folderUrl: 'https://h/f', truncated: false } : { ok: true, configured: true, mapped: false }))); e.install(); await tick(10);
+  const b = e.host.el.querySelector('[data-fp="provision"]'); ok(!!b, '연결 없는 프로젝트에서 관리자 패널에 「폴더 만들고 연결」 단추가 보임');
+  b.click(); await tick(15); ok(e.calls.some((c) => c.action === 'provision' && c.pjtId === 'm15a') && !e.host.el.querySelector('[data-fp="provision"]') && /이 폴더는 비어 있습니다/.test(txt(e)) && e.projCalls.length >= 2, '★ 누르면 provision 요청 → 성공하면 폴더 목록(빈 폴더)이 보이고 프로젝트 선택 목록도 다시 받음'); }
+{ const e = mkEnv('#/pjt/m15a/home', { admin: true }, (p) => { if (p.action === 'provision') throw new Error('SharePoint 폴더를 만들 권한이 없습니다(사이트 쓰기 권한 부여 필요). 관리자에게 알려 주세요.'); return { ok: true, configured: true, mapped: false }; }); e.install(); await tick(10);
+  e.host.el.querySelector('[data-fp="provision"]').click(); await tick(15); ok(/쓰기 권한/.test(txt(e)) && !!e.host.el.querySelector('[data-fp="provision"]') && !e.host.el.querySelector('[data-fp="provision"]').disabled, '실패하면 오류 안내를 보이고 단추는 다시 누를 수 있음'); }
 console.log(fail ? '\n실패 ' + fail + '건 / 통과 ' + pass : '\n전부 통과 (' + pass + '건)'); if (fail) process.exit(1);
