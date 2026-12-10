@@ -30,8 +30,9 @@ export function pjtCost(summary, parts) {
   return { paid, direct, ownLabor, total: paid + direct + ownLabor };
 }
 export function pjtMargin(summary, opts) {
-  const s = summary || {}, o = opts || {}; const done = typeof s.done === 'number' && s.done > 0 ? s.done : 0; if (!(done > 0)) return { target: null, actual: null, diff: null, cost: pjtCost(s, o) };
+  const s = summary || {}, o = opts || {}; const done = typeof s.done === 'number' && s.done > 0 ? s.done : 0;
+  const t = o.target === '' || o.target == null ? NaN : Number(o.target); const target = isFinite(t) ? t : null;   // 목표는 청구·완결과 상관없이 입력값 그대로 보인다(2026-12-10 핫픽스 — 전에는 완결 청구가 없으면 목표까지 null 이라 「미입력」으로 보였다)
+  if (!(done > 0)) return { target, actual: null, diff: null, cost: pjtCost(s, o) };
   const cost = pjtCost(s, o); const actual = Math.round((done - cost.total) / done * 1000) / 10;
-  const t = o.target === '' || o.target == null ? NaN : Number(o.target); const target = isFinite(t) ? t : null;
   return { target, actual, diff: target == null ? null : Math.round((actual - target) * 10) / 10, cost };
 }
