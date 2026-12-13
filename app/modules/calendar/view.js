@@ -1,6 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261210b';
-import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261210b';
-import { holidayName as holName } from '../../shared/holidays.js?v=20261210b';
+import { fortnightCells } from './home-grid.js?v=20261214t1';
+import { esc } from '../../core/ui.js?v=20261214t1';
+import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t1';
+import { holidayName as holName } from '../../shared/holidays.js?v=20261214t1';
 
 export const SRC_LABEL = { pjt: 'PJT', leave: '연차·휴무', company: '회사', expiry: '만료', hr: '인사' };
 const srcLabel = (s) => SRC_LABEL[s] || s;
@@ -11,19 +12,20 @@ export function barHtml(S, providers, me) {
   const tg = providers.map((p) => '<button type="button" class="jh-cal__toggle" data-prov="' + esc(p.id) + '" aria-pressed="' + (S.off.indexOf(p.id) === -1) + '"><span class="jh-cal__dot" data-src="' + esc(p.id) + '" aria-hidden="true"></span>' + esc(p.label) + '</button>').join('');
   const views = '<div class="jh-segmented jh-cal__views" role="group" aria-label="보기 방식">' + VIEWS.map(([k, label]) => '<button type="button" class="jh-segmented__item" data-view="' + k + '" aria-pressed="' + (S.view === k) + '">' + label + '</button>').join('') + '</div>';
   return '<div class="jh-cal__bar"><div class="jh-cal__nav"><button type="button" class="jh-iconbtn" data-cal-nav="-1" aria-label="이전">‹</button><strong class="jh-cal__title" data-cal-title>' + esc(S.title || '') + '</strong><button type="button" class="jh-iconbtn" data-cal-nav="1" aria-label="다음">›</button>' +
-    '<button type="button" class="jh-btn" data-variant="secondary" data-cal-today>오늘</button></div>' + (S.widget ? '' : views) +
+    '<button type="button" class="jh-btn" data-variant="secondary" data-cal-today>오늘</button></div>' + (S.widget ? (S.embedded ? '' :
+      '<div data-home-period hidden role="group" aria-label="홈 일정 보기"><button type="button" class="jh-segmented__item" data-period="two">2주</button><button type="button" class="jh-segmented__item" data-period="month">월간</button></div>') : views) +
     (canWrite(me) && !S.readOnly ? '<button type="button" class="jh-btn" data-variant="secondary" data-new data-bar-new aria-label="일정 등록">＋<span class="jh-cal__newtxt"> 등록</span></button>' : '') +
     '<details class="jh-cal__filter" data-cal-filter><summary class="jh-cal__filter-sum" title="표시할 일정">표시 <span data-cal-filter-n>' + on + '/' + providers.length + '</span></summary><div class="jh-cal__legend" role="group" aria-label="표시할 일정">' + tg + '</div></details></div>';
 }
 /** 달력 본체(막대 · 알림 · 본문 + (월 보기에서) 선택한 날 목록). 전체 화면과 홈 위젯이 똑같이 쓴다 */
 function bodyHtml(S, providers, me) {
   return '<div class="jh-cal" data-view="' + S.view + '"' + (S.widget ? ' data-in-widget="true"' : '') + '>' + barHtml(S, providers, me) + '<div data-cal-notice></div><div class="jh-cal__split"><div class="jh-cal__gridwrap" data-cal-grid aria-busy="true"></div>' +
-    (S.embedded ? '' : '<section class="jh-card jh-form jh-cal__dayarea" aria-live="polite" data-cal-day></section>') + '</div></div>';   // 홈 달력 카드도 전체 화면처럼 오른쪽에 선택한 날 목록을 한 장 안에 둔다
+    (S.embedded ? '' : '<section class="jh-card jh-form jh-cal__dayarea" aria-live="polite" data-cal-day></section>') + '</div></div>';   // 홈에서는 날짜 목록이 따로 카드(listFrameHtml)
 }
 export function fullFrameHtml(S, providers, me) { return bodyHtml(S, providers, me); }
 /** 모듈 홈(영업기획 홈·재무회계 개요)에 끼우는 일정: 왼쪽 달력 카드 + 오른쪽 「일정 목록」 카드(고른 날의 상세) — 칸이 좁으면 위아래 */
 export function embeddedFrameHtml(S, providers, me) { return '<div class="jh-cal-embed__grid">' + widgetFrameHtml(S, providers, me) + listFrameHtml() + '</div>'; }
-/** 홈 위젯: 월 달력(보기 전환 없음) 카드 한 장. 선택한 날의 일정 목록은 같은 카드 오른쪽에 나온다 */
+/** 홈 위젯: 월 달력(보기 전환 없음) 카드. 선택한 날의 일정 목록은 옆 카드(listFrameHtml)에 나온다 */
 export function widgetFrameHtml(S, providers, me) {
   return '<section class="jh-panel jh-card" aria-label="일정 캘린더"><div class="jh-panel__head"><h3>📅 일정 캘린더</h3></div><div class="jh-form">' + bodyHtml(S, providers, me) + '</div></section>';
 }
@@ -47,19 +49,22 @@ export function agendaHtml(S, byDay, me, dates, canMore, limit) {
     : (canMore ? '<button type="button" class="jh-btn" data-variant="secondary" data-more data-hidden="0">이후 일정 더 보기</button>' : '');
   return '<div class="jh-cal__agenda">' + (secs || '<div class="jh-empty">이 기간에 일정이 없습니다.</div>') + more + '</div>';
 }
-/** 월 달력(일정 이름이 칸 안에 보임). S.weeks 가 있으면 그 주 수로 고정(홈 위젯은 6주 — 달이 바뀌어도 높이가 같다) */
+/** 월 달력(일정 이름이 칸 안에 보임). S.weeks 가 있으면 그 주 수로 고정(폰 홈과 임베드는 6주 — 달이 바뀌어도 높이가 같다) */
 export function gridHtml(S, byDay) {
   const head = WEEKDAYS.map((w, i) => '<div class="jh-cal__wd" data-dow="' + i + '">' + w + '</div>').join('');
-  const cells = monthGrid(S.y, S.m, S.weeks || 0).map((wk) => wk.map((c) => {
+  const weeks = S.twoWeeks ? fortnightCells(S.range.from) : monthGrid(S.y, S.m, S.weeks || 0);
+  const limit = S.twoWeeks ? 5 : S.widget && !S.desktop ? 3 : 2;
+  const cells = weeks.map((wk) => wk.map((c) => {
     const items = byDay[c.key] || []; const hol = holName(c.key); const isHol = !!hol;
-    let inner = '<span class="jh-cal__num">' + c.day + '</span>';
+    let inner = '<span class="jh-cal__num">' + (S.twoWeeks && c.day === 1 ? +c.key.slice(5,7) + '/' : '') + c.day + '</span>';
+    if (S.desktop && items.length) inner += '<span class="jh-home-count">' + items.length + '건</span>';
     if (hol) inner += '<span class="jh-cal__hol">' + esc(hol) + '</span>';
-    inner += items.slice(0, S.widget ? 3 : 2).map((e) => '<span class="jh-cal__ev" data-src="' + esc(e.source) + '" data-done="' + (e.done ? 'true' : 'false') + '">' + esc((e.startTime ? e.startTime + ' ' : '') + e.title) + '</span>').join('');
-    if (items.length > (S.widget ? 3 : 2)) inner += '<span class="jh-cal__more">+' + (items.length - (S.widget ? 3 : 2)) + '건</span>';
+    inner += items.slice(0, limit).map((e) => '<span class="jh-cal__ev" data-src="' + esc(e.source) + '" data-done="' + (e.done ? 'true' : 'false') + '">' + (e.startTime && S.twoWeeks ? '<time>' + esc(e.startTime) + '</time>' + esc(e.title) : esc((e.startTime ? e.startTime + ' ' : '') + e.title)) + '</span>').join('');
+    if (items.length > limit) inner += '<span class="jh-cal__more">+' + (items.length - limit) + '건</span>';
     const label = c.key.replace(/-/g, '.') + (hol ? ' ' + hol : '') + ' · 일정 ' + items.length + '건';
     return '<button type="button" class="jh-cal__day" data-day="' + c.key + '" data-dow="' + c.dow + '"' + (c.inMonth ? '' : ' data-out="true"') + (isHol ? ' data-hol="true"' : '') + (c.key === S.today ? ' data-today="true"' : '') + (c.key === S.sel ? ' aria-current="date"' : '') + ' aria-label="' + esc(label) + '">' + inner + '</button>';
   }).join('')).join('');
-  return '<div class="jh-cal__grid" role="group" aria-label="' + S.y + '년 ' + S.m + '월 달력">' + head + cells + '</div>';
+  return '<div class="jh-cal__grid" data-rows="' + weeks.length + '" role="group" aria-label="' + esc(S.title) + ' 달력">' + head + cells + '</div>';
 }
 function rowHtml(e, S, me) {
   const own = canEditOwn(e, me) && !S.readOnly; const exp = e.source === 'expiry' ? expiryState(e.start, S.today) : null;
