@@ -1,0 +1,138 @@
+// Test portal only. Keep the original navigation as the source of permissions and actions.
+export function menuTrial(app) {
+  const side = app.querySelector('.jh-sidebar');
+  const nav = side.querySelector('.jh-nav');
+  const body = app.querySelector('.jh-body');
+  const bar = body.querySelector('.jh-topbar');
+  const tools = bar.querySelector('.jh-topbar__tools');
+  const media = matchMedia('(min-width: 900px)');
+  const choices = { original:'기존', A:'접이식', B:'상단', C:'아이콘과 이름', D:'업무 탭' };
+  const chooser = document.createElement('div');
+  chooser.className = 'jh-trial';
+  chooser.setAttribute('role','group');
+  chooser.setAttribute('aria-label','테스트 메뉴 선택');
+  tools.prepend(chooser);
+  const panel = document.createElement('div');
+  panel.className = 'jh-trial-panel';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'jh-trial-toggle';
+  toggle.textContent = '하위 메뉴 ▾';
+  bar.querySelector('h1').after(toggle);
+  const key = 'jh-menu-test-v1';
+  let mode = 'original', source, active, open = false;
+  try { mode = localStorage.getItem(key) || mode; } catch {}
+  if (!Object.hasOwn(choices,mode)) mode = 'original';
+  const popup = () => mode === 'C' || mode === 'D';
+  function visibility() {
+    panel.hidden = !source || !open;
+    toggle.hidden = !source || mode === 'B';
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+    toggle.textContent = (source?.querySelector('[aria-current="page"]')?.textContent || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
+  }
+  function render() {
+    panel.replaceChildren();
+    if (!source) return;
+    for (const section of source.querySelectorAll('.jh-sidenav__sec')) {
+      const group = document.createElement(mode === 'B' ? 'details' : 'div');
+      const title = section.querySelector('.jh-sidenav__head')?.textContent || '메뉴';
+      const heading = document.createElement(mode === 'B' ? 'summary' : 'strong');
+      heading.textContent = title;
+      group.append(heading);
+      const list = document.createElement('div');
+      group.append(list);
+      for (const node of section.querySelectorAll('.jh-sidenav__item,.jh-sidenav__sub')) {
+        if (node.hidden) continue;
+        const copy = node.cloneNode(true);
+        if (node.matches('a')) {
+          if (node.hasAttribute('aria-current')) heading.textContent = mode === 'B' ? title + ' › ' + node.textContent : title;
+          copy.onclick = e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            if (popup()) { open = false; visibility(); toggle.focus(); }
+            if (mode === 'B') group.open = false;
+            node.click();
+          };
+        }
+        list.append(copy);
+      }
+      if (mode === 'B') group.ontoggle = () => {
+        if (group.open) panel.querySelectorAll('details').forEach(d => { if (d !== group) d.open = false; });
+      };
+      panel.append(group);
+    }
+    visibility();
+  }
+  const updates = new MutationObserver(render);
+  function sync(force = false) {
+    const enabled = media.matches && mode !== 'original';
+    const next = enabled && [...body.querySelectorAll('nav.jh-sidenav')].find(n => !n.closest('[hidden]') && n.querySelector('.jh-sidenav__sec a'));
+    const link = nav.querySelector('.is-active');
+    if (!force && (next || null) === source && link === active) return;
+    updates.disconnect();
+    source?.removeAttribute('data-trial-source');
+    source = next || null;
+    active = link;
+    panel.remove();
+    if (source) {
+      if (mode === 'A' && link) link.after(panel);
+      else bar.after(panel);
+      source.setAttribute('data-trial-source','');
+      updates.observe(source,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current','data-active','hidden']});
+      open = !popup() || !force;
+      render();
+    }
+    visibility();
+  }
+  function apply() {
+    chooser.hidden = !media.matches;
+    side.querySelectorAll(".jh-trial-icon").forEach(icon => { icon.style.display = media.matches && mode !== "original" && mode !== "B" ? "block" : "none"; });
+    if (mode === 'original') delete app.dataset.trial;
+    else app.dataset.trial = mode;
+    for (const b of chooser.children) b.setAttribute('aria-pressed',String(b.value === mode));
+    sync(true);
+  }
+  for (const [id,title] of Object.entries(choices)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.value = id; b.textContent = id === 'original' ? title : id;
+    b.title = id === 'original' ? title : id + ' · ' + title;
+    b.onclick = () => { mode = id; apply(); try { localStorage.setItem(key,id); } catch {} };
+    chooser.append(b);
+  }
+  for (const a of side.querySelectorAll('.jh-nav__item')) a.title = a.querySelector('.jh-nav__label')?.textContent || a.textContent;
+  const paths = {
+    '홈':'M3 10L12 3L21 10V21H15V14H9V21H3Z',
+    '영업기획':'M3 3V21H21 M6 15L11 10L14 13L21 6 M16 6H21V11',
+    '인사총무':'M9 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21v-2q0-4 7-4t7 4v2 M16 4q6 4 0 8 M18 15q4 1 4 6',
+    '입사 입력':'M8 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21q0-6 6-6t6 6 M18 6V14 M14 10H22',
+    '재무회계':'M4 2H20V22H4Z M7 6H17V9H7Z M8 13h1m5 0h1M8 17h1m5 0h1',
+    '전자결재':'M6 3H18V21H6Z M9 7H15 M9 14L11 16L15 11',
+    'PJT 관리':'M2 5H10L12 8H22V20H2Z',
+    '회사':'M4 21V3H16V21M16 10H21V21H2M8 7H12M8 11H12M8 15H12',
+    '평가':'M12 15a6 6 0 1 0 0-12a6 6 0 1 0 0 12 M8 14L7 22L12 19L17 22L16 14',
+    '내 팀 공수표':'M3 5H21V21H3Z M3 10H21M8 3V7M16 3V7M8 15H10M14 15H16',
+    '내 정보':'M12 12a5 5 0 1 0 0-10a5 5 0 1 0 0 10 M4 21q0-6 8-6t8 6',
+    '화면 설정':'M3 7H9M13 7H21M3 17H14M18 17H21M9 4H13V10H9ZM14 14H18V20H14Z'
+  };
+  for (const a of side.querySelectorAll('.jh-nav__item')) {
+    const path = paths[a.title.trim()];
+    if (!path) continue;
+    a.querySelector('.jh-nav__icon').insertAdjacentHTML('afterend','<svg aria-hidden="true" class="jh-trial-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>');
+  }
+  toggle.onclick = () => { open = !open; visibility(); };
+  app.addEventListener('click', e => {
+    if (toggle.contains(e.target) || panel.contains(e.target) || chooser.contains(e.target)) return;
+    panel.querySelectorAll('details[open]').forEach(d => { d.open = false; });
+    if (popup() && source) { open = !!active?.contains(e.target); visibility(); }
+  });
+  app.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (popup() && !panel.hidden) { open = false; visibility(); toggle.focus(); }
+    panel.querySelectorAll('details[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); });
+  });
+  const observer = new MutationObserver(() => sync());
+  observer.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  observer.observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+  media.addEventListener('change', () => { if (app.isConnected) apply(); });
+  apply();
+}

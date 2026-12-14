@@ -1,8 +1,9 @@
-import { esc } from './ui.js?v=20261214t6';
-import { openSettings } from './settings.js?v=20261214t6';
-import { openProfile } from './profile.js?v=20261214t6';
-import { phoneTabs } from './nav.js?v=20261214t6';
-import { IS_TEST } from './config.js?v=20261214t6';
+import { menuTrial } from './menu-trial.js?v=20261215t1';
+import { esc } from './ui.js?v=20261215t1';
+import { openSettings } from './settings.js?v=20261215t1';
+import { openProfile } from './profile.js?v=20261215t1';
+import { phoneTabs } from './nav.js?v=20261215t1';
+import { IS_TEST } from './config.js?v=20261215t1';
 
 export function renderLogin(root, { onSubmit, onMicrosoft, message }) {
   root.innerHTML =
@@ -118,6 +119,7 @@ export function renderShell(root, me, mods, { onLogout }) {
   const mainEl = root.querySelector('#jh-main'); const keepEl = root.querySelector('#jh-keep'); const appEl = root.querySelector('.jh-app'); const tabsEl = root.querySelector('#jh-worktabs');
   let resume = null;   // 사이드바에서 모듈을 눌렀을 때 직전에 작업하던 화면의 주소를 돌려주는 함수(boot 가 정한다)
   root.querySelectorAll('.jh-nav__item[data-mod]').forEach((a) => a.addEventListener('click', (ev) => { const m = a.getAttribute('data-mod'); const h = resume && m !== 'home' ? resume(m) : null; if (h) { ev.preventDefault(); location.hash = h; } }));
+  if (IS_TEST) menuTrial(appEl);
   const views = new Map();   // 화면별 본문(작업 탭): key → <main class="jh-main"> — 다른 메뉴에 다녀와도 지우지 않고 숨겨 둔다
   return {
     main: mainEl,
