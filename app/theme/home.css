@@ -19,36 +19,17 @@
   --sp-5: 1rem;
   & .jh-body { height: 100dvh; }
   & .jh-topbar { padding-block: .4rem; }
-  & #jh-main:not([hidden]) { flex: 1; min-height: 0; padding: .75rem; }
-  & #jh-main > .jh-dashboard {
-    height: 100%;
-    grid-template-rows: auto minmax(0,1fr);
-    gap: .6rem;
-  }
-  & .jh-dashboard > header { display: flex; align-items: center; gap: 1rem; }
-  & .jh-dashboard__grid {
-    min-height: 0;
-    grid-template-columns: clamp(13rem,18vw,18rem) minmax(0,1fr) clamp(12rem,18vw,19rem);
-    grid-template-rows: minmax(0, .9fr) minmax(0, 1.1fr);
-    gap: .75rem;
-  }
-  & .jh-dashboard .jh-widget {
-    min-height: 0;
-    align-self: stretch;
-    overflow: auto;
-    border-radius: .85rem;
-  }
-  & .jh-widget > .jh-panel { min-height: 0; overflow: auto; border-radius: inherit; }
-  & .jh-widget > .jh-panel > .jh-form { align-content: start; }
-  & [data-widget="attendance/clock"] { grid-area: 2 / 1; }
-  & [data-widget="edoc/todo"] { grid-area: 1 / 1; }
-  & [data-widget="calendar/month"] { grid-area: 1 / 2 / 3 / -1; }
-  & [data-widget="calendar/list"] { grid-area: 1 / 3 / 3 / 4; }
-  & [data-widgets]:not(:has([data-widget="attendance/clock"])) [data-widget="edoc/todo"],
-  & [data-widgets]:not(:has([data-widget="edoc/todo"])) [data-widget="attendance/clock"] { grid-row: 1 / 3; }
-  & [data-widgets]:not(:has([data-widget="edoc/todo"],[data-widget="attendance/clock"])) {
-    grid-template-columns: 0 minmax(0,1fr) 18rem;
-  }
+
+  & #jh-main:not([hidden]) { padding: .6rem 2.5rem .8rem .85rem; }
+  & #jh-main > .jh-dashboard { height: 100%; grid-template-rows: auto minmax(0,1fr); gap: .55rem; }
+  & .jh-dashboard > header { display:flex; align-items:center; gap: .75rem; }
+  & .jh-dashboard > header h2 { display:none; }
+  & .jh-dashboard > header p { font-size: .95rem; color: var(--c-ink); font-weight: 700; }
+  & [data-widgets] { display:block; position: relative; min-height: 0; }
+  & [data-widget="calendar/month"] { height:100%; }
+  & [data-widget="calendar/month"] > .jh-panel { min-height: 0; overflow:auto; border-radius:.85rem; }
+  & [data-widget="calendar/month"] .jh-panel__head { display:none; }
+  & [data-widget="calendar/month"] .jh-form { min-height: 0; padding: .75rem; }
   & .jh-clock__time { font-size: 1.55rem; }
   & .jh-clock__actions .jh-btn { min-height: 2.4rem; font-size: .875rem; }
   & [data-widget="calendar/month"] .jh-form { display: flex; flex-direction: column; }
@@ -79,36 +60,6 @@
   & .jh-cal__filter-sum { display: inline-flex; }
   & .jh-cal__toggle, & .jh-cal__filter-sum, & .jh-cal__bar button { min-height: 2rem; padding: .25rem .5rem; }
   & .jh-cal__legend { justify-content: start; }
-}
-@media (max-height: 820px), (max-width: 1200px) {
-  .jh-app:has(#jh-main:not([hidden]) [data-widgets]) {
-    --sp-5: .55rem;
-    --sp-4: .5rem;
-    --sp-3: .4rem;
-    & .jh-dashboard .jh-panel__head { padding: .4rem .6rem; }
-    & .jh-dashboard .jh-btn { min-height: 1.9rem; padding: .25rem .45rem; }
-    & .jh-dashboard .jh-todo { padding: .35rem; }
-    & .jh-clock { padding: 0; }
-    & .jh-dashboard .jh-clock__time { font-size: 1.25rem; }
-  }
-}
-@media (max-height: 820px) {
-  [data-widgets] .jh-clock {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  [data-widgets] .jh-clock__date { grid-column: 1 / -1; }
-  [data-widgets] .jh-todo__icon { width: 1.45rem; height: 1.45rem; }
-  [data-widgets] .jh-field__hint { line-height: 1.35; }
-  [data-widgets] .jh-widget__actions .jh-btn { font-size: .75rem; padding-inline: .3rem; }
-}
-@media (max-height: 660px) {
-  .jh-app:has(#jh-main:not([hidden]) [data-widgets]) {
-    & .jh-dashboard > header { display: none; }
-    & #jh-main > .jh-dashboard { grid-template-rows: minmax(0,1fr); }
-    & .jh-clock__date { display: none; }
-    & .jh-cal__grid[data-rows="2"] .jh-cal__ev { padding-block: 0; }
-  }
 }
 /* Short cells show the full count; the selected day's list keeps every entry. */
 [data-widgets] .jh-cal__day { container: home-day / size; }
@@ -232,104 +183,65 @@
   & .jh-clock__links { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: .75rem; }
   & .jh-field__hint { line-height: 1.35; font-size: .75rem; }
 }
-@media (max-height: 760px) {
-  #jh-root #jh-main [data-widget="attendance/clock"] .jh-form { gap: .23rem; padding: .36rem; }
-  #jh-root #jh-main .jh-clock__date { display: none; }
-  #jh-root #jh-main .jh-clock__links a { font-size: .73rem; }
-  #jh-root #jh-main .jh-todo { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; }
-  #jh-root #jh-main .jh-todo__icon { display: none; }
-}
-@media (max-height: 660px) {
-  #jh-root #jh-main .jh-widget__actions { gap: .15rem; }
-}
-@media (max-height: 660px) {
-  #jh-root #jh-main [data-widget="edoc/todo"] .jh-form { padding: .25rem; gap: .25rem; }
-  #jh-root #jh-main [data-widget="edoc/todo"] .jh-todo-grid { gap: .25rem; }
-}
 
-/* Desktop home: actions first, then the clock. Date details use the full side column. */
-#jh-root #jh-main [data-widgets] {
-  & [data-widget="edoc/todo"] .jh-todo-grid { grid-template-columns: 1fr; gap: .25rem; }
-  & .jh-todo {
-    display: flex; flex-direction: row-reverse; align-items: center;
-    justify-content: space-between; padding: .42rem .68rem;
-    border: 0; border-radius: .5rem; gap: .25rem;
-  }
-  & .jh-todo[data-zero] { order: 1; background: transparent; color: var(--c-ink-2); }
-  & .jh-todo:not([data-zero]), & .jh-todo:hover { background: var(--c-primary-weak); color: var(--c-primary); }
-  & .jh-todo__icon { display: none; }
-  & .jh-todo__value { font-size: .93rem; font-variant-numeric: tabular-nums; }
-  & .jh-todo__label { font-size: .86rem; font-weight: 600; }
-  & .jh-widget__actions { border-top: 1px solid var(--c-line); padding-top: .65rem; }
-  & .jh-clock__date, & .jh-hours-info + .jh-field__hint { display: none; }
-  & .jh-clock { justify-content: space-between; padding: .2rem .35rem; }
-  & .jh-clock__type { gap: .2rem; }
-  & .jh-clock__typeopt { font-size: .8rem; border-radius: .4rem; }
-  & .jh-clock__typeopt:has(:checked) { border-color: var(--c-primary); font-weight: 700; }
-  & .jh-hours-info { font-size: .75rem; color: var(--c-ink-2); }
-  & .jh-hours-info summary { cursor: pointer; padding-block: .25rem; }
-  & .jh-hours-info p { margin: .3rem 0; }
-  & [data-widget="calendar/month"] > .jh-panel > .jh-panel__head { display: none; }
-  & .jh-cal__bar { padding: .15rem 0 .55rem; }
-  & .jh-cal__title { font-size: 1.15rem; letter-spacing: -.035em; }
-  & .jh-cal__nav .jh-iconbtn { width: 2rem; height: 2rem; }
-  & .jh-cal__day { align-items: flex-start; padding: .32rem; }
-  & .jh-cal__num { align-self: flex-start; padding-inline: .25rem; }
-  & .jh-cal__ev, & .jh-cal__hol { max-width: 100%; width: 100%; }
-  & .jh-cal__ev { border-radius: .25rem; background: var(--c-primary-weak); color: var(--c-ink); }
-  & .jh-cal__day:hover { box-shadow: inset 0 0 0 1px var(--c-primary); }
-  & [data-cal-day] {
-    display: block; width: clamp(12rem,19vw,21rem); padding: .85rem;
-    background: var(--c-bg); border-radius: .8rem; border: none;
-  }
-  & .jh-cal__dayhead { margin-bottom: .85rem; }
-  & .jh-cal__dayhead h3 { font-size: 1rem; }
-  & .jh-cal__dayhead small { color: var(--c-primary); font-size: .8rem; }
-  & .jh-cal__row { display: grid; grid-template-columns: minmax(0,1fr); gap: .3rem; padding: .7rem; background: var(--c-surface); border-radius: .5rem; }
-  & .jh-cal__time { font-size: .8rem; color: var(--c-primary); }
-  & .jh-cal__name { font-weight: 650; line-height: 1.45; font-size: .9rem; word-break: keep-all; }
-  & .jh-cal__meta { display: flex; flex-wrap: wrap; gap: .25rem; }
-  & .jh-cal__row .jh-link { font-size: .78rem; margin-top: .4rem; }
-  & .jh-cal__dayarea .jh-empty { font-size: .82rem; padding: .65rem 0; }
-  & .jh-following { border-top: 1px solid var(--c-line); margin-top: 1.2rem; padding-top: 1rem; }
-  & .jh-following h4 { margin: 0 0 .55rem; font-size: .92rem; }
-  & .jh-following button {
-    display: grid; grid-template-columns: 3.5rem minmax(0,1fr) auto; width: 100%;
-    gap: .4rem; padding: .72rem .15rem; background: transparent;
-    color: var(--c-ink); text-align: left; font: inherit; font-size: .82rem;
-    border: 0; border-bottom: 1px solid var(--c-line); cursor: pointer;
-  }
-  & .jh-following button:hover { background: var(--c-primary-weak); }
-  & .jh-following time, & .jh-following small { color: var(--c-ink-2); }
-  & .jh-following span { word-break: keep-all; overflow-wrap: anywhere; }
+/* Keep summary controls in one row and reuse the original action panels. */
+.jh-home-actions { margin-left:auto; display:flex; align-items:center; gap:.55rem; min-width:0; }
+.jh-home-actions :is(button,a) {
+  display:flex; align-items:center; gap:.5rem; min-width:0; padding:.48rem .8rem;
+  border:1px solid var(--c-line); border-radius:.55rem; background:var(--c-surface);
+  color:var(--c-ink); font:inherit; cursor:pointer; text-decoration:none; white-space:nowrap;
 }
-@media (max-height: 760px) {
-  #jh-root #jh-main [data-widgets] .jh-todo { padding-block: .23rem; }
-  #jh-root #jh-main [data-widgets] .jh-widget__actions { padding-top: .25rem; }
+.jh-home-actions strong { color:var(--c-primary); font-size:.8rem; overflow:hidden; text-overflow:ellipsis; }
+.jh-home-actions :is(button,a):hover, .jh-home-actions [aria-expanded="true"] { border-color:var(--c-primary); }
+.jh-home-actions a { background:var(--c-primary); color:var(--c-primary-ink); order:3; }
+#jh-main :is(#home-attendance,#home-edoc) {
+  display:none; position:absolute; z-index:5; top:0; right:0; width:22rem;
+  min-height:0; max-height:100%; overflow:auto; border-radius:.8rem;
+  background:var(--c-surface); box-shadow:0 10px 38px var(--c-overlay);
 }
-@media (max-height: 665px) {
-  #jh-root #jh-main [data-widgets] [data-widget="edoc/todo"] .jh-todo-grid { grid-template-columns: 1fr 1fr; }
-  #jh-root #jh-main [data-widgets] .jh-todo { padding-inline: .2rem; }
-  #jh-root #jh-main .jh-dashboard__grid:has(.jh-clock__type) { grid-template-rows: minmax(0,1fr) minmax(0,1.55fr); }
+#jh-main :is(#home-attendance,#home-edoc)[data-open] { display:flex; }
+#home-edoc .jh-todo[data-zero] { order:1; }
+#home-attendance .jh-hours-info + .jh-field__hint { display:none; }
+#home-attendance summary { cursor:pointer; }
+#jh-main [data-widgets] [data-cal-day] {
+  width:clamp(15rem,25vw,27rem); min-width:0; flex:none; display:block;
+  padding:.75rem; background:var(--c-bg); border:0; border-radius:.65rem;
 }
-.jh-app:has(#jh-main:not([hidden]) [data-widgets]) #jh-main:not([hidden]) { padding-right: 2.4rem; }
-#jh-root #jh-main [data-widgets] .jh-todo:not([data-zero]) .jh-todo__value {
-  background: var(--c-primary); color: var(--c-primary-ink);
-  padding: .18rem .45rem; border-radius: 1rem; font-size: .82rem;
+#jh-main .jh-cal__dayhead { margin-bottom:.55rem; }
+#jh-main .jh-cal__dayhead h3 { font-size:1rem; }
+#jh-main .jh-cal__dayhead small { color:var(--c-primary); font-size:.8rem; }
+.jh-agenda-lines { margin:0; padding:0; list-style:none; }
+.jh-agenda-line, .jh-following button {
+  width:100%; display:grid; align-items:center; grid-template-columns:3.15rem minmax(0,1fr) auto;
+  gap:.35rem; padding:.2rem .35rem; height:clamp(2rem,5.35vh,3.1rem);
+  background:transparent; color:var(--c-ink); border:0; border-bottom:1px solid var(--c-line);
+  font:550 .86rem/1.35 Pretendard,sans-serif; cursor:pointer; text-align:left;
 }
-@container home-day (min-height: 90px) {
-  #jh-root #jh-main [data-widgets] .jh-cal__grid:not([data-rows="2"]) .jh-cal__day:not(:has(.jh-cal__ev ~ .jh-cal__ev)) .jh-cal__ev {
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    white-space: normal; overflow-wrap: anywhere;
-  }
+.jh-agenda-line span,.jh-following button span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.jh-agenda-line time,.jh-following time { font-size:.78rem; font-weight:650; color:var(--c-primary); }
+.jh-agenda-line .is-done { text-decoration:line-through; color:var(--c-ink-2); }
+.jh-agenda-line b { color:var(--c-success); }
+.jh-following h4 { margin:1.35rem 0 .3rem; font-size:.85rem; color:var(--c-ink-2); }
+.jh-following button { grid-template-columns:4rem minmax(0,1fr) auto; }
+.jh-following button:hover,.jh-agenda-line:hover { background:var(--c-primary-weak); }
+.jh-event-detail {
+  margin:auto; width:min(27rem,90vw); border:1px solid var(--c-line); border-radius:1rem;
+  background:var(--c-surface); color:var(--c-ink); padding:1rem;
 }
-#jh-root #jh-main [data-widget="calendar/month"] > .jh-panel > .jh-form {
-  min-height: 0;
-  overflow: auto;
-}
-#jh-root #jh-main [data-widgets] .jh-cal__split { min-height: 0; }
-#jh-root #jh-main [data-widgets] .jh-cal__dayarea { min-width: 0; flex-shrink: 0; }
-@media (max-width: 1150px) {
-  #jh-root #jh-main [data-widgets] .jh-cal__dayarea { width: 11rem; padding: .5rem; }
-  #jh-root #jh-main [data-widgets] .jh-cal__title { font-size: .95rem; }
+.jh-event-detail::backdrop { background:rgba(5,15,33,.52); }
+.jh-event-detail form { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
+.jh-event-detail .jh-cal__row { display:grid; grid-template-columns:minmax(0,1fr); }
+.jh-event-detail .jh-cal__meta { display:flex; flex-wrap:wrap; gap:.4rem; margin-block:.5rem; }
+#jh-root #jh-main .jh-cal__grid .jh-cal__day { padding:.28rem; }
+#jh-main [data-widgets] .jh-cal__num { align-self:flex-start; padding:0 .3rem; }
+#jh-main .jh-cal__day:hover { box-shadow: inset 0 0 0 1px var(--c-primary); }
+#jh-main .jh-cal__ev { border-radius:.25rem; }
+#jh-main .jh-cal__ev time { display:block; color:var(--c-primary); }
+#jh-main .jh-cal__title { font-size:1.08rem; }
+#jh-main .jh-cal__nav .jh-iconbtn { width:2rem; height:2rem; }
+@media (max-height:660px) {
+  #jh-main .jh-cal__dayhead { margin-bottom:.25rem; }
+  #jh-main [data-widgets] [data-cal-day] { padding:.45rem; }
+  .jh-agenda-line,.jh-following button { height:1.9rem; }
+  .jh-following h4 { margin-top:.5rem; }
 }

@@ -9,3 +9,8 @@ assert.ok(result.includes('&lt;세무&gt; 신고'));
 assert.ok(!result.includes('>tax<'));
 assert.ok(gridHtml(state,days).includes('title="10:00 &lt;세무&gt; 신고"'));
 assert.ok(!dayHtml({...state,desktop:false},days,{}).includes('data-follow-day'));
+const many = {...days,[state.sel]:Array.from({length:10},(_,i)=>({...event,id:String(i),title:'일정 '+i}))};
+const compact = dayHtml(state,many,{});
+assert.equal([...compact.matchAll(/data-detail="/g)].length,10);
+assert.ok(!compact.includes('jh-cal__meta'));
+assert.ok(dayHtml({...state,desktop:false},many,{}).includes('jh-cal__meta'));

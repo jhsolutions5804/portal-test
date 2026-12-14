@@ -1,7 +1,7 @@
-import { fortnightCells } from './home-grid.js?v=20261214t4';
-import { esc } from '../../core/ui.js?v=20261214t4';
-import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t4';
-import { holidayName as holName } from '../../shared/holidays.js?v=20261214t4';
+import { fortnightCells } from './home-grid.js?v=20261214t5';
+import { esc } from '../../core/ui.js?v=20261214t5';
+import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t5';
+import { holidayName as holName } from '../../shared/holidays.js?v=20261214t5';
 
 export const SRC_LABEL = { pjt: 'PJT', leave: '연차·휴무', company: '회사', expiry: '만료', hr: '인사' };
 const srcLabel = (s) => SRC_LABEL[s] || s;
@@ -82,8 +82,18 @@ export function dayHtml(S, byDay, me) {
   const key = S.sel; if (!key) return ''; const list = byDay[key] || []; const d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10)); const hol = holName(key);
   const head = '<div class="jh-cal__dayhead"><h3 class="jh-detail__h">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')' + (hol ? ' <small>' + esc(hol) + '</small>' : '') + ' <small>' + list.length + '건</small></h3>' +
     (canWrite(me) && !S.readOnly ? '<button type="button" class="jh-btn" data-variant="primary" data-new>＋ 이 날짜에 등록</button>' : '') + '</div>';
-    const body = list.length ? '<ul class="jh-cal__list">' + list.map((e) => rowHtml(e, S, me)).join('') + '</ul>' : '<div class="jh-empty">이 날짜에 등록된 일정이 없습니다.</div>';
-  return head + body + (S.desktop ? followingDays(S, byDay) : '');
+  if (S.desktop) {
+    const entries = list.map((e,i) => {
+      const time = e.isTodo || !e.startTime ? '종일' : e.startTime;
+      return '<li><button type="button" class="jh-agenda-line" data-detail="' + i + '" title="' + esc(e.title) +
+        '" aria-haspopup="dialog"><time>' + esc(time) + '</time><span' + (e.done ? ' class="is-done"' : '') +
+        '>' + esc(e.title) + '</span>' + (e.done ? '<b aria-label="완료">✓</b>' : '') + '</button></li>';
+    }).join('');
+    const lines = list.length ? '<ul class="jh-agenda-lines">' + entries + '</ul>' : '<p class="jh-empty">일정이 없습니다.</p>';
+    return head + lines + (list.length < 5 ? followingDays(S, byDay) : '');
+  }
+  const body = list.length ? '<ul class="jh-cal__list">' + list.map((e) => rowHtml(e, S, me)).join('') + '</ul>' : '<div class="jh-empty">이 날짜에 등록된 일정이 없습니다.</div>';
+  return head + body;
 }
 
 // Use the current filtered range only. Selecting a row opens all events for that date.
@@ -131,3 +141,16 @@ export function readForm(root) {
 }
 export const blankDraft = (key) => ({ title: '', tag: 'meeting', start: key || dateKey(new Date()), end: '', isTodo: false, startTime: '', endTime: '', place: '', memo: '' });
 export function draftOf(e) { return { title: e.title, tag: OWN_TAGS.indexOf(e.tag) !== -1 ? e.tag : 'etc', start: e.start, end: e.end === e.start ? '' : e.end, isTodo: e.isTodo, startTime: e.startTime, endTime: e.endTime, place: e.place, memo: e.memo }; }
+
+export function showHomeEvent(panel, event, state, me) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'jh-event-detail';
+  dialog.setAttribute('aria-label', '일정 상세');
+  dialog.innerHTML = '<form method="dialog"><strong>' + esc(state.sel) +
+    '</strong><button type="submit" class="jh-btn" data-variant="ghost">닫기 ×</button></form>' +
+    '<ul class="jh-cal__list">' + rowHtml(event, state, me) + '</ul>';
+  dialog.onclose = () => dialog.remove();
+  dialog.onclick = ev => { if (ev.target.closest('a')) dialog.close(); };
+  panel.append(dialog);
+  dialog.showModal();
+}
