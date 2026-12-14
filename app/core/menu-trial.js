@@ -6,7 +6,7 @@ export function menuTrial(app) {
   const bar = body.querySelector('.jh-topbar');
   const tools = bar.querySelector('.jh-topbar__tools');
   const media = matchMedia('(min-width: 900px)');
-  const choices = { original:'기존', A:'접이식', B:'상단', C:'아이콘과 이름', D:'업무 탭' };
+  const choices = { original:'기존', A:'접이식', C:'아이콘과 이름', D:'업무 탭' };
   const chooser = document.createElement('div');
   chooser.className = 'jh-trial';
   chooser.setAttribute('role','group');
@@ -26,7 +26,7 @@ export function menuTrial(app) {
   const popup = () => mode === 'C' || mode === 'D';
   function visibility() {
     panel.hidden = !source || !open;
-    toggle.hidden = !source || mode === 'B';
+    toggle.hidden = !source;
     toggle.setAttribute('aria-expanded',String(!panel.hidden));
     toggle.textContent = (source?.querySelector('[aria-current="page"]')?.textContent || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
   }
@@ -34,9 +34,9 @@ export function menuTrial(app) {
     panel.replaceChildren();
     if (!source) return;
     for (const section of source.querySelectorAll('.jh-sidenav__sec')) {
-      const group = document.createElement(mode === 'B' ? 'details' : 'div');
+      const group = document.createElement('div');
       const title = section.querySelector('.jh-sidenav__head')?.textContent || '메뉴';
-      const heading = document.createElement(mode === 'B' ? 'summary' : 'strong');
+      const heading = document.createElement('strong');
       heading.textContent = title;
       group.append(heading);
       const list = document.createElement('div');
@@ -45,20 +45,15 @@ export function menuTrial(app) {
         if (node.hidden) continue;
         const copy = node.cloneNode(true);
         if (node.matches('a')) {
-          if (node.hasAttribute('aria-current')) heading.textContent = mode === 'B' ? title + ' › ' + node.textContent : title;
           copy.onclick = e => {
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             if (popup()) { open = false; visibility(); toggle.focus(); }
-            if (mode === 'B') group.open = false;
             node.click();
           };
         }
         list.append(copy);
       }
-      if (mode === 'B') group.ontoggle = () => {
-        if (group.open) panel.querySelectorAll('details').forEach(d => { if (d !== group) d.open = false; });
-      };
       panel.append(group);
     }
     visibility();
@@ -86,7 +81,7 @@ export function menuTrial(app) {
   }
   function apply() {
     chooser.hidden = !media.matches;
-    side.querySelectorAll(".jh-trial-icon").forEach(icon => { icon.style.display = media.matches && mode !== "original" && mode !== "B" ? "block" : "none"; });
+    side.querySelectorAll(".jh-trial-icon").forEach(icon => { icon.style.display = media.matches && mode !== "original" ? "block" : "none"; });
     if (mode === 'original') delete app.dataset.trial;
     else app.dataset.trial = mode;
     for (const b of chooser.children) b.setAttribute('aria-pressed',String(b.value === mode));
@@ -122,13 +117,11 @@ export function menuTrial(app) {
   toggle.onclick = () => { open = !open; visibility(); };
   app.addEventListener('click', e => {
     if (toggle.contains(e.target) || panel.contains(e.target) || chooser.contains(e.target)) return;
-    panel.querySelectorAll('details[open]').forEach(d => { d.open = false; });
     if (popup() && source) { open = !!active?.contains(e.target); visibility(); }
   });
   app.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (popup() && !panel.hidden) { open = false; visibility(); toggle.focus(); }
-    panel.querySelectorAll('details[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); });
   });
   const observer = new MutationObserver(() => sync());
   observer.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
