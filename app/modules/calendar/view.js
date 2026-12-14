@@ -1,7 +1,7 @@
-import { fortnightCells } from './home-grid.js?v=20261214t5';
-import { esc } from '../../core/ui.js?v=20261214t5';
-import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t5';
-import { holidayName as holName } from '../../shared/holidays.js?v=20261214t5';
+import { fortnightCells } from './home-grid.js?v=20261214t6';
+import { esc } from '../../core/ui.js?v=20261214t6';
+import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t6';
+import { holidayName as holName } from '../../shared/holidays.js?v=20261214t6';
 
 export const SRC_LABEL = { pjt: 'PJT', leave: '연차·휴무', company: '회사', expiry: '만료', hr: '인사' };
 const srcLabel = (s) => SRC_LABEL[s] || s;
@@ -59,7 +59,7 @@ export function gridHtml(S, byDay) {
     let inner = '<span class="jh-cal__num">' + (S.twoWeeks && c.day === 1 ? +c.key.slice(5,7) + '/' : '') + c.day + '</span>';
     if (S.desktop && items.length) inner += '<span class="jh-home-count">' + items.length + '건</span>';
     if (hol) inner += '<span class="jh-cal__hol">' + esc(hol) + '</span>';
-    inner += items.slice(0, limit).map((e) => '<span class="jh-cal__ev" data-src="' + esc(e.source) + '" data-done="' + (e.done ? 'true' : 'false') + '">' + (e.startTime && S.twoWeeks ? '<time>' + esc(e.startTime) + '</time>' + esc(e.title) : esc((!S.desktop && e.startTime ? e.startTime + ' ' : '') + e.title)) + '</span>').join('');
+    inner += items.slice(0, limit).map((e, i) => '<span class="jh-cal__ev"' + (S.twoWeeks ? ' data-event-index="' + i + '"' : '') + ' data-src="' + esc(e.source) + '" data-done="' + (e.done ? 'true' : 'false') + '">' + (e.startTime && S.twoWeeks ? '<time>' + esc(e.startTime) + '</time>' + esc(e.title) : esc((!S.desktop && e.startTime ? e.startTime + ' ' : '') + e.title)) + '</span>').join('');
     if (items.length > limit) inner += '<span class="jh-cal__more">+' + (items.length - limit) + '건</span>';
     const label = c.key.replace(/-/g, '.') + (hol ? ' ' + hol : '') + ' · 일정 ' + items.length + '건';
     const tip = S.desktop && items.length ? ' title="' + esc(items.map(e => [e.startTime, e.title].filter(Boolean).join(' ')).join('\n')) + '"' : '';
@@ -78,18 +78,21 @@ function rowHtml(e, S, me) {
     '<div class="jh-cal__meta"><span class="jh-chip" data-src="' + esc(e.source) + '">' + esc(source) + '</span> ' + (e.tagLabel && e.tagLabel !== source ? '<span class="jh-chip">' + esc(e.tagLabel) + '</span>' : '') + (exp ? ' <span class="jh-chip" data-tone="' + (exp.state === 'ok' ? 'info' : 'warn') + '">' + esc(expiryNote(e.start, S.today)) + '</span>' : '') + (meta ? ' ' + meta : '') + '</div>' + todo + go + '</div>' + acts + '</li>';
 }
 /** 선택한 날의 일정 */
-export function dayHtml(S, byDay, me) {
-  const key = S.sel; if (!key) return ''; const list = byDay[key] || []; const d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10)); const hol = holName(key);
-  const head = '<div class="jh-cal__dayhead"><h3 class="jh-detail__h">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')' + (hol ? ' <small>' + esc(hol) + '</small>' : '') + ' <small>' + list.length + '건</small></h3>' +
-    (canWrite(me) && !S.readOnly ? '<button type="button" class="jh-btn" data-variant="primary" data-new>＋ 이 날짜에 등록</button>' : '') + '</div>';
-  if (S.desktop) {
+function agendaLines(list) {
     const entries = list.map((e,i) => {
       const time = e.isTodo || !e.startTime ? '종일' : e.startTime;
       return '<li><button type="button" class="jh-agenda-line" data-detail="' + i + '" title="' + esc(e.title) +
         '" aria-haspopup="dialog"><time>' + esc(time) + '</time><span' + (e.done ? ' class="is-done"' : '') +
         '>' + esc(e.title) + '</span>' + (e.done ? '<b aria-label="완료">✓</b>' : '') + '</button></li>';
     }).join('');
-    const lines = list.length ? '<ul class="jh-agenda-lines">' + entries + '</ul>' : '<p class="jh-empty">일정이 없습니다.</p>';
+    return list.length ? '<ul class="jh-agenda-lines">' + entries + '</ul>' : '<p class="jh-empty">일정이 없습니다.</p>';
+}
+export function dayHtml(S, byDay, me) {
+  const key = S.sel; if (!key) return ''; const list = byDay[key] || []; const d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10)); const hol = holName(key);
+  const head = '<div class="jh-cal__dayhead"><h3 class="jh-detail__h">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')' + (hol ? ' <small>' + esc(hol) + '</small>' : '') + ' <small>' + list.length + '건</small></h3>' +
+    (canWrite(me) && !S.readOnly ? '<button type="button" class="jh-btn" data-variant="primary" data-new>＋ 이 날짜에 등록</button>' : '') + '</div>';
+  if (S.desktop) {
+    const lines = agendaLines(list);
     return head + lines + (list.length < 5 ? followingDays(S, byDay) : '');
   }
   const body = list.length ? '<ul class="jh-cal__list">' + list.map((e) => rowHtml(e, S, me)).join('') + '</ul>' : '<div class="jh-empty">이 날짜에 등록된 일정이 없습니다.</div>';
@@ -143,12 +146,13 @@ export const blankDraft = (key) => ({ title: '', tag: 'meeting', start: key || d
 export function draftOf(e) { return { title: e.title, tag: OWN_TAGS.indexOf(e.tag) !== -1 ? e.tag : 'etc', start: e.start, end: e.end === e.start ? '' : e.end, isTodo: e.isTodo, startTime: e.startTime, endTime: e.endTime, place: e.place, memo: e.memo }; }
 
 export function showHomeEvent(panel, event, state, me) {
+  const items = Array.isArray(event) ? event : [event];
   const dialog = document.createElement('dialog');
   dialog.className = 'jh-event-detail';
-  dialog.setAttribute('aria-label', '일정 상세');
+  dialog.setAttribute('aria-label', items.length > 1 ? '하루 일정' : '일정 상세');
   dialog.innerHTML = '<form method="dialog"><strong>' + esc(state.sel) +
     '</strong><button type="submit" class="jh-btn" data-variant="ghost">닫기 ×</button></form>' +
-    '<ul class="jh-cal__list">' + rowHtml(event, state, me) + '</ul>';
+    (items.length > 1 ? agendaLines(items) : '<ul class="jh-cal__list">' + rowHtml(items[0], state, me) + '</ul>');
   dialog.onclose = () => dialog.remove();
   dialog.onclick = ev => { if (ev.target.closest('a')) dialog.close(); };
   panel.append(dialog);

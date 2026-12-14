@@ -1,15 +1,15 @@
-import { fortnight } from './home-grid.js?v=20261214t5';
-import { calendarProvidersFor } from '../../core/registry.js?v=20261214t5';
-import { toast } from '../../core/ui.js?v=20261214t5';
-import { confirmDialog } from '../../core/dialog.js?v=20261214t5';
-import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261214t5';
-import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261214t5';
-import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261214t5';
-import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261214t5';
-import { openEventForm } from './form.js?v=20261214t5';
-import { emptyForm } from '../../shared/schedule-view.js?v=20261214t5';
-import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261214t5';
-import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261214t5';
+import { fortnight } from './home-grid.js?v=20261214t6';
+import { calendarProvidersFor } from '../../core/registry.js?v=20261214t6';
+import { toast } from '../../core/ui.js?v=20261214t6';
+import { confirmDialog } from '../../core/dialog.js?v=20261214t6';
+import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261214t6';
+import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261214t6';
+import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261214t6';
+import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261214t6';
+import { openEventForm } from './form.js?v=20261214t6';
+import { emptyForm } from '../../shared/schedule-view.js?v=20261214t6';
+import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261214t6';
+import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261214t6';
 
 /** 일정 모듈 = 플랫폼 기본 모듈. 자기 일정(회사 일정·연차·휴무)을 내놓고, 다른 모듈이 manifest.calendar 로 등록한 일정도 한 달력에 모은다.
  *  사이드바에는 두지 않는다(nav:false) — 홈의 일정 위젯과 그 안의 보기 방식(안건·하루·3일·월)으로 쓴다. */
@@ -75,11 +75,12 @@ function createCalendar(el, me, widget, route, opts) {
   const paintBody = () => {
     if (home) {
       const controls = $('[data-home-period]');
+      if (dayEl) dayEl.hidden = S.twoWeeks;
       controls.hidden = !S.desktop;
       controls.classList.toggle('jh-segmented', S.desktop);
       controls.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.period === 'two') === S.twoWeeks)));
     }
-    if (S.view === 'month') { grid.innerHTML = gridHtml(S, bd); if (dayEl) dayEl.innerHTML = S.loading ? '' : dayHtml(S, bd, me); }
+    if (S.view === 'month') { grid.innerHTML = gridHtml(S, bd); if (dayEl) dayEl.innerHTML = S.loading || S.twoWeeks ? '' : dayHtml(S, bd, me); }
     else { const dates = listDates(S.view, bd, S.range, S.today); grid.innerHTML = agendaHtml(S, bd, me, dates, S.view === 'agenda' && !S.loading, S.limit); if (dayEl) dayEl.innerHTML = ''; }
     grid.setAttribute('aria-busy', S.loading ? 'true' : 'false');
   };
@@ -89,7 +90,7 @@ function createCalendar(el, me, widget, route, opts) {
   const selectDay = (key) => {   // 월 보기에서 날짜를 누를 때는 달력을 다시 그리지 않고 선택 표시만 옮긴다(깜박임·스크롤 튐 없음)
     if (S.desktop && dayEl) dayEl.scrollTop = 0;
     S.sel = key; const old = grid.querySelector('[aria-current="date"]'); if (old) old.removeAttribute('aria-current');
-    const nw = grid.querySelector('[data-day="' + key + '"]'); if (nw) nw.setAttribute('aria-current', 'date'); if (dayEl) dayEl.innerHTML = dayHtml(S, bd, me); urlSync();
+    const nw = grid.querySelector('[data-day="' + key + '"]'); if (nw) nw.setAttribute('aria-current', 'date'); if (dayEl && !S.twoWeeks) dayEl.innerHTML = dayHtml(S, bd, me); urlSync();
   };
   const adapt = (evs) => (S.board ? evs.map((e) => boardEvent(e, S.board)) : evs);   // 모듈 홈: 그 모듈 일정만 고칠 수 있다(등록도 그 모듈 일정으로 저장)
   const afterBoard = () => { clearCache(); load(true); };
@@ -117,7 +118,7 @@ function createCalendar(el, me, widget, route, opts) {
     const detail = t.closest('[data-detail]');
     if (S.desktop && detail) {
       const event = (bd[S.sel] || [])[Number(detail.dataset.detail)];
-      if (event) showHomeEvent(dayEl, event, S, me);
+      if (event) showHomeEvent(S.twoWeeks ? root : dayEl, event, S, me);
       return;
     }
     const upcoming = t.closest('[data-follow-day]');
@@ -149,7 +150,20 @@ function createCalendar(el, me, widget, route, opts) {
     if (t.closest('[data-cal-today]')) { if (S.view === 'month') { const n = new Date(); goMonth(n.getFullYear(), n.getMonth() + 1, dateKey(n)); } else { S.anchor = today; S.extra = 0; load(false); } return; }
     const mb = t.closest('[data-more]'); if (mb) { if (+mb.getAttribute('data-hidden') > 0) { S.limit += 5; paintBody(); } else { S.extra += AGENDA_DAYS; load(false); } return; }   // 가려 둔 줄이 있으면 먼저 펼치고, 다 보였으면 14일 더 불러옴
     const pv = t.closest('[data-prov]'); if (pv) { const id = pv.getAttribute('data-prov'); S.off = S.off.indexOf(id) === -1 ? S.off.concat(id) : S.off.filter((x) => x !== id); saveOff(S.off); pv.setAttribute('aria-pressed', String(S.off.indexOf(id) === -1)); recompute(); paintBody(); paintFilterN(); return; }
-    const dy = t.closest('[data-day]'); if (dy) { const key = dy.getAttribute('data-day'); if (dy.hasAttribute('data-out')) { const p = key.split('-'); goMonth(+p[0], +p[1], key); } else selectDay(key); return; }
+    const dy = t.closest('[data-day]');
+    if (dy) {
+      const key = dy.dataset.day;
+      if (S.twoWeeks) {
+        selectDay(key);
+        const items = bd[key] || [];
+        const chip = t.closest('[data-event-index]');
+        if (items.length) showHomeEvent(root, chip ? items[Number(chip.dataset.eventIndex)] : items, S, me);
+      } else if (dy.hasAttribute('data-out')) {
+        const p = key.split('-');
+        goMonth(+p[0], +p[1], key);
+      } else selectDay(key);
+      return;
+    }
     if (t.closest('[data-new]')) { if (canWrite(me) && !S.readOnly && S.board) openScheduleDialog({ cfg: S.board, me, form: emptyForm(S.board, S.view === 'month' ? S.sel : (S.anchor || today)), onSaved: afterBoard }); else if (canWrite(me) && !S.readOnly) openEventForm({ me, draft: blankDraft(S.view === 'month' ? S.sel : (S.anchor || today)), editing: null, onSaved: afterSaved }); return; }
     const ed = t.closest('[data-edit]'); if (ed && !S.readOnly) { const e = S.events.find((x) => (x.source === 'company' || (S.board && x.source === S.board.source)) && x.ref === ed.getAttribute('data-edit')); if (e && S.board && e.source === S.board.source) openScheduleDialog({ cfg: S.board, me, form: formFromEvent(e), done: e.done, onSaved: afterBoard }); else if (e) openEventForm({ me, draft: draftOf(e), editing: e.ref, onSaved: afterSaved }); return; }
     const df = t.closest('[data-delfuture]'); if (df && !S.readOnly && S.board) { const e = S.events.find((x) => x.source === S.board.source && x.ref === df.getAttribute('data-delfuture')); if (e && await deleteScheduleEvent(S.board, e, 'future')) afterBoard(); return; }

@@ -14,3 +14,7 @@ const compact = dayHtml(state,many,{});
 assert.equal([...compact.matchAll(/data-detail="/g)].length,10);
 assert.ok(!compact.includes('jh-cal__meta'));
 assert.ok(dayHtml({...state,desktop:false},many,{}).includes('jh-cal__meta'));
+const two = gridHtml({...state,twoWeeks:true,range:{from:'2026-12-13',to:'2026-12-26'}},{[state.sel]:many[state.sel]});
+assert.equal([...two.matchAll(/data-event-index="/g)].length,5);
+assert.ok(two.includes('+5건'));
+assert.ok(!gridHtml(state,days).includes('data-event-index'));

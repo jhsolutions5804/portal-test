@@ -245,3 +245,6 @@
   .jh-agenda-line,.jh-following button { height:1.9rem; }
   .jh-following h4 { margin-top:.5rem; }
 }
+
+#jh-main [data-widgets] [data-widget="calendar/month"] .jh-cal__split [data-cal-day][hidden] { display:none; }
+.jh-cal__ev[data-event-index]:hover { outline:1px solid var(--c-primary); }
