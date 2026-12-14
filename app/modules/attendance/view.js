@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261214t2';
-import { sourceLabel, dayLabel, fmtH, monthTotals, visibleWorkers } from './logic.js?v=20261214t2';
-import { monthCalendar, cellLabel, WEEKDAYS, WEEKDAY_LONG } from '../../shared/att-month.js?v=20261214t2';
-import { holidayName } from '../../shared/holidays.js?v=20261214t2';
+import { esc } from '../../core/ui.js?v=20261214t4';
+import { sourceLabel, dayLabel, fmtH, monthTotals, visibleWorkers } from './logic.js?v=20261214t4';
+import { monthCalendar, cellLabel, WEEKDAYS, WEEKDAY_LONG } from '../../shared/att-month.js?v=20261214t4';
+import { holidayName } from '../../shared/holidays.js?v=20261214t4';
 
 const head = (t, link) => '<div class="jh-panel__head"><h3>' + t + '</h3>' + (link || '') + '</div>';
 const note = (tone, text) => '<div class="jh-form"><div class="jh-alert" data-tone="' + tone + '"' + (tone === 'danger' ? ' role="alert"' : '') + '>' + esc(text) + '</div></div>';
@@ -25,6 +25,8 @@ export function clockWidgetHtml(m) {
       '<button type="button" class="jh-btn" data-variant="primary" data-clock="in"' + (c.state === 'ready' && !m.busy ? '' : ' disabled') + '>출근</button>' +
       '<button type="button" class="jh-btn" data-variant="secondary" data-clock="out"' + (c.state === 'working' && !m.busy ? '' : ' disabled') + '>퇴근</button></div>' +
     '<div class="jh-progress" role="img" aria-label="이번 달 소정근로시간 ' + fmtH(m.standard) + ' 중 ' + fmtH(m.monthHours) + '"><span class="jh-progress__bar" style="--p:' + pct + '%"></span></div>' +
+    '<details class="jh-pc-only jh-hours-info"><summary>이번 달 ' + fmtH(m.monthHours) + ' / ' + fmtH(m.standard) + ' · 근무 기준</summary>' +
+      '<p>휴게 식사 1시간 + 4시간마다 30분(5시간 이하 근무는 휴게 없음) · 기록 시각은 10분 단위</p></details>' +
     '<span class="jh-field__hint">이번 달 출퇴근 기록 ' + fmtH(m.monthHours) + ' / 소정 ' + fmtH(m.standard) + ' · 휴게 식사 1시간 + 4시간마다 30분(5시간 이하 근무는 휴게 없음) · 기록 시각은 10분 단위</span></div></div>';
 }
 

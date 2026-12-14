@@ -1,7 +1,7 @@
-import { fortnightCells } from './home-grid.js?v=20261214t2';
-import { esc } from '../../core/ui.js?v=20261214t2';
-import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t2';
-import { holidayName as holName } from '../../shared/holidays.js?v=20261214t2';
+import { fortnightCells } from './home-grid.js?v=20261214t4';
+import { esc } from '../../core/ui.js?v=20261214t4';
+import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261214t4';
+import { holidayName as holName } from '../../shared/holidays.js?v=20261214t4';
 
 export const SRC_LABEL = { pjt: 'PJT', leave: '연차·휴무', company: '회사', expiry: '만료', hr: '인사' };
 const srcLabel = (s) => SRC_LABEL[s] || s;
@@ -59,10 +59,11 @@ export function gridHtml(S, byDay) {
     let inner = '<span class="jh-cal__num">' + (S.twoWeeks && c.day === 1 ? +c.key.slice(5,7) + '/' : '') + c.day + '</span>';
     if (S.desktop && items.length) inner += '<span class="jh-home-count">' + items.length + '건</span>';
     if (hol) inner += '<span class="jh-cal__hol">' + esc(hol) + '</span>';
-    inner += items.slice(0, limit).map((e) => '<span class="jh-cal__ev" data-src="' + esc(e.source) + '" data-done="' + (e.done ? 'true' : 'false') + '">' + (e.startTime && S.twoWeeks ? '<time>' + esc(e.startTime) + '</time>' + esc(e.title) : esc((e.startTime ? e.startTime + ' ' : '') + e.title)) + '</span>').join('');
+    inner += items.slice(0, limit).map((e) => '<span class="jh-cal__ev" data-src="' + esc(e.source) + '" data-done="' + (e.done ? 'true' : 'false') + '">' + (e.startTime && S.twoWeeks ? '<time>' + esc(e.startTime) + '</time>' + esc(e.title) : esc((!S.desktop && e.startTime ? e.startTime + ' ' : '') + e.title)) + '</span>').join('');
     if (items.length > limit) inner += '<span class="jh-cal__more">+' + (items.length - limit) + '건</span>';
     const label = c.key.replace(/-/g, '.') + (hol ? ' ' + hol : '') + ' · 일정 ' + items.length + '건';
-    return '<button type="button" class="jh-cal__day" data-day="' + c.key + '" data-dow="' + c.dow + '"' + (c.inMonth ? '' : ' data-out="true"') + (isHol ? ' data-hol="true"' : '') + (c.key === S.today ? ' data-today="true"' : '') + (c.key === S.sel ? ' aria-current="date"' : '') + ' aria-label="' + esc(label) + '">' + inner + '</button>';
+    const tip = S.desktop && items.length ? ' title="' + esc(items.map(e => [e.startTime, e.title].filter(Boolean).join(' ')).join('\n')) + '"' : '';
+    return '<button type="button"' + tip + ' class="jh-cal__day" data-day="' + c.key + '" data-dow="' + c.dow + '"' + (c.inMonth ? '' : ' data-out="true"') + (isHol ? ' data-hol="true"' : '') + (c.key === S.today ? ' data-today="true"' : '') + (c.key === S.sel ? ' aria-current="date"' : '') + ' aria-label="' + esc(label) + '">' + inner + '</button>';
   }).join('')).join('');
   return '<div class="jh-cal__grid" data-rows="' + weeks.length + '" role="group" aria-label="' + esc(S.title) + ' 달력">' + head + cells + '</div>';
 }
@@ -71,9 +72,10 @@ function rowHtml(e, S, me) {
   const meta = [e.project, e.place, e.extra && e.source === 'pjt' ? '참석 ' + e.extra : ''].filter(Boolean).map(esc).join(' · ');
   const todo = e.isTodo && own ? '<label class="jh-cal__todo"><input type="checkbox" data-done="' + esc(e.ref) + '"' + (e.done ? ' checked' : '') + '> 완료</label>' : (e.isTodo ? '<span class="jh-chip">할 일' + (e.done ? ' · 완료' : '') + '</span>' : '');
   const acts = own ? '<span class="jh-cal__acts"><button type="button" class="jh-btn" data-variant="ghost" data-edit="' + esc(e.ref) + '">수정</button><button type="button" class="jh-btn" data-variant="ghost" data-del="' + esc(e.ref) + '">삭제</button>' + (e.recurId ? '<button type="button" class="jh-btn" data-variant="ghost" data-delfuture="' + esc(e.ref) + '">이후 모두 삭제</button>' : '') + '</span>' : '';
+  const source = S.desktop && e.source === 'tax' ? '세무' : srcLabel(e.source);
   const go = e.link ? '<a class="jh-link" href="' + esc(e.link) + '">원본으로 이동 ›</a>' : '';
   return '<li class="jh-cal__row" data-src="' + esc(e.source) + '"' + (exp ? ' data-exp="' + exp.state + '"' : '') + '><span class="jh-cal__time">' + esc(fmtRange(e)) + '</span><div class="jh-cal__what"><div class="jh-cal__name' + (e.done ? ' is-done' : '') + '">' + esc(e.title) + '</div>' +
-    '<div class="jh-cal__meta"><span class="jh-chip" data-src="' + esc(e.source) + '">' + esc(srcLabel(e.source)) + '</span> ' + (e.tagLabel !== srcLabel(e.source) ? '<span class="jh-chip">' + esc(e.tagLabel) + '</span>' : '') + (exp ? ' <span class="jh-chip" data-tone="' + (exp.state === 'ok' ? 'info' : 'warn') + '">' + esc(expiryNote(e.start, S.today)) + '</span>' : '') + (meta ? ' ' + meta : '') + '</div>' + todo + go + '</div>' + acts + '</li>';
+    '<div class="jh-cal__meta"><span class="jh-chip" data-src="' + esc(e.source) + '">' + esc(source) + '</span> ' + (e.tagLabel && e.tagLabel !== source ? '<span class="jh-chip">' + esc(e.tagLabel) + '</span>' : '') + (exp ? ' <span class="jh-chip" data-tone="' + (exp.state === 'ok' ? 'info' : 'warn') + '">' + esc(expiryNote(e.start, S.today)) + '</span>' : '') + (meta ? ' ' + meta : '') + '</div>' + todo + go + '</div>' + acts + '</li>';
 }
 /** 선택한 날의 일정 */
 export function dayHtml(S, byDay, me) {
@@ -81,7 +83,23 @@ export function dayHtml(S, byDay, me) {
   const head = '<div class="jh-cal__dayhead"><h3 class="jh-detail__h">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')' + (hol ? ' <small>' + esc(hol) + '</small>' : '') + ' <small>' + list.length + '건</small></h3>' +
     (canWrite(me) && !S.readOnly ? '<button type="button" class="jh-btn" data-variant="primary" data-new>＋ 이 날짜에 등록</button>' : '') + '</div>';
     const body = list.length ? '<ul class="jh-cal__list">' + list.map((e) => rowHtml(e, S, me)).join('') + '</ul>' : '<div class="jh-empty">이 날짜에 등록된 일정이 없습니다.</div>';
-  return head + body;
+  return head + body + (S.desktop ? followingDays(S, byDay) : '');
+}
+
+// Use the current filtered range only. Selecting a row opens all events for that date.
+function followingDays(S, byDay) {
+  const days = Object.keys(byDay).filter(k => k > S.sel && k <= S.range.to && byDay[k].length).sort().slice(0, 5);
+  if (!days.length) return '';
+  const buttons = days.map(key => {
+    const [first, ...others] = byDay[key];
+    const d = new Date(key + 'T12:00:00');
+    const date = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + WEEKDAYS[d.getDay()];
+    return '<button type="button" data-follow-day="' + esc(key) + '"><time datetime="' + esc(key) + '">' + date +
+      '</time><span>' + esc(first.title) + (others.length ? ' <small>외 ' + others.length + '건</small>' : '') +
+      '</span><span aria-hidden="true">›</span></button>';
+  });
+  return '<section class="jh-following"><h4>다음 일정</h4>' + buttons.join('') + '</section>';
+
 }
 export function noticeHtml(S, me) {
   const parts = [];

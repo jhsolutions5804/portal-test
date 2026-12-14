@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { dayHtml, gridHtml } from '../app/modules/calendar/view.js';
+const state = { desktop:true, widget:true, readOnly:true, sel:'2026-12-14', today:'2026-12-14', y:2026, m:12, title:'12월', range:{ from:'2026-11-29', to:'2027-01-02' } };
+const event = { id:'demo', title:'<세무> 신고', source:'tax', tagLabel:'세무', start:'2026-12-14', end:'2026-12-14', startTime:'10:00' };
+const days = Object.fromEntries(['2026-12-13','2026-12-14','2026-12-16','2027-01-03'].map(key=>[key,[event]]));
+const result = dayHtml(state, days, {});
+assert.deepEqual([...result.matchAll(/data-follow-day="([^"]+)"/g)].map(m=>m[1]), ['2026-12-16']);
+assert.ok(result.includes('&lt;세무&gt; 신고'));
+assert.ok(!result.includes('>tax<'));
+assert.ok(gridHtml(state,days).includes('title="10:00 &lt;세무&gt; 신고"'));
+assert.ok(!dayHtml({...state,desktop:false},days,{}).includes('data-follow-day'));
