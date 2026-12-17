@@ -1,47 +1,47 @@
 /* PJT 관리(통합 새 모듈) — 설계서 docs/pjt-design.md. Ph2·Ph4·경량PJT를 한 모듈로 합친다.
  * 지금 새 화면은 "출역·공수"(근태·공수 탭) 하나다 — 구포털 PJT 메뉴에서 프로젝트를 고르면 그 아래 "👷 출역·공수 (새)" 탭으로 열린다(legacy/frame.js 의 nativeSubs, modules/index.js hostNative). 프로젝트는 화면 안에서 고르지 않는다. 나머지 탭은 만들면서 구포털 항목을 하나씩 교체한다.
  * 저장 형식은 구포털 그대로(출역 { checks }, 공수 { md }, 날짜별 문서) — 영업기획의 공수 연동·팀별 노무비가 읽는다. 경로는 adapter.js, 규칙은 attendance.js. */
-import { db, functions, httpsCallable, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, documentId, serverTimestamp } from '../../core/firebase.js?v=20261215t2';
-import { esc, toast } from '../../core/ui.js?v=20261215t2';
-import { confirmDialog } from '../../core/dialog.js?v=20261215t2';
-import { pathsFor, featuresOf, defaultMandayOf, isDateKey } from './adapter.js?v=20261215t2';
-import { applyManday, applyAdjust, applyAllManday, toggleCheck, toggleAll, canWorkOn, hasManday, cumulativeByWorker, recentTotals, monthSheet, appToday, shiftDate, clampManday } from './attendance.js?v=20261215t2';
-import { visibleProjects } from './projects.js?v=20261215t2';
-import { cleanRole, rolePatch } from '../../shared/career.js?v=20261215t2';
-import { loadHolidays } from '../../shared/holidays.js?v=20261215t2';
-import { attendHtml, dayWorkers } from './attend-view.js?v=20261215t2';
-import { normalizeDay, stateAt, cellState, keyOf, stagesOf } from './progress.js?v=20261215t2';
-import { structureFor, planSave } from './structure-store.js?v=20261215t2';
-import { toRuntime, diffStructure, hasChanges, impactOf, validateStructure, setPpt, setFeature, addStage, removeStage, moveStage, toggleInstall, addGroup, renameGroup, removeGroup, addItems, removeItem, parseItemList } from './structure.js?v=20261215t2';
-import { progressHtml } from './progress-view.js?v=20261215t2';
-import { diffText } from './structure-view.js?v=20261215t2';
-import { activeWorkersForDate } from './attendance.js?v=20261215t2';
-import { buildDeck, loadPptxGen } from './progress-ppt.js?v=20261215t2';
-import { buildWeekly } from './weekly-ppt.js?v=20261215t2';
-import { boxFromGesture, normalizeSizes, cleanBox, withPoint, withoutPoint, remapByOrder, unmatchedKeys, snapToTuesday, weekNo, weekRange } from './layout.js?v=20261215t2';
-import { fileToDataUrl, imageInfo } from './image-tools.js?v=20261215t2';
-import { layoutEditorHtml } from './layout-view.js?v=20261215t2';
-import { scheduleHtml } from './schedule-view.js?v=20261215t2';
-import { reportHtml } from './report-view.js?v=20261215t2';
-import { isDirty, openPopup, closePopup, createPopupHistory } from './report-popup.js?v=20261215t2'; // 공사일보 폰 폭 팝업(대표님 2026-10-19)
-import { homeHtml } from './home-view.js?v=20261215t2';
-import { settingsHtml } from './settings-view.js?v=20261215t2';
-import { formOf as settingsFormOf, buildData as settingsBuild, changedFields, endText, parseDefaultManday } from './settings.js?v=20261215t2';
-import { dday, monthMandayTotal, latestReports } from './home.js?v=20261215t2';
-import { calcAll } from './progress.js?v=20261215t2';
-import { fromStored, toStored, totalOf, attendanceSummary, autoContent, docHtml, docTitle, isLegacyDoc, dateText, WORK_SHIFTS, authorLabel, normalizeEquip, withEditor } from './report.js?v=20261215t2';
-import { itemsForKey, buildDoc, formOf, detectCat, addDays, weekDays, isKey } from './schedule.js?v=20261215t2';
+import { db, functions, httpsCallable, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, documentId, serverTimestamp } from '../../core/firebase.js?v=20261217a';
+import { esc, toast } from '../../core/ui.js?v=20261217a';
+import { confirmDialog } from '../../core/dialog.js?v=20261217a';
+import { pathsFor, featuresOf, defaultMandayOf, isDateKey } from './adapter.js?v=20261217a';
+import { applyManday, applyAdjust, applyAllManday, toggleCheck, toggleAll, canWorkOn, hasManday, cumulativeByWorker, recentTotals, monthSheet, appToday, shiftDate, clampManday } from './attendance.js?v=20261217a';
+import { visibleProjects } from './projects.js?v=20261217a';
+import { cleanRole, rolePatch } from '../../shared/career.js?v=20261217a';
+import { loadHolidays } from '../../shared/holidays.js?v=20261217a';
+import { attendHtml, dayWorkers } from './attend-view.js?v=20261217a';
+import { normalizeDay, stateAt, cellState, keyOf, stagesOf } from './progress.js?v=20261217a';
+import { structureFor, planSave } from './structure-store.js?v=20261217a';
+import { toRuntime, diffStructure, hasChanges, impactOf, validateStructure, setPpt, setFeature, addStage, removeStage, moveStage, toggleInstall, addGroup, renameGroup, removeGroup, addItems, removeItem, parseItemList } from './structure.js?v=20261217a';
+import { progressHtml } from './progress-view.js?v=20261217a';
+import { diffText } from './structure-view.js?v=20261217a';
+import { activeWorkersForDate } from './attendance.js?v=20261217a';
+import { buildDeck, loadPptxGen } from './progress-ppt.js?v=20261217a';
+import { buildWeekly } from './weekly-ppt.js?v=20261217a';
+import { boxFromGesture, normalizeSizes, cleanBox, withPoint, withoutPoint, remapByOrder, unmatchedKeys, snapToTuesday, weekNo, weekRange } from './layout.js?v=20261217a';
+import { fileToDataUrl, imageInfo } from './image-tools.js?v=20261217a';
+import { layoutEditorHtml } from './layout-view.js?v=20261217a';
+import { scheduleHtml } from './schedule-view.js?v=20261217a';
+import { reportHtml } from './report-view.js?v=20261217a';
+import { isDirty, openPopup, closePopup, createPopupHistory } from './report-popup.js?v=20261217a'; // 공사일보 폰 폭 팝업(대표님 2026-10-19)
+import { homeHtml } from './home-view.js?v=20261217a';
+import { settingsHtml } from './settings-view.js?v=20261217a';
+import { formOf as settingsFormOf, buildData as settingsBuild, changedFields, endText, parseDefaultManday } from './settings.js?v=20261217a';
+import { dday, monthMandayTotal, latestReports } from './home.js?v=20261217a';
+import { calcAll } from './progress.js?v=20261217a';
+import { fromStored, toStored, totalOf, attendanceSummary, autoContent, docHtml, docTitle, isLegacyDoc, dateText, WORK_SHIFTS, authorLabel, normalizeEquip, withEditor } from './report.js?v=20261217a';
+import { itemsForKey, buildDoc, formOf, detectCat, addDays, weekDays, isKey } from './schedule.js?v=20261217a';
 
-export { mountRoster } from './roster-index.js?v=20261215t2';
-export { mountEnded } from './overview-index.js?v=20261215t2';
-export { mountTeam } from './team-index.js?v=20261215t2';
-import { mountOverview, notifyPjtChanged } from './overview-index.js?v=20261215t2';
-import { installFilesDock as installDock } from './files-drawer.js?v=20261215t2';
-import { syncWithNote } from './daily-note.js?v=20261215t2';
-import { monthlyHtml, printHtml } from './monthly-view.js?v=20261215t2';
-import { ckParseNames, ckRowsFrom, ckCheck, ckMove, ckPayload, ckDirty } from './closeout.js?v=20261215t2';
-import { hasMoney as lgHasMoney, hasPersonal as lgHasPersonal, friendlyError as lgFriendlyError } from '../../shared/text-guard.js?v=20261215t2';
-import { printWithTitle } from '../../shared/print-title.js?v=20261215t2';
+export { mountRoster } from './roster-index.js?v=20261217a';
+export { mountEnded } from './overview-index.js?v=20261217a';
+export { mountTeam } from './team-index.js?v=20261217a';
+import { mountOverview, notifyPjtChanged } from './overview-index.js?v=20261217a';
+import { installFilesDock as installDock } from './files-drawer.js?v=20261217a';
+import { syncWithNote } from './daily-note.js?v=20261217a';
+import { monthlyHtml, printHtml } from './monthly-view.js?v=20261217a';
+import { ckParseNames, ckRowsFrom, ckCheck, ckMove, ckPayload, ckDirty } from './closeout.js?v=20261217a';
+import { hasMoney as lgHasMoney, hasPersonal as lgHasPersonal, friendlyError as lgFriendlyError } from '../../shared/text-guard.js?v=20261217a';
+import { printWithTitle } from '../../shared/print-title.js?v=20261217a';
 export const manifest = { id: 'pjt', order: 40, title: 'PJT 관리', icon: '🏗️', defaultHash: '#/pjt/attend', perm: (me) => !!me && me.admin === true };
 export async function mount(root) { root.innerHTML = '<div class="jh-empty">PJT 화면은 구포털 틀 안의 메뉴로 열립니다.</div>'; }
 const pushHash = (h) => { if (location.hash === h) return; try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } };
@@ -132,6 +132,12 @@ export async function mountAttend(root, route, ctx) {
     if (act === 'mprev' || act === 'mnext') { let { y, m } = st.month; m += act === 'mnext' ? 1 : -1; if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } st.month = { y, m }; st.sheetByDay = null; await loadSheet(); return; }
     if (act === 'add' && st.manage) { const s = body.querySelector('[data-pa-addsel]'); const id = s ? s.value : ''; if (!id) { toast('투입할 인원을 선택해 주세요.'); return; } const m = st.masters[id]; if (!m) return;
       try { const order = st.roster.reduce((mx, w) => Math.max(mx, w.order || 0), 0) + 1; const rl = body.querySelector('[data-pa-addrole]'); const role = cleanRole(rl ? rl.value : ''); const at = appToday(); const data = { id, name: m.name, role, birth: m.birth || '', masterId: id, order, active: true, createdDate: at }; if (role) data.roleLog = [{ role, at }]; await setDoc(doc(db, P().roster, id), Object.assign({}, data, { createdAt: serverTimestamp() })); st.roster.push(data); recomputeSheet(); toast(m.name + ' 님을 투입했습니다.'); } catch (e) { toast('저장 실패: ' + ((e && (e.code || e.message)) || '')); } paint(); }
+    if (act === 'add-direct' && st.manage) { const q = (k) => { const e = body.querySelector('[' + k + ']'); return e ? e.value.trim() : ''; };
+      const name = q('data-pa-dname').replace(/\s+/g, ' '); const birth = q('data-pa-dbirth'); const role = cleanRole(q('data-pa-drole'));
+      if (!name) { toast('투입할 사람의 이름을 입력해 주세요.'); return; }
+      if (birth && !/^\d{4}-\d{2}-\d{2}$/.test(birth)) { toast('생년월일은 1990-01-31 처럼 적어 주세요(모르면 비워 두세요).'); return; }
+      if (st.roster.some((w) => (w.name || '') === name && (w.birth || '') === birth)) { toast('같은 이름·생년월일이 이미 이 프로젝트 명단에 있습니다.'); return; }
+      try { const id = 'x_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const order = st.roster.reduce((mx, w) => Math.max(mx, w.order || 0), 0) + 1; const at = appToday(); const data = { id, name, role, birth, masterId: '', direct: true, order, active: true, createdDate: at }; if (role) data.roleLog = [{ role, at }]; await setDoc(doc(db, P().roster, id), Object.assign({}, data, { createdAt: serverTimestamp() })); st.roster.push(data); recomputeSheet(); toast(name + ' 님을 직접 투입했습니다.'); } catch (e) { toast('저장 실패: ' + ((e && (e.code || e.message)) || '')); } paint(); return; }
   };
   root.onchange = async (ev) => {
     const t = ev.target; if (!(t instanceof Element)) return;
@@ -526,7 +532,7 @@ export async function mountSettings(root, route, ctx) {
   const P = pathsFor(st.proj); st.label = st.projects.find((p) => p.key === st.proj).label; if (!st.admin) { paint(); return; }
   const ref = doc(db, P.settings.col, P.settings.id);
   const load = async () => { const s = await getDoc(ref); st.doc = s.exists() ? s.data() : {}; st.form = settingsFormOf(st.doc); st.ended = st.doc.status === 'ended'; st.mandayText = defaultMandayOf(st.doc) == null ? '' : String(defaultMandayOf(st.doc)); };
-  const mountPpt = (box) => { Promise.resolve().then(async () => { const mp = (ctx && ctx.mountParticipants) || (await import('../../shared/pjt-participants.js?v=20261215t2')).mountParticipants; await mp(box, { db, id: P.settings.id, me: { uid: me.uid } }); }).catch((e) => { box.innerHTML = '<div class="jh-field__hint">참여자 지정 구역을 불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; }); };
+  const mountPpt = (box) => { Promise.resolve().then(async () => { const mp = (ctx && ctx.mountParticipants) || (await import('../../shared/pjt-participants.js?v=20261217a')).mountParticipants; await mp(box, { db, id: P.settings.id, me: { uid: me.uid } }); }).catch((e) => { box.innerHTML = '<div class="jh-field__hint">참여자 지정 구역을 불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; }); };
   try { await load(); st.ready = true; } catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">설정을 불러오지 못했습니다: ' + esc((e && (e.code || e.message)) || '') + '</div>'; return; }
   paint();
   const readForm = () => { body.querySelectorAll('[data-st-f]').forEach((el) => { st.form[el.getAttribute('data-st-f')] = el.value; }); };

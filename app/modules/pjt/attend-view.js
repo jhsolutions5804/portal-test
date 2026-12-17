@@ -1,8 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261215t2';
-import { dayTotals, mdSum, activeWorkersForDate, canWorkOn, hasManday, monthlyMatrix } from './attendance.js?v=20261215t2';
-import { holidayName, isWeekend } from '../../shared/holidays.js?v=20261215t2';
-import { monthGrid } from './schedule.js?v=20261215t2';
-import { cleanRole, roleSuggestions } from '../../shared/career.js?v=20261215t2';
+import { esc } from '../../core/ui.js?v=20261217a';
+import { dayTotals, mdSum, activeWorkersForDate, canWorkOn, hasManday, monthlyMatrix } from './attendance.js?v=20261217a';
+import { holidayName, isWeekend } from '../../shared/holidays.js?v=20261217a';
+import { monthGrid } from './schedule.js?v=20261217a';
+import { cleanRole, roleSuggestions } from '../../shared/career.js?v=20261217a';
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const chip = (t, tone) => '<span class="jh-pjt__chip" data-tone="' + esc(tone || '') + '">' + esc(t) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -68,6 +68,8 @@ export function cumHtml(st) {
   const body = m.rows.map((r) => '<tr' + (r.orphan ? ' data-orphan="1"' : '') + '><td>' + esc(r.name) + '</td>' + r.values.map((x, i) => '<td class="jh-pjt__num" data-cur="' + (m.months[i] === cur) + '">' + (x ? f1(x) : '') + '</td>').join('') + '<td class="jh-pjt__num"><strong>' + f1(r.total) + '</strong></td></tr>').join('') + '<tr><td><strong>월 합계</strong></td>' + m.monthTotals.map((x, i) => '<td class="jh-pjt__num" data-cur="' + (m.months[i] === cur) + '"><strong>' + f1(x) + '</strong></td>').join('') + '<td class="jh-pjt__num"><strong>' + f1(m.grand) + '</strong></td></tr>';
   return card('월별 누적 공수', '<div class="jh-pjt__pad"><div class="jh-pjt__scroll"><table class="jh-pjt__table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div><div class="jh-field__hint">이 프로젝트의 달별 공수와 합계입니다. 열 머리글은 연.월이고 보고 있는 날짜의 달이 강조됩니다.</div></div>');
 }
+/** 직접 입력 투입 — 연명부에 없는 사람(단기·외주 등)을 이름(+생년월일·역할)만으로 이 프로젝트 명단에 바로 올린다. 마스터 명부와는 연결되지 않는다(masterId 없음) */
+const directHtml = () => '<div class="jh-pjt__bar" data-pa-direct><input type="text" class="jh-input" data-pa-dname maxlength="30" placeholder="직접 입력 — 이름" aria-label="직접 투입할 이름"><input type="text" class="jh-input" data-pa-dbirth maxlength="10" inputmode="numeric" placeholder="생년월일(선택, 예: 1990-01-31)" aria-label="직접 투입할 사람의 생년월일"><input type="text" class="jh-input" data-pa-drole maxlength="40" list="jh-pa-roles" placeholder="역할(선택)" aria-label="직접 투입할 사람의 역할"><button type="button" class="jh-btn" data-variant="secondary" data-pa-act="add-direct">직접 투입</button></div><div class="jh-field__hint">연명부에 없는 사람은 위 칸에 이름을 직접 적어 투입합니다. 연명부와 연결되지 않아 근로자 경력관리에는 잡히지 않습니다.</div>';
 /** 명단 관리: 마스터 명부에서 투입, 투입 종료/재투입(명단에서 지우지 않는다 — 공수 기록이 사라지지 않게) */
 export function manageHtml(st) {
   const have = new Set(st.roster.map((w) => w.id));
@@ -75,5 +77,5 @@ export function manageHtml(st) {
   const hints = roleSuggestions([st.roster].concat(st.roleHints || []), 20); const dl = '<datalist id="jh-pa-roles">' + hints.map((r) => '<option value="' + esc(r) + '"></option>').join('') + '</datalist>';
   const roleInp = (w) => '<input type="text" class="jh-input jh-pjt__role" data-pa-role="' + esc(w.id) + '" value="' + esc(cleanRole(w.role)) + '" maxlength="40" list="jh-pa-roles" placeholder="역할(자유 입력)" aria-label="' + esc((w.name || w.id) + ' 역할') + '">';
   const list = st.roster.map((w) => '<div class="jh-pjt__rec"><span>' + esc(w.name || w.id) + (w.active === false ? ' ' + chip('투입 종료', 'gray') : '') + '</span>' + roleInp(w) + (w.active === false ? '<button type="button" class="jh-btn" data-variant="ghost" data-pa-rejoin="' + esc(w.id) + '">재투입</button>' : '<button type="button" class="jh-btn" data-variant="ghost" data-pa-end="' + esc(w.id) + '">투입 종료</button>') + '</div>').join('');
-  return card('명단 관리', '<div class="jh-pjt__pad"><div class="jh-pjt__bar">' + sel('data-pa-addsel', '', opts) + '<input type="text" class="jh-input" data-pa-addrole maxlength="40" list="jh-pa-roles" placeholder="역할(선택)" aria-label="투입할 역할">' + '<button type="button" class="jh-btn" data-variant="primary" data-pa-act="add">투입</button></div>' + dl + (list || '<div class="jh-empty">명단이 비어 있습니다.</div>') + '<div class="jh-field__hint">투입할 사람은 <a href="#/pjt/roster">근로자 연명부</a>(마스터 명부)에 있는 사람 중에서 고릅니다. 이름·생년월일 같은 정보는 연명부에서 고치고, 이 프로젝트의 명단은 여기서 투입·종료만 합니다(프로젝트마다 따로). "투입 종료"는 명단에서 지우지 않고 더 이상 입력 대상에서만 뺍니다. 지금까지의 출역·공수는 그대로 남아 집계표에 나옵니다. 「역할」은 정해진 목록 없이 자유롭게 적고(예: 현장소장·공무·품질·반장), 바꾼 날짜가 기록되어 근로자 경력관리의 프로젝트 이력에 기간별로 나옵니다.</div></div>');
+  return card('명단 관리', '<div class="jh-pjt__pad"><div class="jh-pjt__bar">' + sel('data-pa-addsel', '', opts) + '<input type="text" class="jh-input" data-pa-addrole maxlength="40" list="jh-pa-roles" placeholder="역할(선택)" aria-label="투입할 역할">' + '<button type="button" class="jh-btn" data-variant="primary" data-pa-act="add">투입</button></div>' + directHtml() + dl + (list || '<div class="jh-empty">명단이 비어 있습니다.</div>') + '<div class="jh-field__hint">투입할 사람은 <a href="#/pjt/roster">근로자 연명부</a>(마스터 명부)에 있는 사람 중에서 고르거나, 없으면 직접 입력합니다. 이름·생년월일 같은 정보는 연명부에서 고치고, 이 프로젝트의 명단은 여기서 투입·종료만 합니다(프로젝트마다 따로). "투입 종료"는 명단에서 지우지 않고 더 이상 입력 대상에서만 뺍니다. 지금까지의 출역·공수는 그대로 남아 집계표에 나옵니다. 「역할」은 정해진 목록 없이 자유롭게 적고(예: 현장소장·공무·품질·반장), 바꾼 날짜가 기록되어 근로자 경력관리의 프로젝트 이력에 기간별로 나옵니다.</div></div>');
 }

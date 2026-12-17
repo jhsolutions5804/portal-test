@@ -45,4 +45,6 @@ ok(/<datalist id="jh-pa-roles">[\s\S]*value="품질"[\s\S]*value="현장소장"[
 ok(/data-pa-addrole/.test(h) && h.indexOf('data-pa-addrole') < h.indexOf('data-pa-act="add"'), '투입 줄에 역할(선택) 입력칸, 투입 단추 앞에 위치');
 ok(h.includes('박&lt;민수&gt;') && !h.includes('박<민수>') && /aria-label="박&lt;민수&gt; 역할"/.test(h), '이름에 특수문자가 있어도 이스케이프(화면·접근성 이름)');
 ok(h.includes('자유롭게 적고'), '안내문에 역할은 자유 입력이며 날짜가 기록된다는 설명');
+ok(/data-pa-dname/.test(h) && /data-pa-dbirth/.test(h) && /data-pa-drole/.test(h) && /data-pa-act="add-direct"/.test(h) && h.indexOf('data-pa-act="add"') < h.indexOf('data-pa-act="add-direct"'), '직접 입력 투입 줄(이름·생년월일·역할 + 「직접 투입」 단추)이 마스터 선택 투입 줄 아래에 있다');
+ok(h.includes('없으면 직접 입력합니다') && h.includes('경력관리에는 잡히지 않습니다'), '안내문: 연명부에 없으면 직접 입력, 직접 투입은 경력관리와 연결되지 않음');
 console.log(fail ? '\n실패 ' + fail + '건 / 통과 ' + pass : '\n전부 통과 (' + pass + '건)'); if (fail) process.exit(1);
