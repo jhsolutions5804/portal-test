@@ -38,6 +38,12 @@ export function shortLabel(label) {
   if (proj) { const name = cut(proj.replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/).slice(0, 2).join(' '), 10); return name + ' · ' + screen; }   // 프로젝트: 괄호 설명을 빼고 앞 두 단어("P4 Ph2 (FAB)" → "P4 Ph2")
   return ms + ' · ' + screen;
 }
+export function tabCaption(tab, mode) {
+  const label = String(tab.label || '');
+  const parts = label.split(' › ');
+  if (mode === 'D' && tab.mod === 'plan' && parts.length === 2 && parts[1] && parts[1] !== '홈') return parts[1];
+  return shortLabel(label);
+}
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** 싱글톤: 셸과 옛 모듈 틀이 같은 것을 쓴다. 닫기·새로고침은 등록한 쪽(화면을 살려 둔 쪽)이 처리한다 */
 function create() {
@@ -46,7 +52,7 @@ function create() {
     const app = host && host.closest('.jh-app'); const on = !!host && showBar(list);
     if (app) app.toggleAttribute('data-worktabs', on); if (!host) return; host.hidden = !on; if (!on) { host.innerHTML = ''; return; }
     const ord = (order = barOrder(order, list)); const byKey = {}; list.forEach((x) => { byKey[x.key] = x; });
-    host.innerHTML = '<ol class="jh-worktabs__list">' + ord.map((k) => { const t = byKey[k]; return '<li class="jh-worktabs__item"' + (t.key === current ? ' data-current="1"' : '') + '><a class="jh-worktabs__tab" href="' + esc(t.hash) + '" data-wt-key="' + esc(t.key) + '"' + (t.key === current ? ' aria-current="page"' : '') + ' title="' + esc(t.label) + '">' + esc(shortLabel(t.label)) + '</a><button type="button" class="jh-worktabs__btn" data-wt-reload="' + esc(t.key) + '" aria-label="새로고침" title="새로고침(처음 상태로 다시 불러오기)">↻</button><button type="button" class="jh-worktabs__btn" data-wt-close="' + esc(t.key) + '" aria-label="탭 닫기" title="탭 닫기">✕</button></li>'; }).join('') + '</ol>';
+    host.innerHTML = '<ol class="jh-worktabs__list">' + ord.map((k) => { const t = byKey[k]; return '<li class="jh-worktabs__item"' + (t.key === current ? ' data-current="1"' : '') + '><a class="jh-worktabs__tab" href="' + esc(t.hash) + '" data-wt-key="' + esc(t.key) + '"' + (t.key === current ? ' aria-current="page"' : '') + ' title="' + esc(t.label) + '">' + esc(tabCaption(t, app?.dataset?.trial)) + '</a><button type="button" class="jh-worktabs__btn" data-wt-reload="' + esc(t.key) + '" aria-label="새로고침" title="새로고침(처음 상태로 다시 불러오기)">↻</button><button type="button" class="jh-worktabs__btn" data-wt-close="' + esc(t.key) + '" aria-label="탭 닫기" title="탭 닫기">✕</button></li>'; }).join('') + '</ol>';
   };
   const close = (key) => { const wasCurrent = key === current; const next = wasCurrent ? nextAfterClose(list, key) : null; const h = handlers.get(key); handlers.delete(key); list = dropTab(list, key); order = order.filter((k) => k !== key); if (h && h.drop) { try { h.drop(); } catch (e) { /* 이미 없는 화면 */ } } if (wasCurrent) { current = ''; opts.navigate(next ? next.hash : '#/home'); } paint(); };
   return {

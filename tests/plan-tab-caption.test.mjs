@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { tabCaption } from '../app/core/worktabs.js';
+import { describeNow } from '../app/core/recent.js';
+import { createRequire } from 'node:module';
+const { JSDOM } = createRequire(import.meta.url)('../scripts/dev/node_modules/jsdom');
+const { document } = new JSDOM('<a id="jh-title">영업기획</a><main hidden><nav class="jh-sidenav" data-trial-source><a aria-current="page">견적</a></nav></main><nav class="jh-sidenav" data-trial-source style="display:none"><a aria-current="page">월간 보고서</a></nav>').window;
+const tab = { mod:'plan',label:describeNow(document) };
+assert.equal(tab.label, '영업기획 › 월간 보고서');
+assert.equal(tabCaption(tab,'D'),'월간 보고서');
+assert.equal(tabCaption(tab,'C'),'영업 · 월간 보고서');
+assert.equal(tabCaption({mod:'plan',label:'영업기획 › 홈'},'D'),'영업 · 홈');

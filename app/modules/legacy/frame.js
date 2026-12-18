@@ -1,10 +1,10 @@
-import { LEGACY_BASE } from '../../core/config.js?v=20261218t5';
-import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261218t5';
-import { esc } from '../../core/ui.js?v=20261218t5';
-import { attachActivity } from '../../core/idle.js?v=20261218t5';
-import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261218t5';
-import { workTabs } from '../../core/worktabs.js?v=20261218t5';
-import { setSideCurrent } from '../../shared/sidenav.js?v=20261218t5';
+import { LEGACY_BASE } from '../../core/config.js?v=20261218t6';
+import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261218t6';
+import { esc } from '../../core/ui.js?v=20261218t6';
+import { attachActivity } from '../../core/idle.js?v=20261218t6';
+import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261218t6';
+import { workTabs } from '../../core/worktabs.js?v=20261218t6';
+import { setSideCurrent } from '../../shared/sidenav.js?v=20261218t6';
 
 const base = () => new URL(LEGACY_BASE, location.href).href;
 const NATIVE = new Map();   // '모듈id/구역' → 그 구역을 새 모듈이 그리는 함수(modules/index.js 가 hostNative 로 등록)
@@ -119,7 +119,9 @@ export async function mountLegacy(def, keep, route, ctx) {
       const full = '#/' + def.id + '/' + (nativeSub ? [item.key, sub] : [item.key]).concat(restSegs).map((x) => encodeURIComponent(x)).join('/') + qs;
       if (typeof location !== 'undefined' && location.hash.indexOf('#/' + def.id) === 0 && location.hash !== full) { try { history.replaceState(history.state, '', full); } catch (e) { /* 주소 표시만 못 고친다 */ } }   // 주소창도 실제 화면을 가리키게
       nv.el.hidden = false; st.natives.forEach((v) => { if (v !== nv) v.el.hidden = true; });
-      workTabs.note({ key: nv.key, hash: full, label: def.title, mod: def.id }, {
+      const currentMenu = st.wrap.querySelector('.jh-sidenav [aria-current="page"]')?.textContent?.trim() || item.label;
+      const label = currentMenu && currentMenu !== def.title ? def.title + ' › ' + currentMenu : def.title;
+      workTabs.note({ key: nv.key, hash: full, label, mod: def.id }, {
         drop: () => { const cur = st.nv === nv; if (nv.el.parentNode) { if (nv.el === st.native0) { nv.el.innerHTML = ''; nv.el.hidden = true; } else nv.el.remove(); } st.natives.delete(nv.key); if (cur) st.nv = null; },   // 첫 영역은 비워 두고 나머지는 지운다
         reload: () => { nv.hash = null; if (workTabs.currentKey() === nv.key && nv.route) mountLegacy(def, keep, nv.route, ctx); }   // 처음 상태로 다시 불러오기(보는 중이면 지금, 아니면 다음에 열 때)
       });
