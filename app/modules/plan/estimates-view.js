@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261218t7';
-import { won, signed, card, chip, fld, selectHtml, pagerHtml } from './ui.js?v=20261218t7';
-import { EST_PAGE_SIZE, estFilterOptions, filterEstimates, sortEstimates, estGroup, isSuperseded, estTag, estSupply, estTotal, itemAmt, suppliers, clients, draftTotals, compareEstimates } from './estimates.js?v=20261218t7';
-import { paginate } from './projects.js?v=20261218t7';
+import { esc } from '../../core/ui.js?v=20261218t8';
+import { won, signed, card, chip, fld, selectHtml, pagerHtml } from './ui.js?v=20261218t8';
+import { EST_PAGE_SIZE, estFilterOptions, filterEstimates, sortEstimates, estGroup, isSuperseded, estTag, estSupply, estTotal, itemAmt, suppliers, clients, draftTotals, compareEstimates } from './estimates.js?v=20261218t8';
+import { paginate } from './projects.js?v=20261218t8';
 const pjtOf = (st, id) => st.projects.find((x) => x.id === id) || null;
 const filterSel = (key, val, label, opts) => selectHtml('data-es-filter="' + key + '"', val, [['', label]].concat(opts));
 /** 견적 목록: 필터 5개 + 개정 전 버전 숨기기, 10건씩 쪽 나눔 */
@@ -51,17 +51,18 @@ export function estimateDetailHtml(st) {
   const back = st.origin ? '← 프로젝트로 돌아가기' : '← 견적 목록';
   return '<div class="jh-plan"><div class="jh-plan__bar"><button type="button" class="jh-btn" data-variant="ghost" data-es-act="back">' + back + '</button></div>' + card('견적', head) + historyHtml(st, e) + '</div>';
 }
-const contactSel = (key, companyId, val, companies) => { const c = companies.find((x) => x.id === companyId); const cts = (c && c.contacts) || []; if (!companyId) return ''; return fld('담당자', selectHtml('data-es-f="' + key + '"', val, [['', cts.length ? '— 담당자 선택 (선택사항) —' : '— 담당자 없음 (거래처에서 추가 가능) —']].concat(cts.map((t) => [t.name, t.name + (t.tel ? ' · ' + t.tel : '') + (t.email ? ' · ' + t.email : '')])), cts.length ? '' : 'disabled')); };
+const contactSel = (key, companyId, val, companies) => { const c = companies.find((x) => x.id === companyId); const cts = (c && c.contacts) || []; if (!companyId) return fld(key==='issuerContact'?'발행처 담당자':'수신처 담당자',selectHtml('data-es-f="'+key+'"','',[['','업체를 먼저 선택하세요']],'disabled')); return fld((key==='issuerContact'||key==='senderContact')?'발행처 담당자':'수신처 담당자', selectHtml('data-es-f="' + key + '"', val, [['', cts.length ? '— 담당자 선택 (선택사항) —' : '— 담당자 없음 (거래처에서 추가 가능) —']].concat(cts.map((t) => [t.name, t.name + (t.tel ? ' · ' + t.tel : '') + (t.email ? ' · ' + t.email : '')])), cts.length ? '' : 'disabled')); };
 const companyOpts = (list) => [['', '— 선택 —']].concat(list.map((c) => [c.id, c.company + (c.ceo ? ' (' + c.ceo + ')' : '')]));
 const money = (n) => Number(Math.round(n) || 0).toLocaleString('ko-KR');
 export const itemRowHtml = (it, i) => '<tr><td class="jh-field__hint" data-label="품목">' + (i + 1) + '</td><td data-label="품명"><input class="jh-input" data-es-it="' + i + ':name" value="' + esc(it.name) + '" placeholder="품명"></td><td data-label="규격"><input class="jh-input" data-es-it="' + i + ':spec" value="' + esc(it.spec) + '" placeholder="규격"></td><td data-label="수량"><input class="jh-input jh-plan__num" type="number" inputmode="numeric" data-es-it="' + i + ':qty" value="' + esc(it.qty) + '"></td><td data-label="단가"><input class="jh-input jh-plan__num" inputmode="numeric" data-es-it="' + i + ':price" value="' + money(it.price) + '"></td><td data-label="금액"><input class="jh-input jh-plan__num" inputmode="numeric" data-es-it="' + i + ':amount" value="' + money(itemAmt(it)) + '"></td><td data-label="비고"><input class="jh-input" data-es-it="' + i + ':remark" value="' + esc(it.remark) + '" placeholder="비고"></td><td class="jh-plan__rowbtns" data-label=""><button type="button" class="jh-btn" data-ec-open="' + i + '"' + (it.calc ? ' data-ec-has="true"' : '') + ' aria-label="산식 계산기">산식' + (it.calc ? ' ✓' : '') + '</button><button type="button" class="jh-btn" data-variant="ghost" data-es-del="' + i + '" aria-label="품목 삭제">×</button></td></tr>';
 /** 견적 작성·개정 폼. st.draft */
 export function estimateFormHtml(st) {
   const d = st.draft; const tot = draftTotals(d.items); const sups = suppliers(st.companies), clis = clients(st.companies); const pjts = st.projects.map((p) => [p.id, p.code || p.name || '-']).concat([['', '해당 없음']]);
+  const copy = st.integrated && !d.editId ? selectHtml('data-sales-copy aria-label="기존 견적 불러오기"', '', [['','기존 견적 불러오기']].concat(st.estimates.filter(x=>x.status!=='void').map(x=>[x.id,[x.no,x.client?.company,x.title].filter(Boolean).join(' · ')]))) : '';
   const banner = d.editId ? '<div class="jh-alert" data-tone="warn" role="status">📝 개정 발행: 저장하면 원본 <strong>' + esc(d.srcNo) + '</strong>은 폐기 처리되고, 개정본이 새로 발행됩니다.</div>' : '';
   const body = '<div class="jh-plan__pad">' + banner + '<div class="jh-plan__grid">' + fld('프로젝트', selectHtml('data-es-f="pjtId"', d.pjtId, pjts)) + fld('작성일', '<input class="jh-input" type="date" data-es-f="date" value="' + esc(d.date) + '">') + '</div>'
     + '<div class="jh-plan__grid"><div>' + fld('발행처 (보내는 곳)', selectHtml('data-es-f="issuerId"', d.issuerId, companyOpts(sups))) + contactSel('issuerContact', d.issuerId, d.issuerContact, st.companies) + '</div><div>' + fld('수신처 (거래처)', selectHtml('data-es-f="clientId"', d.clientId, companyOpts(clis))) + contactSel('clientContact', d.clientId, d.clientContact, st.companies) + '</div></div>'
-    + '<div><a class="jh-btn" data-variant="ghost" href="#/plan/comp">+ 거래처 추가·관리</a></div>' + fld('견적 제목', '<input class="jh-input" data-es-f="title" placeholder="예: FCU 설치 1차 견적" value="' + esc(d.title) + '">')
+    + (st.integrated ? copy : '<div><a class="jh-btn" data-variant="ghost" href="#/plan/comp">+ 거래처 추가·관리</a></div>') + fld('견적 제목', '<input class="jh-input" data-es-f="title" placeholder="예: FCU 설치 1차 견적" value="' + esc(d.title) + '">')
     + '<label class="jh-field__label">품목</label><div class="jh-plan__scroll"><table class="jh-plan__table jh-plan__table--cards jh-plan__items"><thead><tr><th>#</th><th>품명</th><th>규격</th><th class="jh-plan__num">수량</th><th class="jh-plan__num">단가</th><th class="jh-plan__num">금액</th><th>비고</th><th></th></tr></thead><tbody id="es-rows">' + d.items.map(itemRowHtml).join('') + '</tbody></table></div>'
     + '<div id="es-calc"></div>'
     + '<div><button type="button" class="jh-btn" data-variant="ghost" data-es-act="add-row">+ 품목 추가</button></div>'

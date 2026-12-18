@@ -11,7 +11,7 @@ export const planPlanPerm = (me) => planIsAdmin(me) || key(me, PLAN_KEYS.plan);
 export const planClosePerm = (me) => planIsAdmin(me) || key(me, PLAN_KEYS.close);
 /** 영업기획 입구: 관리자이거나 세 칩 중 하나라도 있는 계정 */
 export const planAccess = (me) => planSalesPerm(me) || planPlanPerm(me) || planClosePerm(me);
-const SECTION_KEY = { comp: 'sales', est: 'sales', billing: 'sales', payout: 'plan', teamlabor: 'plan', partners: 'plan', contracts: 'plan', closing: 'close', monthly: 'close', acct: 'close' };
+const SECTION_KEY = { sales: 'sales', comp: 'sales', est: 'sales', billing: 'sales', payout: 'plan', teamlabor: 'plan', partners: 'plan', contracts: 'plan', closing: 'close', monthly: 'close', acct: 'close' };
 const COMMON = ['home', 'projects', 'schedule'];
 /** 화면 key(영업기획 주소의 첫 칸) → 열 수 있는지. 홈·프로젝트·일정 = 입구 권한자 누구나, 구역 화면 = 그 구역 칩, 모르는 화면 = 관리자만 */
 export function planSectionAllowed(me, section) {

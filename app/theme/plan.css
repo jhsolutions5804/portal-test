@@ -238,3 +238,53 @@ a.jh-plan__row { text-decoration: none; }
 .mm-results .jh-plan__pad {padding:0;grid-template-columns:minmax(0,1fr)}
 .mm-results .jh-plan__table :is(td,th) {font-size:.8125rem;padding:clamp(.45rem,1.42vh,1rem) .55rem}
 .mm-results:not(:has(input:checked)) tr>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(10)) {display:none}
+
+.sales-root {max-width:100rem;margin:auto;container-type:inline-size}
+.sales-hub {display:grid;gap:.8rem;font-size:.85rem}
+.sales-hub .jh-input {width:32%;margin-left:auto}
+.sales-stats,.sales-panes {display:grid;grid-template-columns:repeat(4,1fr)}
+.sales-stats>div {padding:.85rem 1.2rem}
+.sales-stats>div+div {border-left:1px solid var(--c-line)}
+.sales-hub small {display:block;color:var(--c-ink-2);font-size:.76rem}
+.sales-stats b,.sales-panes section b {display:block;font-size:1.25rem;margin-top:.35rem}
+.sales-stats div:last-child b {color:var(--c-danger)}
+.sales-panes {grid-template-columns:18% minmax(0,1fr) 24%;gap:.75rem;height:max(25rem,calc(100dvh - 17rem))}
+.sales-panes>.jh-card {overflow:auto;min-width:0;scrollbar-width:thin}
+.sales-panes :is(aside,article) button {border:0;background:none;color:inherit;cursor:pointer;padding:.8rem;font:inherit}
+.sales-panes aside button,.sales-panes article>button {display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;border-bottom:1px solid var(--c-line)}
+.sales-panes article>button {display:grid;grid-template-columns:1fr 1.45fr 1fr 5rem;gap:.4rem}
+.sales-panes article>button :is(b,small:last-child) {text-align:right}
+.sales-panes article span small {text-align:left!important;margin-top:.25rem}
+.sales-panes button span {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sales-panes :is(aside,article) button:is(:hover,[aria-pressed=true]) {color:var(--c-primary);background:var(--c-primary-weak)}
+.sales-panes article>div,.sales-panes aside h3 {position:sticky;top:0;background:var(--c-surface);border-bottom:1px solid var(--c-line)}
+.sales-panes h3 {padding:.8rem;margin:0;font-size:1rem}
+.sales-panes section {padding:1rem;overflow-wrap:anywhere}
+.sales-panes section h3 {padding:.8rem 0 0}
+.sales-panes section>div {margin:1.1rem 0}
+.sales-panes section .jh-btn {width:100%;margin-bottom:.55rem;font-size:.8rem}
+.sales-panes hr {border:0;border-top:1px solid var(--c-line)}
+.sales-page .jh-plan {max-width:100%;margin-top:.6rem}
+.sales-page .jh-plan__grid>* {min-width:0}
+@container (max-width:55rem) {
+ .sales-panes {grid-template-columns:1fr;height:auto}
+ .sales-panes>.jh-card {max-height:22rem}
+ .sales-stats {grid-template-columns:1fr 1fr}
+ .sales-hub .jh-input {width:100%}
+}
+.sales-page #es-body .jh-plan:has([data-es-act="save"]) {max-width:100%;margin:0;gap:0}
+.sales-page :is(#es-body,#sl-body) .jh-plan>.jh-plan__bar:has(:is([data-es-act="cancel"],[data-is-act="cancel"])) {display:none}
+.sales-page #es-body .jh-plan__pad:has([data-es-act="save"]) {gap:.55rem;padding:.85rem}
+.sales-page #es-body :is(.jh-input,.jh-select,.jh-btn) {min-height:2rem;padding:.36rem .55rem;font-size:.85rem}
+.sales-page #es-body .jh-plan__grid>div:has([data-es-f="clientId"],[data-es-f="issuerId"]) {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.sales-page #es-body .jh-field {min-width:0}
+.sales-page #es-body .jh-select {max-width:100%;min-width:0}
+.sales-page #es-body .jh-plan__pad:has([data-es-act="save"]) {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sales-page #es-body .jh-plan__pad:has([data-es-act="save"])>* {grid-column:1/-1}
+.sales-page #es-body .jh-plan__pad:has([data-sales-copy])>:is([data-sales-copy],.jh-field:has([data-es-f="title"])) {grid-column:auto;align-self:end}
+.sales-page #es-body .jh-plan__table :is(td,th) {padding:.25rem}
+.sales-page #es-body textarea {height:3.2rem}
+@media (max-height:780px) {
+ .sales-panes aside button {padding:.52rem .75rem}
+ .sales-panes section .jh-btn {min-height:2rem;padding:.3rem}
+}

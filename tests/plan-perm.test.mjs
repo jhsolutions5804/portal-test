@@ -9,7 +9,7 @@ ok(planAccess(adm) && planAccess(sales) && planAccess(pl) && planAccess(cl) && !
 ok(!planAccess(oldPlan), '옛 plan 칩은 더 이상 입구가 아님(새 칩으로 다시 부여)');
 ok(!planAccess(team), '★ 영업기획팀 소속이라도 칩이 없으면 메뉴가 안 열림(부서 자동 허용 없음)');
 ok(planSalesPerm(sales) && !planSalesPerm(pl) && planPlanPerm(pl) && !planPlanPerm(cl) && planClosePerm(cl) && !planClosePerm(sales), '키별 판정은 서로 독립');
-const SALES = ['comp', 'est', 'billing'], PLAN = ['payout', 'teamlabor', 'partners', 'contracts'], CLOSE = ['closing', 'monthly', 'acct'], COMMON = ['home', 'projects', 'schedule'];
+const SALES = ['sales', 'comp', 'est', 'billing'], PLAN = ['payout', 'teamlabor', 'partners', 'contracts'], CLOSE = ['closing', 'monthly', 'acct'], COMMON = ['home', 'projects', 'schedule'];
 ok(SALES.every((k) => planSectionAllowed(sales, k)) && !PLAN.concat(CLOSE).some((k) => planSectionAllowed(sales, k)), '영업 칩: 영업 3개만');
 ok(PLAN.every((k) => planSectionAllowed(pl, k)) && !SALES.concat(CLOSE).some((k) => planSectionAllowed(pl, k)), '기획 칩: 기획 4개만');
 ok(CLOSE.every((k) => planSectionAllowed(cl, k)) && !SALES.concat(PLAN).some((k) => planSectionAllowed(cl, k)), '월말마감 칩: 월말마감 3개만');
@@ -21,10 +21,10 @@ ok(planMarginPerm(adm) && planMarginPerm(team) && !planMarginPerm(sales) && !pla
 const def = LEGACY_DEFS.find((d) => d.id === 'plan');
 ok(def.perm(sales) && !def.perm(none), '영업기획 입구(def.perm)가 planAccess 와 같게 동작');
 const keysOf = (me) => sideConfig(def, 'home', '', me).sections.flatMap((s) => s.items.map((i) => i.key));
-ok(keysOf(sales).join() === 'home,projects,comp,est,billing', '영업 칩 메뉴: ' + keysOf(sales).join());
+ok(keysOf(sales).join() === 'home,projects,sales,comp,est,billing', '영업 칩 메뉴: ' + keysOf(sales).join());
 ok(keysOf(pl).join() === 'home,projects,payout,teamlabor,partners,contracts', '기획 칩 메뉴: ' + keysOf(pl).join());
 ok(keysOf(cl).join() === 'home,projects,closing,monthly,acct', '월말마감 칩 메뉴: ' + keysOf(cl).join());
-ok(keysOf(adm).length === 12, '관리자 메뉴는 그대로(회귀)');
+ok(keysOf(adm).length === 13, '관리자 영업 통합 포함');
 const r = (me, key) => (resolveItem(def, key, me) || {}).key;
 ok(r(sales, 'payout') === 'home' && r(sales, 'closing') === 'home' && r(sales, 'comp') === 'comp' && r(adm, 'payout') === 'payout', '★ 못 여는 화면을 주소로 쳐도 홈으로');
 ok(resolveItem(def, 'comp', none) === null, '권한이 없으면 열 화면 없음(null)');
