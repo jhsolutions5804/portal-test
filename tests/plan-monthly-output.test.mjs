@@ -16,3 +16,8 @@ for (const act of ['file','print','csv']) {
   assert.equal(new JSDOM(monthlyMgmtHtml(state)).window.document.querySelector(selector).disabled,false);
   assert.equal(new JSDOM(monthlyMgmtHtml({...state,srv:{state:'loading'}})).window.document.querySelector(selector).disabled,true);
 }
+
+assert.match(page.querySelector('style').textContent,/size:A4 portrait/);
+const tables = [...page.querySelectorAll('table')].slice(0,2);
+assert.deepEqual(tables.map(t=>t.tHead.rows[0].cells.length),[5,6]);
+for (const table of tables) assert.match(table.tBodies[0].textContent,/<img src=x>/);
