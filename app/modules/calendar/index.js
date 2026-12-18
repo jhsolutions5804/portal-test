@@ -1,15 +1,15 @@
-import { fortnight } from './home-grid.js?v=20261217t3';
-import { calendarProvidersFor } from '../../core/registry.js?v=20261217t3';
-import { toast } from '../../core/ui.js?v=20261217t3';
-import { confirmDialog } from '../../core/dialog.js?v=20261217t3';
-import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261217t3';
-import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261217t3';
-import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261217t3';
-import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261217t3';
-import { openEventForm } from './form.js?v=20261217t3';
-import { emptyForm } from '../../shared/schedule-view.js?v=20261217t3';
-import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261217t3';
-import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261217t3';
+import { fortnight } from './home-grid.js?v=20261218t1';
+import { calendarProvidersFor } from '../../core/registry.js?v=20261218t1';
+import { toast } from '../../core/ui.js?v=20261218t1';
+import { confirmDialog } from '../../core/dialog.js?v=20261218t1';
+import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261218t1';
+import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261218t1';
+import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261218t1';
+import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261218t1';
+import { openEventForm } from './form.js?v=20261218t1';
+import { emptyForm } from '../../shared/schedule-view.js?v=20261218t1';
+import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261218t1';
+import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261218t1';
 
 /** 일정 모듈 = 플랫폼 기본 모듈. 자기 일정(회사 일정·연차·휴무)을 내놓고, 다른 모듈이 manifest.calendar 로 등록한 일정도 한 달력에 모은다.
  *  사이드바에는 두지 않는다(nav:false) — 홈의 일정 위젯과 그 안의 보기 방식(안건·하루·3일·월)으로 쓴다. */
@@ -51,7 +51,8 @@ function createCalendar(el, me, widget, route, opts) {
   const home = widget && !S.embedded;
   S.desktop = home && !isPhone();
   S.twoWeeks = false;
-  if (S.desktop) S.weeks = 0;
+  const planHome = S.embedded && S.board?.key === "plan";
+  if (S.desktop || (planHome && !isPhone())) S.weeks = 0;
   S.anchor = S.view === 'agenda' && !(q.d && !widget) ? today : S.sel;
   const only = (S.board && S.board.only) || null;
   const providers = providersOf(me, only);
@@ -181,6 +182,16 @@ function createCalendar(el, me, widget, route, opts) {
     catch (err) { console.error(err); c.checked = !c.checked; toast('완료 표시를 저장하지 못했습니다.'); }
   };
   el.onchange = onChange;
+  if (planHome) {
+    const observer = new ResizeObserver(() => {
+      if (!el.isConnected) { observer.disconnect(); return; }
+      const rows = isPhone() ? 6 : 0;
+      if (!el.clientWidth || rows === S.weeks) return;
+      S.weeks = rows;
+      goMonth(S.y, S.m, S.sel);
+    });
+    observer.observe(el);
+  }
   if (widget && !S.embedded) {   // PC 홈과 모바일의 보기 방식 전환
     const observer = new ResizeObserver(() => {
       if (!el.isConnected || !el.clientWidth || S.desktop === !isPhone()) return;

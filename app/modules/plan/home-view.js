@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261217t3';
-import { won, card, chip } from './ui.js?v=20261217t3';
-import { homeKpis, homeRows, homeTodo, homeMonth, HOME_TITLES } from './home.js?v=20261217t3';
+import { esc } from '../../core/ui.js?v=20261218t1';
+import { won, card, chip } from './ui.js?v=20261218t1';
+import { homeKpis, homeRows, homeTodo, homeMonth, HOME_TITLES } from './home.js?v=20261218t1';
 const kpi = (key, label, value, unit, tone, open, info) => '<button type="button" class="jh-plan__kpi" data-hm-kpi="' + key + '" aria-pressed="' + (open === key) + '"><span class="jh-field__hint">' + esc(label) + '</span><strong' + (tone ? ' data-tone="' + tone + '"' : '') + '>' + value + (unit ? '<span class="jh-field__hint"> ' + esc(unit) + '</span>' : '') + '</strong>' + (info ? '<small>' + esc(info) + '</small>' : '') + '<span class="jh-field__hint">보기 ›</span></button>';
 const listRow = (r) => '<a class="jh-plan__row" href="' + esc(r.href) + '"><span class="jh-plan__main"><span class="jh-plan__line">' + chip(r.badge, r.tone) + '<strong>' + esc(r.title) + '</strong></span><span class="jh-field__hint">' + esc(r.meta) + '</span></span><strong>' + won(r.right) + '</strong></a>';
 const todoRow = (r, kind) => '<a class="jh-plan__row" href="#/plan/' + (kind === 'invoice' ? 'billing' : 'payout') + '/' + esc(r.id) + '"><span class="jh-plan__main"><span class="jh-plan__line"><strong>' + esc(r.no) + '</strong>' + chip(r.days > 0 ? r.days + '일 지남' : r.days === 0 ? '오늘' : (-r.days) + '일 남음', r.days > 0 ? 'red' : 'amber') + '</span><span class="jh-field__hint">' + esc((r.who ? r.who + ' · ' : '') + (kind === 'invoice' ? '지급요청일 ' : '지급예정일 ') + r.payDate) + '</span></span><strong>' + won(r.total) + '</strong></a>';
@@ -42,7 +42,7 @@ function desktopHome(st, todo, mon, cards, panel) {
     queue('연체 청구','지급요청일 경과 · 수금 미완료',todo.overdue,todo.overdueTotal,'billing') +
     queue('지급 예정','기한 경과 및 7일 이내 · 지급 미완료',todo.payments,todo.paymentsTotal,'payout') + '</div>' : '';
   return '<div class="jh-plan jh-plan--wide ph-home"><header class="ph-head"><h2>영업기획</h2><span>' + esc(st.today.replaceAll('-', '.')) + ' 기준</span>' +
-    '<div>' + tab('tasks','수금·지급') + tab('calendar','일정') + '</div></header>' +
+    '<div>' + tab('calendar','일정') + tab('tasks','수금·지급') + '</div></header>' +
     cards +
     '<div class="ph-work">' + tasks + panel + '<div class="ph-calendar"' + (active === 'calendar' ? '' : ' hidden') + '><div id="hm-cal"></div></div></div>' +
     '<footer><strong>' + Number(st.today.slice(5,7)) + '월 발행</strong>' + month + '</footer></div>';
