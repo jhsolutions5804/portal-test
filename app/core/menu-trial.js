@@ -81,7 +81,12 @@ export function menuTrial(app) {
     }
     visibility();
   }
+  const shortNames = new Map([['입사 입력','입사입력'],['PJT 관리','PJT관리'],['내 팀 공수표','팀공수표']]);
   function apply() {
+    for (const item of nav.querySelectorAll('[data-mod]')) {
+      const short = shortNames.get(item.title);
+      if (short) item.querySelector('.jh-nav__label').textContent = media.matches && mode === 'D' ? short : item.title;
+    }
     chooser.hidden = !media.matches;
     side.querySelectorAll(".jh-trial-icon").forEach(icon => { icon.style.display = media.matches && mode !== "original" ? "block" : "none"; });
     if (!media.matches || mode === 'original') delete app.dataset.trial;
