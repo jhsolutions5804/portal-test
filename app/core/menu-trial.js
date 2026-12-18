@@ -19,10 +19,11 @@ export function menuTrial(app) {
   toggle.className = 'jh-trial-toggle';
   toggle.textContent = '하위 메뉴 ▾';
   bar.querySelector('h1').after(toggle);
-  const key = 'jh-menu-test-v1';
-  let mode = 'original', source, active, open = false;
+  const key = 'jh-menu-test-v2';
+  const defaultMode = 'D';
+  let mode = defaultMode, source, active, requested, open = false;
   try { mode = localStorage.getItem(key) || mode; } catch {}
-  if (!Object.hasOwn(choices,mode)) mode = 'original';
+  if (!Object.hasOwn(choices,mode)) mode = defaultMode;
   const popup = () => mode === 'C' || mode === 'D';
   function visibility() {
     panel.hidden = !source || !open;
@@ -74,7 +75,8 @@ export function menuTrial(app) {
       else bar.after(panel);
       source.setAttribute('data-trial-source','');
       updates.observe(source,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current','data-active','hidden']});
-      open = !popup() || !force;
+      open = !popup() || (!force && !!link && requested === link);
+      requested = null;
       render();
     }
     visibility();
@@ -82,7 +84,7 @@ export function menuTrial(app) {
   function apply() {
     chooser.hidden = !media.matches;
     side.querySelectorAll(".jh-trial-icon").forEach(icon => { icon.style.display = media.matches && mode !== "original" ? "block" : "none"; });
-    if (mode === 'original') delete app.dataset.trial;
+    if (!media.matches || mode === 'original') delete app.dataset.trial;
     else app.dataset.trial = mode;
     for (const b of chooser.children) b.setAttribute('aria-pressed',String(b.value === mode));
     sync(true);
@@ -92,6 +94,7 @@ export function menuTrial(app) {
     b.type = 'button'; b.value = id; b.textContent = id === 'original' ? title : id;
     b.title = id === 'original' ? title : id + ' · ' + title;
     b.onclick = () => { mode = id; apply(); try { localStorage.setItem(key,id); } catch {} };
+    b.setAttribute('aria-label', b.title);
     chooser.append(b);
   }
   for (const a of side.querySelectorAll('.jh-nav__item')) a.title = a.querySelector('.jh-nav__label')?.textContent || a.textContent;
@@ -110,6 +113,7 @@ export function menuTrial(app) {
     '화면 설정':'M3 7H9M13 7H21M3 17H14M18 17H21M9 4H13V10H9ZM14 14H18V20H14Z'
   };
   for (const a of side.querySelectorAll('.jh-nav__item')) {
+    a.setAttribute('aria-label', a.title);
     const path = paths[a.title.trim()];
     if (!path) continue;
     a.querySelector('.jh-nav__icon').insertAdjacentHTML('afterend','<svg aria-hidden="true" class="jh-trial-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>');
@@ -117,7 +121,12 @@ export function menuTrial(app) {
   toggle.onclick = () => { open = !open; visibility(); };
   app.addEventListener('click', e => {
     if (toggle.contains(e.target) || panel.contains(e.target) || chooser.contains(e.target)) return;
-    if (popup() && source) { open = !!active?.contains(e.target); visibility(); }
+    if (popup() && media.matches) {
+      requested = e.target.closest('.jh-sidebar .jh-nav [data-mod]');
+      open = !!source && !!requested && requested === active;
+      if (open) requested = null;
+      visibility();
+    }
   });
   app.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;

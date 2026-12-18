@@ -1,10 +1,10 @@
-import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261218t3';
-import { esc } from '../../core/ui.js?v=20261218t3';
+import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261218t4';
+import { esc } from '../../core/ui.js?v=20261218t4';
 
 // Render the same authorized figures, excluding the snapshot history and controls.
 export function reportDocument(state) {
   const template = document.createElement('template');
-  template.innerHTML = monthlyMgmtHtml({ ...state, mgmt: null });
+  template.innerHTML = monthlyMgmtHtml(state, true);
   const report = template.content;
   for (const node of report.querySelectorAll('button[aria-pressed="true"]')) node.replaceWith(node.textContent);
   for (const node of report.querySelectorAll('.jh-plan__bar,button')) node.remove();
@@ -24,6 +24,10 @@ export function reportDocument(state) {
     results.remove();
   }
   const title = esc(state.ym) + ' 월간 보고서';
+  const analysis = report.querySelector('.mm-analysis');
+  const heading = document.createElement('header');
+  heading.innerHTML = '<b>JH SOLUTIONS</b><h1>' + title + ' · 추이 및 원가</h1>';
+  analysis.prepend(heading);
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>JH SOLUTIONS · ${title}</title><style>
@@ -31,7 +35,10 @@ export function reportDocument(state) {
 * {box-sizing:border-box}
 body {margin:0 auto;padding:32px;max-width:1250px;font:14px/1.55 "Malgun Gothic",sans-serif;color:#192d44;font-variant-numeric:tabular-nums}
 header {display:flex;align-items:center;justify-content:space-between;color:#195da6;border-bottom:2px solid;padding-bottom:8px}
-h1 {font-size:1.45em;margin:0} h3 {margin:1em 0 .45em;font-size:1.15em;break-after:avoid}
+h1 {font-size:1.45em;margin:0} h3 {margin:0 0 .65em;font-size:1.15em;break-after:avoid}
+.jh-card {margin-top:6mm}
+.mm-analysis {margin-top:12mm}
+table + table {margin-top:4mm}
 caption {text-align:left;color:#165799;font-weight:700;padding:3px 0;break-after:avoid}
 .jh-panel__head {break-after:avoid}
 th:first-child {width:23%}
@@ -43,6 +50,6 @@ th {background:#eaf2fb;color:#164875} tr,.jh-plan__sumcell {break-inside:avoid}
 .jh-plan__sumcell {border:1px solid #cbd7e4;padding:7px;display:grid}
 .jh-plan__sumcell strong {font-size:1.15em} [data-tone=neg],[data-tone=warn],.jh-alert {color:#9b381e}
 .jh-plan__chip {margin-left:4px;font-size:.88em}
-@media print {body{padding:0;font-size:9pt;line-height:1.4}th,td{padding:3px}thead{display:table-header-group}tfoot{display:table-row-group}}
+@media print {.mm-analysis{break-before:page;margin-top:0}.mm-analysis .jh-card{break-inside:avoid}header,caption,thead{break-after:avoid}body{padding:0;font-size:9pt;line-height:1.4}th,td{padding:3px}thead{display:table-header-group}tfoot{display:table-row-group}}
 </style></head><body><header><b>JH SOLUTIONS</b><h1>${title}</h1></header>${template.innerHTML}</body></html>`;
 }

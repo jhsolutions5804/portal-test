@@ -21,3 +21,9 @@ assert.match(page.querySelector('style').textContent,/size:A4 portrait/);
 const tables = [...page.querySelectorAll('table')].slice(0,2);
 assert.deepEqual(tables.map(t=>t.tHead.rows[0].cells.length),[5,6]);
 for (const table of tables) assert.match(table.tBodies[0].textContent,/<img src=x>/);
+
+assert.match(page.querySelector('style').textContent,/break-before:page/);
+const analysis = page.querySelector('.mm-analysis');
+assert.match(analysis.textContent,/최근 6개월 추이/);
+assert.match(analysis.textContent,/원가 달성률/);
+assert.ok(!analysis.contains(tables[0]));

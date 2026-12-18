@@ -265,7 +265,7 @@
   & [data-trial-source] {display:none}
   & .jh-sidebar {width:100%;padding:8px;gap:5px}
   & .jh-sidebar .jh-nav__item {display:flex;justify-content:flex-start;gap:8px;padding:4px 9px;min-height:32px}
-  & .jh-sidebar :is(.jh-nav__label,.jh-brand__full,.jh-sidebar__brand .jh-chip,#jh-logout) {display:flex}
+  & .jh-sidebar :is(.jh-nav__label,.jh-brand__full,.jh-sidebar__brand .jh-chip), & .jh-sidebar #jh-logout {display:flex}
   & .jh-brand__short {display:none}
   & .jh-trial-panel:not([hidden]) {font:500 13px/1.45 Pretendard,sans-serif;flex:none}
   & .jh-trial-panel strong {display:block;font-size:12px;opacity:.7;padding:9px 10px 3px}
@@ -286,6 +286,8 @@
   }
   &[data-trial=D] {
     --rail:62px;
+    & .jh-brand__short {background:#2563c8;border-radius:8px;font:750 16px/32px Pretendard,sans-serif;width:32px;text-align:center}
+    & .jh-sidebar .jh-nav__item {min-height:clamp(34px,5.5vh,48px)}
     & .jh-sidebar .jh-nav__label {display:none}
     & .jh-topbar {order:-2}
     & .jh-worktabs {order:-1;position:relative;bottom:auto;border-bottom:1px solid var(--c-line)}
