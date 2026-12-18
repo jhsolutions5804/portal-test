@@ -321,12 +321,6 @@
       & #cl-body .jh-plan__pad:has([data-cl-ck]) {gap:.55rem;padding:.75rem}
       & #cl-body .jh-plan__table :is(td,th) {padding:.45rem .35rem;font-size:.8rem}
     }
-    @container (min-width:1440px) {
-      & #mm-body .jh-plan {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-      & #mm-body .jh-plan>.jh-card {grid-column:1/-1;min-width:0}
-      & #mm-body .jh-plan>.jh-card:is(:nth-child(3),:nth-child(4)) {grid-column:auto}
-      & #mm-body .jh-plan__table :is(td,th) {padding:.45rem .35rem;font-size:.8rem}
-    }
     @media (max-height:740px) {
       & .jh-sidebar {gap:2px}
       & .jh-sidebar .jh-nav {gap:1px;padding-top:3px}

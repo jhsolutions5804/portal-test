@@ -1,8 +1,8 @@
 /* 영업기획 월간 보고서 경영 층 화면(대기열 1-2-8, 대표님 2026-10-22 ㅇㅇ) — 순수 HTML(저장·호출 없음). 시험: tests/plan-monthly-mgmt-view.test.mjs · 계산: monthly-mgmt.js · 틀: closing-view.js(같은 CSS 클래스).
  * st = { ym, rows(monthRows), totals(monthTotals), srv: { state: 'loading'|'ok'|'error'|'denied', notes } }. 영업기획 모듈 전체가 관리자 전용이라(manifest perm) 별도 권한 코드는 없다.
  * 원칙: 모르는 값은 숫자로 꾸미지 않고 이유를 보인다(마진율·수율이 null 이면 "—"와 이유). 매출 기준 = 완결 청구(1-2-3-a). 공통비는 반영하지 않는다(프로젝트 화면의 공통비 반영 이익에서 본다). */
-import { esc } from '../../core/ui.js?v=20261218t6';
-import { won, card, chip } from './ui.js?v=20261218t6';
+import { esc } from '../../core/ui.js?v=20261218t7';
+import { won, card, chip } from './ui.js?v=20261218t7';
 const isO = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fin = (v) => typeof v === 'number' && Number.isFinite(v);
 const lb = (t) => ' data-label="' + esc(t) + '"'; // 폰 폭에서 표 행이 카드로 바뀔 때 칸 앞에 붙는 글자(CSS plan.css 의 jh-plan__table--cards) — 반드시 같은 열의 머리글과 같은 글자(시험이 모든 칸을 대조한다)
@@ -84,7 +84,40 @@ function snapCard(s) {
   return card('스냅샷 저장', '<div class="jh-plan__pad"><div class="jh-field__hint">서버가 장부·급여·견적·정산서를 직접 읽어 계산해 저장합니다(화면 숫자를 보내지 않습니다). 다시 저장하면 새 버전이 되고 이전 값은 이력에 남습니다(10개까지).</div><div class="jh-plan__line">' + btn + '</div>' + res + list + view
     + '<div class="jh-field__hint">저장본은 서버가 저장하는 순간 직접 계산한 값이라 위 화면과 시점 차이가 있을 수 있습니다(실행예산을 고치면 다시 저장해야 저장본에 반영됩니다). 그 달 실적이 있거나 원가 달성률이 계산되는 PJT 연결 프로젝트만 저장합니다(목표 마진율이 없고 실적도 없는 프로젝트는 저장하지 않습니다).</div></div>');
 }
-export function monthlyMgmtHtml(st, forPrint = false) {
+function marginGraph(s) {
+  const tr = s.trend;
+  if (s.srv?.state !== 'ok' || s.trendState !== 'ok' || !tr?.months?.length) return '';
+  const values = tr.months.map((_, i) => {
+    const t = tr.totals?.[i];
+    return t && !t.unknown && fin(t.margin) ? t.margin : null;
+  });
+  const low = Math.min(0, ...values.filter(fin)), high = Math.max(0, ...values.filter(fin));
+  const y = v => 69 - 60 * (v - low) / (high - low || 1);
+  const points = values.map((v,i) => {
+    const x = 18 + i * 40;
+    const line = fin(v) && fin(values[i-1]) ? `<line x1="${x-40}" y1="${y(values[i-1])}" x2="${x}" y2="${y(v)}" stroke="currentColor" stroke-width="2"/>` : '';
+    return `<g><title>${esc(tr.months[i])} · ${pct(v)}</title>${line}${fin(v) ? `<circle cx="${x}" cy="${y(v)}" r="3"/>` : ''}<text x="${x}" y="88" text-anchor="middle">${Number(tr.months[i].slice(-2))}월</text></g>`;
+  });
+  return `<svg viewBox="0 0 236 96" role="img" aria-label="최근 6개월 마진율 ${values.map(pct).join(', ')}"><path d="M8 ${y(0)}h220" stroke="var(--c-line)"/>${points.join('')}</svg>`;
+}
+
+function summaryPanel(s, t, ct, ym, unknown, cumUnknown) {
+  const invoices = (s.base?.settlements || []).filter(r => r.docType === 'invoice' && r.status !== 'void' && String(r.issueDate || '').startsWith(ym));
+  const done = invoices.filter(r => r.status === 'done').length;
+  const ok = !unknown && s.srv?.state === 'ok';
+  const amount = n => fin(n) ? money(n) + '원' : '—';
+  const row = (label,value) => `<div><span>${label}</span><b>${value}</b></div>`;
+  return `<aside class="mm-summary">
+    <section class="jh-card">월간 수금액<strong>${amount(t.collected)}</strong>
+    ${row('당월 발행분 완결', done + ' / ' + invoices.length + '건')}
+    <progress aria-label="당월 발행분 완결" max="${invoices.length || 1}" value="${done}"></progress>
+    ${row('청구 발행',amount(t.invoiced))}${row('지급예정서 발행',amount(t.payIssued))}${row('원가',ok ? amount(t.cost) : '—')}</section>
+    <section class="jh-card">월간 마진율<strong>${ok ? pct(t.margin) : '—'}</strong>
+    ${marginGraph(s)}${row('누적 마진율',ok && !cumUnknown ? pct(ct.margin) : '—')}${row('노무 수율',ok ? ratio(t.laborYield) : '—')}</section>
+  </aside>`;
+}
+
+export function monthlyMgmtHtml(st, forPrint = false, screen = null) {
   const s = isO(st) ? st : {}; const ym = typeof s.ym === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s.ym) ? s.ym : ''; const [y, m] = ym ? ym.split('-') : ['', ''];
   const rows = (Array.isArray(s.rows) ? s.rows : []).filter(isO); const t = isO(s.totals) ? s.totals : {}; const srv = isO(s.srv) ? s.srv : { state: 'loading', notes: [] }; const notes = Array.isArray(srv.notes) ? srv.notes.filter((x) => typeof x === 'string' && x) : [];
   const nav = '<div class="jh-plan__bar"><span class="jh-plan__line"><button type="button" class="jh-btn" data-variant="ghost" data-mm-act="prev" aria-label="이전 달">‹</button><strong class="jh-plan__big">' + (ym ? y + '년 ' + Number(m) + '월' : '월 선택') + '</strong><button type="button" class="jh-btn" data-variant="ghost" data-mm-act="next" aria-label="다음 달">›</button></span></div>';
@@ -97,14 +130,24 @@ export function monthlyMgmtHtml(st, forPrint = false) {
   const csvBar = '<div class="jh-plan__line"><button type="button" class="jh-btn" data-variant="ghost" data-mm-act="csv"' + (loading ? ' disabled' : '') + '>엑셀 내려받기</button>'
     + '<button type="button" class="jh-btn jh-pc-only" data-variant="secondary" data-mm-act="file" title="현재 보고서를 브라우저에서 열 수 있는 HTML 파일로 저장"' + (loading ? ' disabled' : '') + '>파일 저장 (HTML)</button>'
     + '<button type="button" class="jh-btn jh-pc-only" data-variant="primary" data-mm-act="print"' + (loading ? ' disabled' : '') + '>인쇄 · PDF 저장</button></div>'; // 화면의 네 구역(그 달 실적·추이 두 지표·원가 달성률)을 한 파일로 — 원가를 처음 불러오는 중에는 비활성(원가가 빈 채로 나가지 않게)
+  const warnings = (unknown ? '<div class="jh-field__hint" data-tone="warn">원가를 모르는 프로젝트 ' + unknown + '개(PJT 연결 없음 또는 서버 응답 없음)는 합계 마진율·수율에서 제외하지 않고 합계를 비웠습니다. 청구만 보이고 원가는 없는 프로젝트를 합치면 마진이 부풀려지기 때문입니다.</div>' : '')
+    + (restated ? '<div class="jh-field__hint" data-tone="warn">전달 값이 정정된 프로젝트 ' + restated + '개: 과거 전표를 고쳐 누계가 줄어 그 달 원가가 음수로 나왔습니다(그대로 보입니다).</div>' : '');
   const head = '<div class="jh-plan__pad">' + nav + csvBar + srvLine
     + '<div class="jh-plan__sum">' + cell('청구 발행', money(t.invoiced) + '원', '발행일이 이 달') + cell('완결(수금)', money(t.collected) + '원', '매출로 보는 금액') + cell('지급예정서 발행', money(t.payIssued) + '원', '외주·노무') + cell('원가', unknown ? '—' : money(t.cost) + '원', unknown ? '원가를 모르는 프로젝트가 있어 합계를 내지 않습니다' : '지급 발행 + 현장경비 + 자체 직접노무비') + '</div>'
     + '<div class="jh-plan__sum">' + cell('마진율', unknown ? '—' : pct(t.margin), unknown ? '' : (fin(t.margin) ? '(완결 − 원가) ÷ 완결' : '완결 청구 없음')) + cell('누적 마진율', unknown || cumUnknown || srv.state !== 'ok' || !fin(ct.margin) ? '—' : pct(ct.margin), unknown || cumUnknown ? '' : (fin(ct.margin) ? '그 달까지 누계 — (누계 완결 − 누계 원가) ÷ 누계 완결' : (srv.state === 'ok' ? '누계 완결 없음' : (loading ? '원가 불러오는 중' : '원가 확인 못함')))) + cell('노무 수율', unknown ? '—' : ratio(t.laborYield), unknown ? '' : (fin(t.laborYield) ? '완결 ÷ 자체 직접노무비' : '완결 청구 또는 직접노무비 없음')) + cell('프로젝트', rows.length + '개') + '</div>'
-    + (unknown ? '<div class="jh-field__hint" data-tone="warn">원가를 모르는 프로젝트 ' + unknown + '개(PJT 연결 없음 또는 서버 응답 없음)는 합계 마진율·수율에서 제외하지 않고 합계를 비웠습니다. 청구만 보이고 원가는 없는 프로젝트를 합치면 마진이 부풀려지기 때문입니다.</div>' : '')
-    + (restated ? '<div class="jh-field__hint" data-tone="warn">전달 값이 정정된 프로젝트 ' + restated + '개: 과거 전표를 고쳐 누계가 줄어 그 달 원가가 음수로 나왔습니다(그대로 보입니다).</div>' : '') + '</div>';
+    + warnings + '</div>';
   const body = rows.length ? rows.map((r) => '<tr><td><a href="#/plan/projects/' + esc(r.id) + '">' + esc((r.code || '-') + (r.name ? ' ' + r.name : '')) + '</a> ' + chips(r, loading) + '</td><td class="jh-plan__num"' + lb('청구 발행') + '>' + money(r.invoiced) + '</td><td class="jh-plan__num"' + lb('완결') + '>' + money(r.collected) + '</td><td class="jh-plan__num"' + lb('지급 발행') + '>' + money(r.payIssued) + '</td><td class="jh-plan__num"' + lb('현장경비') + '>' + money(r.direct) + '</td><td class="jh-plan__num"' + lb('자체 노무') + '>' + money(r.ownLabor) + '</td><td class="jh-plan__num"' + lb('원가') + '>' + money(r.cost) + '</td><td class="jh-plan__num"' + lb('마진율') + '>' + metric(r, 'margin', loading) + '</td><td class="jh-plan__num"' + lb('누적 마진율') + '>' + cumMetric(cumBy.get(r.id), r, loading, srv.state === 'ok') + '</td><td class="jh-plan__num"' + lb('노무 수율') + '>' + metric(r, 'yield', loading) + '</td></tr>').join('') : '';
   const table = '<div class="jh-plan__pad">' + (body ? '<div class="jh-plan__scroll"><table class="jh-plan__table jh-plan__table--cards"><thead><tr><th>프로젝트</th><th class="jh-plan__num">청구 발행</th><th class="jh-plan__num">완결</th><th class="jh-plan__num">지급 발행</th><th class="jh-plan__num">현장경비</th><th class="jh-plan__num">자체 노무</th><th class="jh-plan__num">원가</th><th class="jh-plan__num">마진율</th><th class="jh-plan__num">누적 마진율</th><th class="jh-plan__num">노무 수율</th></tr></thead><tbody>' + body + '</tbody></table></div>' : '<div class="jh-field__hint">이 달에 청구도 원가도 없는 달입니다(해당하는 프로젝트가 없습니다).</div>') + '</div>';
   const basis = ['매출은 완결 처리한 청구서만 셉니다(발행했지만 수금 전인 청구는 마진 분모에 들어가지 않습니다).', '그 달 원가는 서버 마진 집계(누계)의 "그 달까지"와 "전달까지" 차이입니다(증분).', '공통비는 반영하지 않았습니다. 공통비 반영 이익은 프로젝트 화면의 [공통비 반영해서 보기]에서 봅니다.'].concat(notes);
   const note = '<div class="jh-plan__pad">' + basis.map((n) => '<div class="jh-field__hint">· ' + esc(n) + '</div>').join('') + '</div>';
+  if (screen && !forPrint) {
+    const tabs = ['월간 실적','6개월 추이','원가 달성률','저장 이력 · 기준'];
+    const buttons = tabs.map((label,i) => `<button type="button" aria-pressed="${screen.tab === i}" data-mm-view="${i}">${label}</button>`).join('');
+    const detail = `<div class="mm-results"><div class="jh-plan__bar"><b>프로젝트별 실적 · ${rows.length}개</b><label>단위 원　<input type="checkbox" data-mm-full ${screen.full ? 'checked' : ''}> 전체 열</label></div>${table}</div>`;
+    const content = [() => detail, () => trendCard(s), () => achCard(s), () => snapCard(s) + card('계산 기준과 주의', note)];
+    return `<div class="mm-dashboard"><header class="jh-plan__bar"><div class="jh-plan__line"><h2>월간 보고서</h2>${nav}</div>${csvBar}</header>
+      ${summaryPanel(s,t,ct,ym,unknown,cumUnknown)}
+      <section class="jh-card mm-main"><div class="mm-tabs">${buttons}</div>${srvLine}${warnings}${content[screen.tab]()}</section></div>`;
+  }
   return '<div class="jh-plan">' + card('월간 보고서(경영)', head) + card('프로젝트별 그 달 실적', table) + (forPrint ? '<div class="mm-analysis">' : '') + trendCard(s) + achCard(s) + (forPrint ? '</div>' : snapCard(s)) + card('계산 기준과 주의', note) + '</div>';
 }

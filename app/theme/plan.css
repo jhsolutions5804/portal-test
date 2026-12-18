@@ -213,3 +213,28 @@ a.jh-plan__row { text-decoration: none; }
     & footer, & .jh-plan__kpi, & .ph-calendar .jh-form {padding:var(--sp-2)}
   }
 }
+
+.mm-dashboard {
+  display:grid; grid-template-columns:clamp(15rem,20%,18rem) minmax(0,1fr);
+  gap:var(--sp-4); margin-inline:auto; max-width:97rem; font-size:.875rem;
+}
+.mm-dashboard header {grid-column:1/-1}
+.mm-dashboard h2 {margin:0 var(--sp-3) 0 0;font-size:1.2rem}
+.mm-summary {display:grid; gap:var(--sp-4);align-content:start;font-variant-numeric:tabular-nums}
+.mm-summary section {display:grid;gap:var(--sp-3);padding:var(--sp-5);font-size:.82rem}
+.mm-summary section:first-child {background:var(--c-side);color:var(--c-side-ink)}
+.mm-summary strong {font-size:1.55rem;letter-spacing:-.04em}
+.mm-summary section div {display:flex;justify-content:space-between;gap:var(--sp-1)}
+.mm-summary progress {width:100%;accent-color:turquoise;height:.65rem}
+.mm-summary svg {width:100%;color:var(--c-primary);fill:currentColor}
+.mm-summary text {fill:var(--c-ink-2);font-size:.72rem}
+.mm-main {min-width:0;align-self:start}
+.mm-tabs {display:flex;gap:var(--sp-5);padding-inline:var(--sp-4);border-bottom:1px solid var(--c-line)}
+.mm-tabs button {cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;color:var(--c-ink-2);padding:var(--sp-4) 0;font:inherit;font-weight:600}
+.mm-tabs button:is(:hover,[aria-pressed=true]) {color:var(--c-primary);border-color:currentColor}
+.mm-main>.jh-card {box-shadow:none;border:0}
+.mm-main>.jh-field__hint,.mm-results>.jh-plan__bar {padding:var(--sp-4)}
+.mm-results label {color:var(--c-ink-2);font-size:.8rem;cursor:pointer}
+.mm-results .jh-plan__pad {padding:0;grid-template-columns:minmax(0,1fr)}
+.mm-results .jh-plan__table :is(td,th) {font-size:.8125rem;padding:clamp(.45rem,1.42vh,1rem) .55rem}
+.mm-results:not(:has(input:checked)) tr>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(10)) {display:none}

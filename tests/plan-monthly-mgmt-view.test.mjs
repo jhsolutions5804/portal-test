@@ -6,6 +6,16 @@ const V = await import('../app/modules/plan/monthly-mgmt-view.js?v=' + VER);
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('OK   ' + m); } else { fail++; console.log('FAIL ' + m); } };
 const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + (JSON.stringify(a) === JSON.stringify(b) ? '' : ' ← 실제: ' + JSON.stringify(a) + ' / 기대: ' + JSON.stringify(b)));
 const txt = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+{
+  const invoice = {docType:'invoice',issueDate:'2026-12-04',status:'done'};
+  const st = {ym:'2026-12',srv:{state:'ok'},base:{settlements:[invoice,{...invoice,status:'void'},{...invoice,issueDate:'2026-11-05'}]},
+    trendState:'ok',trend:{months:['2026-10','2026-11','2026-12'],totals:[{margin:9},{unknown:1,margin:10},{margin:12}]}};
+  const desktop = V.monthlyMgmtHtml(st,false,{tab:0});
+  ok(desktop.includes('1 / 1건'), '완결 건수는 당월 유효 청구만 집계');
+  ok(desktop.includes('<circle') && !desktop.includes('<line '), '미확인 월을 건너 연결하지 않음');
+  ok(!V.monthlyMgmtHtml(st).includes('mm-dashboard'), '기존 화면 유지');
+  ok(!V.monthlyMgmtHtml(st,true,{tab:0}).includes('mm-dashboard'), '인쇄는 탭 미사용');
+}
 const ROW = (o) => Object.assign({ id: 'pjt_1', pjt: 'R1', code: 'P4-2', name: '가짜현장', status: 'ok', restated: false, invoiced: 10000, collected: 8000, payIssued: 2500, paid: 2000, direct: 500, ownLabor: 1000, cost: 4000, margin: 50, laborYield: 8 }, o || {});
 const TOT = (o) => Object.assign({ invoiced: 10000, collected: 8000, payIssued: 2500, paid: 2000, direct: 500, ownLabor: 1000, cost: 4000, margin: 50, laborYield: 8, unknown: 0, restated: 0 }, o || {});
 const CUMR = (o) => Object.assign({ id: 'pjt_1', pjt: 'R1', status: 'ok', collected: 20000, payIssued: 7000, direct: 700, ownLabor: 1300, cost: 9000, margin: 55 }, o || {}); // 누적(그 달까지 누계) — 월 값(완결 8,000·원가 4,000·마진 50)과 다른 숫자로 둬서 두 마진율이 섞이지 않는지 구분한다: (20,000−9,000)÷20,000 = 55.0
