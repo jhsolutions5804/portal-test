@@ -36,6 +36,11 @@ const { projectDetailHtml, projectFormHtml, projectsListHtml } = await import('.
 const proj = { id: 'p1', code: 'P4-1', name: '시험', type: 'general', status: 'run', targetMargin: 12 };
 const mkSt = (marginOk) => ({ projects: [proj], sel: 'p1', estimates: [], settlements: [], registry: [], page: { est: 1, inv: 1, pay: 1 }, margin: null, budget: {}, marginOk, form: { code: 'P4-1', name: '시험', type: 'general', targetMargin: '12' } });
 const withM = projectDetailHtml(mkSt(true)), noM = projectDetailHtml(mkSt(false)), dflt = projectDetailHtml(mkSt(undefined));
+const desktop = projectDetailHtml(mkSt(true), {tab:2});
+const restricted = projectDetailHtml(mkSt(false), {tab:2});
+ok(desktop.includes('data-pd-tab="2" aria-pressed="true"') && desktop.includes('잠정 손익') && desktop.includes('손익 분석'), 'PC 프로젝트 상세는 실행예산 탭 선택을 유지');
+ok(!restricted.includes('잠정 손익') && !restricted.includes('손익 분석') && !restricted.includes('실행예산') && restricted.includes('data-pd-tab="0" aria-pressed="true"'), '권한 없는 계정은 PC 상세에서 문서 현황만 표시');
+ok(['new-est','new-inv','new-pay','edit','del'].every(act=>desktop.includes('data-pj-act="'+act+'"')), 'PC 프로젝트 상세의 작성 및 관리 동작');
 ok(withM.includes('실현 손익') && withM.includes('목표 마진율') && withM.includes('실행예산'), '영업기획팀·관리자 화면: 손익·마진율·실행예산이 보임');
 ok(dflt === withM, '판정값이 없으면(옛 호출) 기존 화면 그대로(회귀)');
 ok(!noM.includes('실현 손익') && !noM.includes('마진율') && !noM.includes('실행예산') && noM.includes('미수금') && noM.includes('견적 합계'), '★ 다른 부서 칩 소유자: 손익·마진율·실행예산은 사라지고 견적·청구·지급·미수금은 그대로');

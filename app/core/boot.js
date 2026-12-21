@@ -1,18 +1,18 @@
-import { watchMe, login, logout, authErrorMessage } from './auth.js?v=20261221t5';
-import { register, visibleFor, get } from './registry.js?v=20261221t5';
-import { parseHash, onChange } from './router.js?v=20261221t5';
-import { renderLogin, renderDenied, renderShell } from './shell.js?v=20261221t5';
-import { hasMicrosoftCallback, finishMicrosoftLogin, startMicrosoftLogin, msErrorMessage } from './ms-auth.js?v=20261221t5';
-import { initTheme } from './theme.js?v=20261221t5';
-import { checkForUpdate } from './update.js?v=20261221t5';
-import { MODULES, installShellDocks } from '../modules/index.js?v=20261221t5';
-import { mountPlatformHome } from './home.js?v=20261221t5';
-import { startIdle, stopIdle, OUT_FLAG, IDLE_LIMIT_MS, durationText } from './idle.js?v=20261221t5';
-import { ensureTime24 } from '../shared/time24.js?v=20261221t5';
-import { installRecent, describeNow } from './recent.js?v=20261221t5'; import { installFeedback } from '../shared/feedback.js?v=20261221t5';
-import { workTabs, resumeHash } from './worktabs.js?v=20261221t5';
-import { legacyProjectHash } from '../shared/pjt-key.js?v=20261221t5';
-import { renderEntry } from '../shared/entry-form.js?v=20261221t5';
+import { watchMe, login, logout, authErrorMessage } from './auth.js?v=20261221t6';
+import { register, visibleFor, get } from './registry.js?v=20261221t6';
+import { parseHash, onChange } from './router.js?v=20261221t6';
+import { renderLogin, renderDenied, renderShell } from './shell.js?v=20261221t6';
+import { hasMicrosoftCallback, finishMicrosoftLogin, startMicrosoftLogin, msErrorMessage } from './ms-auth.js?v=20261221t6';
+import { initTheme } from './theme.js?v=20261221t6';
+import { checkForUpdate } from './update.js?v=20261221t6';
+import { MODULES, installShellDocks } from '../modules/index.js?v=20261221t6';
+import { mountPlatformHome } from './home.js?v=20261221t6';
+import { startIdle, stopIdle, OUT_FLAG, IDLE_LIMIT_MS, durationText } from './idle.js?v=20261221t6';
+import { ensureTime24 } from '../shared/time24.js?v=20261221t6';
+import { installRecent, describeNow } from './recent.js?v=20261221t6'; import { installFeedback } from '../shared/feedback.js?v=20261221t6';
+import { workTabs, resumeHash } from './worktabs.js?v=20261221t6';
+import { legacyProjectHash } from '../shared/pjt-key.js?v=20261221t6';
+import { renderEntry } from '../shared/entry-form.js?v=20261221t6';
 
 initTheme();   // 이 기기에 저장된 화면 모드(자동·라이트·다크) 적용
 MODULES.forEach((m) => register(Object.assign({}, m.manifest, { mount: m.mount })));
