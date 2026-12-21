@@ -1,4 +1,4 @@
-import { groupPlanItems } from '../shared/plan-menu.js?v=20261221t7';
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261221t8';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');
@@ -29,7 +29,8 @@ export function menuTrial(app) {
   function planMenu() {
     const links = [...source.querySelectorAll('a.jh-sidenav__item:not([hidden])')];
     if (!links.some(a => a.getAttribute('href') === '#/plan/home')) return null;
-    return groupPlanItems(links.map(a => [a.dataset.key,a]));
+    const merged = links.some(a => a.dataset.key === 'sales');
+    return groupPlanItems(links.filter(a => !merged || !['billing','payout'].includes(a.dataset.key)).map(a => [a.dataset.key,a]));
   }
   function copyItem(node) {
     const copy = node.cloneNode(true);
@@ -59,7 +60,7 @@ export function menuTrial(app) {
       group.append(summary);
       for (const [key,node] of items) {
         const copy = copyItem(node);
-        if (key === 'sales') copy.textContent = '종합현황';
+        if (key === 'sales') copy.textContent = '영업 통합';
         group.append(copy);
       }
       panel.append(group);
@@ -72,7 +73,7 @@ export function menuTrial(app) {
     const current = source?.querySelector('[aria-current="page"]');
     const group = source && planMenu()?.find(g => g.items.some(([,a])=>a===current));
     const caption = group && current.dataset.key !== 'home'
-      ? group.label + ' › ' + (current.dataset.key === 'sales' ? '종합현황' : current.textContent)
+      ? group.label + ' › ' + (current.dataset.key === 'sales' ? '영업 통합' : current.textContent)
       : current?.textContent;
     toggle.textContent = (caption || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
   }

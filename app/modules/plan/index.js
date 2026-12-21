@@ -1,47 +1,47 @@
-import { planAccess, planMarginPerm, planPlanPerm, planClosePerm, planSectionAllowed } from '../../shared/plan-perm.js?v=20261221t7';
-import { db, collection, getDocs, getDoc, query, where, documentId, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, writeBatch, deleteField, functions, httpsCallable } from '../../core/firebase.js?v=20261221t7';
-import { pagerAction, pagerApply, pagerSizeAction, pagerSizeSet } from '../../shared/pager.js?v=20261221t7';
-import { toast } from '../../core/ui.js?v=20261221t7';
-import { confirmDialog } from '../../core/dialog.js?v=20261221t7';
-import { compNew, compToForm, compBuild, fmtTel, fmtTelBlur, kstToday } from './logic.js?v=20261221t7';
-import { companiesListHtml, companyFormHtml } from './view.js?v=20261221t7';
-import { projNew, projToForm, projectBuild } from './projects.js?v=20261221t7';
-import { projectsListHtml, projectDetailHtml, projectFormHtml } from './projects-view.js?v=20261221t7';
-import { marginErrorState, evalSaveError } from './margin-link.js?v=20261221t7';
-import { loadBudget, saveBudget } from './budget-io.js?v=20261221t7';
-import { draftBlank, draftFromBudget, draftAddRow, draftDelRow, draftSet, draftAddFromImport, draftAddDecisions, budgetPreviewHtml } from './budget-view.js?v=20261221t7';
-import { importFromEstimates } from './budget.js?v=20261221t7';
-import { uiState, pushHash } from './ui.js?v=20261221t7';
-import { itemAmt, blankItem, itemSetQty, itemSetPrice, itemSetAmount, applySupplyEdit, draftTotals, newDraft, draftFromEstimate, buildEstimate, closePatch, reopenPatch, estGroup, sortEstimates } from './estimates.js?v=20261221t7';
-import { estimatesListHtml, estimateDetailHtml, estimateFormHtml, itemRowHtml } from './estimates-view.js?v=20261221t7';
-import { estDocHtml, estDocTitle } from './estimate-doc.js?v=20261221t7';
-import { calcSheet, newCalc, newRow, removeRow, applyToItem, LIMITS as CALC_LIMITS } from './estimate-calc.js?v=20261221t7';
-import { calcBoxHtml, calcSummaryHtml, tableBodyHtml } from './estimate-calc-view.js?v=20261221t7';
-import { sortProjects } from './projects.js?v=20261221t7';
-import { linkPlan, donePatch, undonePatch, voidPatch, doneConfirm, undoneConfirm, doneToast, projectBalance, acctMonthInput } from './settlements.js?v=20261221t7';
-import { settlementsListHtml, settlementDetailHtml } from './settlements-view.js?v=20261221t7';
-import { settleDocPage, settleDocTitle } from './settlement-doc.js?v=20261221t7';
-import { teamLaborHtml } from './teamlabor-view.js?v=20261221t7';
-import { homeHtml } from './home-view.js?v=20261221t7';
-import { mountEmbedded } from '../calendar/index.js?v=20261221t7';
-import { SCHEDULE_CONFIG } from '../../shared/schedule-logic.js?v=20261221t7';
-import { closingHtml, closingPrintHtml } from './closing-view.js?v=20261221t7';
-import { setProgressOverrides } from './progress.js?v=20261221t7';
-import { toProfile } from '../../shared/pjt-structure.js?v=20261221t7';
-import { acctHtml } from './acct-view.js?v=20261221t7';
-import { contractsListHtml, contractFormHtml, contractDetailHtml } from './contracts-view.js?v=20261221t7';
-import { contractDocPage } from './contract-doc.js?v=20261221t7';
-import { flattenContracts, nextContractNo, newContract, validateContract, upsertContract, issueBlockers, changeFrom } from './contracts.js?v=20261221t7';
-import { reconcileExpenses, missingToJson, tagTableCsv } from './acct-reconcile.js?v=20261221t7';
-import { shiftYm, closingCsv } from './closing.js?v=20261221t7';
-import { shiftMonth, monthRange, rosterEntry, aggregateMandays, parseTeamRate, ratePatch, rateSaveMessage } from './teamlabor.js?v=20261221t7';
-import { issueFormHtml, qtyBlocksHtml, totalsHtml, manualRowHtml, mandayRowsHtml, mandayInfoHtml, progressBlocksHtml } from './issue-view.js?v=20261221t7';
-import { setProgressZone, toggleProgressDeposit, setProgressBill } from './progress.js?v=20261221t7';
-import { mandaySource, monthDays, sumMandayDays, duplicateSources, applyMandayFetch, setMandayInput, setMandayForPjt, setRateForPjtValue, setMandayBaseRate, newIssueDraft, formatMoneyInput, togglePjt, toggleEst, setRecipient, setMethod, progressLinkIds, applyProgressByProject, setQty, setQtyAmount, setSupplyOverride, setVatOverride, resetTotals, buildSettlement, rowEstimates, itemSetQty as isItemQty, itemSetPrice as isItemPrice, itemSetAmount as isItemAmount, blankItem as isBlank } from './issue.js?v=20261221t7';
-import { reportDocument } from './monthly-report-doc.js?v=20261221t7';
-import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261221t7';
-import { createMonthlyMgmtController } from './monthly-mgmt-io.js?v=20261221t7';
-import { monthlyMgmtCsv, monthlyMgmtCsvName } from './monthly-mgmt-csv.js?v=20261221t7';
+import { planAccess, planMarginPerm, planPlanPerm, planClosePerm, planSectionAllowed } from '../../shared/plan-perm.js?v=20261221t8';
+import { db, collection, getDocs, getDoc, query, where, documentId, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, writeBatch, deleteField, functions, httpsCallable } from '../../core/firebase.js?v=20261221t8';
+import { pagerAction, pagerApply, pagerSizeAction, pagerSizeSet } from '../../shared/pager.js?v=20261221t8';
+import { toast } from '../../core/ui.js?v=20261221t8';
+import { confirmDialog } from '../../core/dialog.js?v=20261221t8';
+import { compNew, compToForm, compBuild, fmtTel, fmtTelBlur, kstToday } from './logic.js?v=20261221t8';
+import { companiesListHtml, companyFormHtml } from './view.js?v=20261221t8';
+import { projNew, projToForm, projectBuild } from './projects.js?v=20261221t8';
+import { projectsListHtml, projectDetailHtml, projectFormHtml } from './projects-view.js?v=20261221t8';
+import { marginErrorState, evalSaveError } from './margin-link.js?v=20261221t8';
+import { loadBudget, saveBudget } from './budget-io.js?v=20261221t8';
+import { draftBlank, draftFromBudget, draftAddRow, draftDelRow, draftSet, draftAddFromImport, draftAddDecisions, budgetPreviewHtml } from './budget-view.js?v=20261221t8';
+import { importFromEstimates } from './budget.js?v=20261221t8';
+import { uiState, pushHash } from './ui.js?v=20261221t8';
+import { itemAmt, blankItem, itemSetQty, itemSetPrice, itemSetAmount, applySupplyEdit, draftTotals, newDraft, draftFromEstimate, buildEstimate, closePatch, reopenPatch, estGroup, sortEstimates } from './estimates.js?v=20261221t8';
+import { estimatesListHtml, estimateDetailHtml, estimateFormHtml, itemRowHtml } from './estimates-view.js?v=20261221t8';
+import { estDocHtml, estDocTitle } from './estimate-doc.js?v=20261221t8';
+import { calcSheet, newCalc, newRow, removeRow, applyToItem, LIMITS as CALC_LIMITS } from './estimate-calc.js?v=20261221t8';
+import { calcBoxHtml, calcSummaryHtml, tableBodyHtml } from './estimate-calc-view.js?v=20261221t8';
+import { sortProjects } from './projects.js?v=20261221t8';
+import { linkPlan, donePatch, undonePatch, voidPatch, doneConfirm, undoneConfirm, doneToast, projectBalance, acctMonthInput } from './settlements.js?v=20261221t8';
+import { settlementsListHtml, settlementDetailHtml } from './settlements-view.js?v=20261221t8';
+import { settleDocPage, settleDocTitle } from './settlement-doc.js?v=20261221t8';
+import { teamLaborHtml } from './teamlabor-view.js?v=20261221t8';
+import { homeHtml } from './home-view.js?v=20261221t8';
+import { mountEmbedded } from '../calendar/index.js?v=20261221t8';
+import { SCHEDULE_CONFIG } from '../../shared/schedule-logic.js?v=20261221t8';
+import { closingHtml, closingPrintHtml } from './closing-view.js?v=20261221t8';
+import { setProgressOverrides } from './progress.js?v=20261221t8';
+import { toProfile } from '../../shared/pjt-structure.js?v=20261221t8';
+import { acctHtml } from './acct-view.js?v=20261221t8';
+import { contractsListHtml, contractFormHtml, contractDetailHtml } from './contracts-view.js?v=20261221t8';
+import { contractDocPage } from './contract-doc.js?v=20261221t8';
+import { flattenContracts, nextContractNo, newContract, validateContract, upsertContract, issueBlockers, changeFrom } from './contracts.js?v=20261221t8';
+import { reconcileExpenses, missingToJson, tagTableCsv } from './acct-reconcile.js?v=20261221t8';
+import { shiftYm, closingCsv } from './closing.js?v=20261221t8';
+import { shiftMonth, monthRange, rosterEntry, aggregateMandays, parseTeamRate, ratePatch, rateSaveMessage } from './teamlabor.js?v=20261221t8';
+import { issueFormHtml, qtyBlocksHtml, totalsHtml, manualRowHtml, mandayRowsHtml, mandayInfoHtml, progressBlocksHtml } from './issue-view.js?v=20261221t8';
+import { setProgressZone, toggleProgressDeposit, setProgressBill } from './progress.js?v=20261221t8';
+import { mandaySource, monthDays, sumMandayDays, duplicateSources, applyMandayFetch, setMandayInput, setMandayForPjt, setRateForPjtValue, setMandayBaseRate, newIssueDraft, formatMoneyInput, togglePjt, toggleEst, setRecipient, setMethod, progressLinkIds, applyProgressByProject, setQty, setQtyAmount, setSupplyOverride, setVatOverride, resetTotals, buildSettlement, rowEstimates, itemSetQty as isItemQty, itemSetPrice as isItemPrice, itemSetAmount as isItemAmount, blankItem as isBlank } from './issue.js?v=20261221t8';
+import { reportDocument } from './monthly-report-doc.js?v=20261221t8';
+import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261221t8';
+import { createMonthlyMgmtController } from './monthly-mgmt-io.js?v=20261221t8';
+import { monthlyMgmtCsv, monthlyMgmtCsvName } from './monthly-mgmt-csv.js?v=20261221t8';
 
 /** 영업기획(플랫폼 기본 모듈): 구포털 기획(gihoek)을 탭 하나씩 새 화면으로 옮기는 중. 관리자 전용 — 데이터는 gihoek_* 컬렉션 그대로.
  *  사이드바는 옛 화면 틀(legacy/frame.js)이 그린다 — 이 모듈은 틀 안의 구역(거래처·협력사)을 그리는 함수만 내보내고 modules/index.js 가 hostNative 로 연결한다. */
@@ -300,7 +300,7 @@ export async function mountEstimates(root, route, ctx) {
     if(ctx?.sales) st.draft.clientId=ctx.sales.company || '';
     st.view = 'form'; st.sel = ''; paint(); };
   const segs = (route && route.segs) || []; const s0 = segs[0];
-  if (s0 === 'new') { st.origin = segs[1] || ''; startNew(segs[1] || ''); } else if (s0 && st.estimates.some((e) => e.id === s0)) { if (segs[1] === 'from' && segs[2]) st.origin = segs[2]; st.view = 'detail'; st.sel = s0; paint(); } else paint();
+  if (s0 === 'new') { st.origin = segs[1] || ''; startNew(ctx?.sales?.projectId || segs[1] || ''); } else if (s0 && st.estimates.some((e) => e.id === s0)) { if (segs[1] === 'from' && segs[2]) st.origin = segs[2]; st.view = 'detail'; st.sel = s0; paint(); } else paint();
   const rows = () => body.querySelector('#es-rows');
   const refreshTotals = () => { const tt = draftTotals(st.draft.items); const sp = body.querySelector('#es-supply'); if (sp && document.activeElement !== sp) sp.value = Math.round(tt.supply).toLocaleString('ko-KR'); const v = body.querySelector('#es-vat'), tot = body.querySelector('#es-total'); if (v) v.textContent = Math.round(tt.vat).toLocaleString('ko-KR') + ' 원'; if (tot) tot.textContent = Math.round(tt.total).toLocaleString('ko-KR') + ' 원'; };
   const refreshRow = (i) => { const it = st.draft.items[i]; const set = (k, v) => { const el = body.querySelector('[data-es-it="' + i + ':' + k + '"]'); if (el) el.value = Math.round(v).toLocaleString('ko-KR'); }; set('price', it.price); set('amount', itemAmt(it)); };
@@ -399,9 +399,12 @@ async function mountSettlementsView(root, route, ctx, kind) {
   try { await load(); } catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">불러오지 못했습니다: ' + ((e && e.message) || '') + '</div>'; return; }
   body.removeAttribute('aria-busy');
   const paint = () => { body.innerHTML = st.view === 'issue' ? issueFormHtml(st) : st.view === 'detail' ? settlementDetailHtml(st) : settlementsListHtml(st); window.scrollTo(0, st.view === 'list' ? restoreY : 0); restoreY = 0; };
+  const defaultProject=st.projects.find(p=>p.id===ctx?.sales?.projectId)?.id;
+  const manualItem=()=>defaultProject?{...isBlank(),pjtId:defaultProject}:isBlank();
   const startIssue = (pjtId) => { st.draft = newIssueDraft({ docType: kind, pjtId: pjtId || (st.projects[0] ? st.projects[0].id : ''), companies: st.companies, today: kstToday() });
     if(ctx?.sales){
       const d=st.draft;
+      if(defaultProject)d.manualItems.forEach(it=>{it.pjtId=defaultProject;});
       const e=st.estimates.find(x=>x.id===ctx.sales.estimate);
       if(ctx.sales.estimate && (!e || !e.pjtId || e.status==='closed'||e.status==='void')){
         toast('프로젝트에 연결된 유효 견적만 청구할 수 있습니다.');ctx.sales.saved();return;
@@ -423,7 +426,7 @@ async function mountSettlementsView(root, route, ctx, kind) {
   const goDetail = (id, push) => { if (push && st.view === 'list') remember(window.scrollY || 0); st.view = 'detail'; st.sel = id; st.linkOpen = false; st.linkSel = {}; st.editAcct = false; if (push && !ctx?.sales) pushHash(base + '/' + id + (st.origin ? '/from/' + st.origin : '')); paint(); };
   const goBack = () => { if (st.origin) { location.hash = '#/plan/projects/' + st.origin; return; } goList(true); };
   const segs = (route && route.segs) || []; const s0 = segs[0];
-  if (s0 === 'new') startIssue(segs[1] || ''); else if (s0 && st.settlements.some((x) => x.id === s0)) { if (segs[1] === 'from' && segs[2]) st.origin = segs[2]; st.view = 'detail'; st.sel = s0; paint(); } else paint();
+  if (s0 === 'new') startIssue(ctx?.sales?.projectId || segs[1] || ''); else if (s0 && st.settlements.some((x) => x.id === s0)) { if (segs[1] === 'from' && segs[2]) st.origin = segs[2]; st.view = 'detail'; st.sel = s0; paint(); } else paint();
   const refreshTot = () => { const el = body.querySelector('#is-tot'); if (el) el.innerHTML = totalsHtml(st); };
   const refreshMd = () => { const r = body.querySelector('#is-mdrows'); if (r) r.innerHTML = mandayRowsHtml(st); const i = body.querySelector('#is-mdinfo'); if (i) i.innerHTML = mandayInfoHtml(st); refreshTot(); };
   const fetchProgress = async () => {
@@ -460,7 +463,7 @@ async function mountSettlementsView(root, route, ctx, kind) {
       const iact = ia.getAttribute('data-is-act'); const d = st.draft;
       if (iact === 'cancel') { goList(true); return; }
       if (iact === 'legacy') { openLegacy('settle', 'newSettleOf', [d.pjtId, d.docType, d.method]); return; }
-      if (iact === 'add-row') { d.manualItems.push(isBlank()); const r = body.querySelector('#is-rows'); if (r) r.innerHTML = d.manualItems.map((it, i) => manualRowHtml(it, i, st.projects, st.estimates, d.docType === 'invoice')).join(''); refreshTot(); return; }
+      if (iact === 'add-row') { d.manualItems.push(manualItem()); const r = body.querySelector('#is-rows'); if (r) r.innerHTML = d.manualItems.map((it, i) => manualRowHtml(it, i, st.projects, st.estimates, d.docType === 'invoice')).join(''); refreshTot(); return; }
       if (iact === 'reset-tot') { resetTotals(d); refreshTot(); return; }
       if (iact === 'fetch-md') { await fetchManday(); return; }
       if (iact === 'fetch-prog') { await fetchProgress(); return; }
@@ -472,7 +475,7 @@ async function mountSettlementsView(root, route, ctx, kind) {
       }
       return;
     }
-    const idl = t.closest('[data-is-del]'); if (idl && st.draft) { st.draft.manualItems.splice(Number(idl.getAttribute('data-is-del')), 1); if (!st.draft.manualItems.length) st.draft.manualItems.push(isBlank()); const r = body.querySelector('#is-rows'); if (r) r.innerHTML = st.draft.manualItems.map((it, i) => manualRowHtml(it, i, st.projects, st.estimates, st.draft.docType === 'invoice')).join(''); refreshTot(); return; }
+    const idl = t.closest('[data-is-del]'); if (idl && st.draft) { st.draft.manualItems.splice(Number(idl.getAttribute('data-is-del')), 1); if (!st.draft.manualItems.length) st.draft.manualItems.push(manualItem()); const r = body.querySelector('#is-rows'); if (r) r.innerHTML = st.draft.manualItems.map((it, i) => manualRowHtml(it, i, st.projects, st.estimates, st.draft.docType === 'invoice')).join(''); refreshTot(); return; }
     const a = t.closest('[data-sl-act]'); if (!a) return; const act = a.getAttribute('data-sl-act'); const cur = st.settlements.find((x) => x.id === st.sel);
     if (act === 'reset') { st.filter = { pjtId: '', client: '', month: '', status: '', q: '' }; st.page = 1; remember(0); paint(); return; }
     if (act === 'new') { startIssue(''); return; }
@@ -775,8 +778,8 @@ export async function mountMonthlyMgmt(root, route, ctx) {
 /** 모듈 규약상의 기본 진입점 — 실제 화면은 옛 화면 틀(legacy/frame.js)이 사이드바와 함께 위 구역 함수를 직접 부른다. 주소가 #/plan/partners 면 협력사, 그 밖에는 거래처 */
 export const mount = (root, route, ctx) => ((route && route.segs && route.segs[0]) === 'partners' ? mountPartners(root, route, ctx) : mountCompanies(root, route, ctx));   // 기본 진입점 — 프로젝트 화면은 mountProjects(구역 'projects')
 
-import { salesRows, salesView, overviewView } from './sales.js?v=20261221t7';
-import { pickableEstimates } from './issue.js?v=20261221t7';
+import { salesRows, salesView, overviewView } from './sales.js?v=20261221t8';
+import { pickableEstimates } from './issue.js?v=20261221t8';
 
 export async function mountSales(root, route, ctx) {
   root.onclick = root.oninput = root.onchange = root.oncompositionend = null;
@@ -787,17 +790,28 @@ export async function mountSales(root, route, ctx) {
   const modes=[{...fresh(),canPay,pay:false},{...fresh(),canPay,pay:true}];
   const summary={...fresh(),overview:true,canPay,margin:planMarginPerm(ctx.me),close:planClosePerm(ctx.me)};
   let state=summary;
+  const pc=matchMedia('(min-width: 900px)');
+  let request=0;
   const pages={projects:mountProjects,comp:mountCompanies,est:mountEstimates,billing:mountBilling,
     payout:mountPayout,partners:mountPartners,teamlabor:mountTeamLabor,contracts:mountContracts,
     closing:mountClosing,monthly:mountMonthlyMgmt,acct:mountAcct};
   async function home(){
+    const seq=++request;
     host.innerHTML='<p role="status">영업 자료를 불러오는 중입니다.</p>';
     try {
       const [companies,projects,estimates,settlements]=await Promise.all(
         ['companies','projects','estimates','settlements'].map(async name=>lst(await getDocs(collection(db,'gihoek_'+name)))));
+      if(seq!==request)return;
       if(state.overview)return overviewView(host,{projects,estimates,settlements},state,open);
       const model=salesRows({companies,projects,estimates,settlements},state.pay);
       if(!model.customers.some(x=>x.id===state.company))state.company='';
+      if(pc.matches){
+        if(!projects.some(p=>p.id===summary.projectId))summary.projectId='';
+        if(state.projectId!==summary.projectId){
+          Object.assign(state,fresh(),{find:'',month:'',key:null,projectId:summary.projectId});
+        }
+        model.projects=projects;
+      }else state.projectId='';
       salesView(host,model,state,open);
     } catch {
       host.innerHTML='<p role="alert">영업 자료를 불러오지 못했습니다.</p><button class="jh-btn">다시 시도</button>';
@@ -805,6 +819,11 @@ export async function mountSales(root, route, ctx) {
     }
   }
   async function open(action,sel){
+    if(action==='project'){
+      summary.projectId=sel.id;
+      summary.q='';
+      return;
+    }
     if(action==='overview'){state=summary;return home();}
     if(action==='in'||(action==='out'&&canPay)){
       state=modes[action==='out'?1:0];return home();
@@ -824,7 +843,7 @@ export async function mountSales(root, route, ctx) {
     };
     host.firstElementChild.onclick=back;
     page.addEventListener('input',()=>{dirty=true;});
-    const sales={company:state.company,estimate:action==='from'?sel.x.id:'',back,
+    const sales={projectId:state.projectId,company:state.company,estimate:action==='from'?sel.x.id:'',back,
       saved:()=>{dirty=false;home();}};
     const embedded=state.overview && !['est','billing','payout'].includes(action);
     await mount(page,{segs},embedded?{...ctx,fromOverview:true,onProjectChange:id=>{summary.projectId=id;}}:{...ctx,sales});

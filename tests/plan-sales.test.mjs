@@ -31,3 +31,12 @@ const summary=projectBalances({
 const a=summary.find(r=>r.project.id==='a');
 assert.deepEqual([a.est,a.billed,a.done,a.due,a.paid,a.sent,a.pending,a.profit],[1000,780,550,230,430,80,350,350]);
 assert.equal(summary.find(r=>r.project.id==='b').pending,150);
+
+import {projectDocuments} from '../app/modules/plan/sales.js';
+const shared={bill:true,x:{pjtId:'a',pjtIds:['a','b']}};
+const solo={bill:false,x:{pjtId:'b'}};
+const docs=[shared,solo,{bill:true,x:{}}];
+assert.deepEqual(projectDocuments(docs,'a'),[shared]);
+assert.deepEqual(projectDocuments(docs,'b'),[shared,solo]);
+assert.deepEqual(projectDocuments(docs,'c'),[]);
+assert.deepEqual(projectDocuments(docs,''),docs);

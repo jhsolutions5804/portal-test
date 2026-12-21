@@ -1,8 +1,8 @@
-import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t7';
-import { esc } from '../../core/ui.js?v=20261221t7';
-import { won } from './ui.js?v=20261221t7';
-import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t7';
-import { settleSummary } from './settlements.js?v=20261221t7';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t8';
+import { esc } from '../../core/ui.js?v=20261221t8';
+import { won } from './ui.js?v=20261221t8';
+import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t8';
+import { settleSummary } from './settlements.js?v=20261221t8';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -42,6 +42,10 @@ function preview(row) {
     ${x.notes?`<details><summary>특기사항</summary>${esc(x.notes)}</details>`:''}`;
 }
 
+export function projectDocuments(rows,id){
+  return id ? rows.filter(r=>r.bill?settleBelongsToPjt(r.x,id):r.x.pjtId===id) : rows;
+}
+
 export function salesView(root, model, state, open) {
   const {rows,customers,totals,quoted}=model;
   const pay=state.pay;
@@ -52,19 +56,46 @@ export function salesView(root, model, state, open) {
     <div class="jh-card sales-stats">${pay?metric('지급예정서 합계',totals.pay)+metric('지급 완료',totals.payDone)+metric('미지급',totals.payable):metric('전체 유효 견적',quoted)+metric('청구액',totals.inv)+metric('수금액',totals.invDone)+metric('미수금',totals.receivable)}</div>
     <div class="sales-panes"><aside class="jh-card"></aside><article class="jh-card"><div class="sales-tabs"></div><div class="sales-docs"></div></article><section class="jh-card"></section></div></div>`;
   const [left,center,right]=root.querySelector('.sales-panes').children;
-  const [filters,list]=center.children;
+  const projects=model.projects && sortProjects(model.projects);
+  const stats=root.querySelector('.sales-stats');
+  if(projects){
+    center.insertAdjacentHTML('afterbegin',`<div class="sales-controls"><select aria-label="거래처 필터" class="jh-select"><option value="">전체 거래처</option>${customers.map(c=>`<option value="${esc(c.id)}">${esc(c.company)}</option>`).join('')}</select>
+      <input type="month" class="jh-input" aria-label="작성·발행월"><button data-reset>초기화</button></div>`);
+    const party=center.querySelector('select'),month=center.querySelector('input');
+    party.value=state.company;month.value=state.month||'';
+    party.onchange=month.onchange=()=>{state.company=party.value;state.month=month.value;state.top=0;draw();};
+    left.innerHTML='<h3>프로젝트</h3><input class="jh-input" aria-label="프로젝트 검색" placeholder="프로젝트 · 현장 검색"><div></div>';
+    const find=left.querySelector('input');
+    find.value=state.find||'';
+    find.oninput=()=>{state.find=find.value;state.side=0;drawRail();};
+  }
+  function drawRail(){
+    const visible=projects.filter(p=>[p.name,p.site,p.code].join(' ').toLowerCase().includes((state.find||'').trim().toLowerCase()));
+    left.lastElementChild.innerHTML=[{id:'',name:'전체 프로젝트'},...visible].map(p=>`<button data-site="${esc(p.id)}" aria-pressed="${(state.projectId||'')===p.id}"><span>${esc(p.name||p.site||p.code)}<small>${esc(p.code)}</small></span><small>${projectDocuments(rows,p.id).length}</small></button>`).join('');
+  }
+  const filters=center.querySelector('.sales-tabs'),list=center.querySelector('.sales-docs');
   const input=root.querySelector('input');
   input.value=state.q;
   let sel;
   function draw(){
-    const filtered=rows.filter(r=>(!state.company||r.company===state.company)&&[r.title,r.party,r.x.no].join(' ').toLowerCase().includes(state.q.trim().toLowerCase()));
+    const scoped=projectDocuments(rows,state.projectId);
+    if(projects){
+      drawRail();
+      const v=settleSummary(scoped.filter(r=>r.bill).map(r=>r.x));
+      const sum=scoped.reduce((n,r)=>r.bill?n:n+r.amount,0);
+      stats.innerHTML=pay?metric('지급예정서 합계',v.pay)+metric('지급 완료',v.payDone)+metric('미지급',v.payable):metric('유효 견적',sum)+metric('청구액',v.inv)+metric('수금액',v.invDone)+metric('미수금',v.receivable);
+      stats.style.gridTemplateColumns='repeat('+stats.childElementCount+',1fr)';
+      const p=projects.find(x=>x.id===state.projectId);
+      filters.setAttribute('data-scope',(p?.name||p?.code||'전체 프로젝트')+' · 문서 총액 기준');
+    }
+    const filtered=scoped.filter(r=>(!projects||!state.month||r.date.startsWith(state.month))&&(!state.company||r.company===state.company)&&[r.title,r.party,r.x.no].join(' ').toLowerCase().includes(state.q.trim().toLowerCase()));
     const groups=pay?[filtered,filtered.filter(r=>r.x.status!=='done'),filtered.filter(r=>r.x.status==='done')]:[filtered,filtered.filter(r=>!r.bill),filtered.filter(r=>r.bill),filtered.filter(r=>r.status==='미수금')];
     const items=groups[state.tab];
     sel=items.find(r=>r.key===state.key)||items[0];
     state.key=sel?.key;
     const counts=new Map();
     rows.forEach(r=>counts.set(r.company,(counts.get(r.company)||0)+1));
-    left.innerHTML='<h3>거래처</h3>'+[{id:'',company:'전체 거래처'},...customers].map(x=>`<button data-party="${esc(x.id)}" aria-pressed="${state.company===x.id}"><span>${esc(x.company)}</span><small>${x.id?counts.get(x.id)||0:rows.length}</small></button>`).join('');
+    if(!projects)left.innerHTML='<h3>거래처</h3>'+[{id:'',company:'전체 거래처'},...customers].map(x=>`<button data-party="${esc(x.id)}" aria-pressed="${state.company===x.id}"><span>${esc(x.company)}</span><small>${x.id?counts.get(x.id)||0:rows.length}</small></button>`).join('');
     filters.innerHTML=tabs.map((x,i)=>`<button data-group="${i}" aria-pressed="${i===state.tab}">${x} ${groups[i].length}</button>`).join('');
     list.innerHTML=items.map(r=>`<button data-row="${esc(r.key)}" aria-pressed="${sel===r}"><span>${esc(r.party)}<small>${esc(r.date)}</small></span><span title="${esc(r.title)}">${esc(r.title)}<small>${esc(r.x.no)}</small></span><b>${won(r.amount)}</b><small>${r.status}</small></button>`).join('')+(items.length?'':'<p>해당 문서가 없습니다.</p>');
     const x=sel?.x;
@@ -80,6 +111,15 @@ export function salesView(root, model, state, open) {
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
     state.side=left.scrollTop;state.top=list.scrollTop;
+    if(d.site!==undefined||b.hasAttribute('data-reset')){
+      if(d.site!==undefined){
+        state.projectId=d.site;
+        open('project',{id:d.site});
+      }
+      state.tab=state.top=0;
+      state.company=state.month=state.q=input.value=center.querySelector('select').value=center.querySelector('input').value='';
+      draw();return;
+    }
     if(d.sales){open(d.sales,sel);return;}
     if(d.party!==undefined){state.company=d.party;state.tab=0;state.q=input.value='';state.top=0;}
     if(d.group!==undefined){state.tab=Number(d.group);state.top=0;}
@@ -87,9 +127,11 @@ export function salesView(root, model, state, open) {
     draw();
   };
   draw();
+  const active=left.querySelector('[data-site][aria-pressed=true]');
+  if(active && !state.side)active.scrollIntoView({block:'nearest'});
 }
 
-import { TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t7';
+import { TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t8';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');
