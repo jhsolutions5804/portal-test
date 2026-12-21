@@ -1,8 +1,8 @@
-import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t3';
-import { esc } from '../../core/ui.js?v=20261221t3';
-import { won } from './ui.js?v=20261221t3';
-import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t3';
-import { settleSummary } from './settlements.js?v=20261221t3';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t4';
+import { esc } from '../../core/ui.js?v=20261221t4';
+import { won } from './ui.js?v=20261221t4';
+import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t4';
+import { settleSummary } from './settlements.js?v=20261221t4';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -89,7 +89,7 @@ export function salesView(root, model, state, open) {
   draw();
 }
 
-import { pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t3';
+import { TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t4';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');
@@ -114,14 +114,51 @@ export function overviewView(host,data,state,open){
   const tools=[['projects','프로젝트 관리'],['comp','거래처 관리'],['est','견적 이력'],['billing','청구·수금 전체']];
   if(state.canPay)tools.push(['payout','지급·정산 전체'],['partners','협력사 관리'],['teamlabor','팀별 노무비'],['contracts','위탁 계약서']);
   if(state.close)tools.push(['closing','월말 마감'],['monthly','월간 보고서'],['acct','비용장부 대조']);
-  host.innerHTML=`<div class="sales-hub"><div class="jh-plan__bar">${salesNav(state)}
+  host.innerHTML=`<div class="sales-hub so-hub"><div class="jh-plan__bar">${salesNav(state)}
     <input class="jh-input" placeholder="프로젝트명 · 코드 · 현장 검색" aria-label="프로젝트 검색">
     <select class="jh-select" aria-label="관련 업무 열기"><option value="">관련 업무 열기</option>${groupPlanItems(tools).map(g=>`<optgroup label="${g.label}">${g.items.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</optgroup>`).join('')}</select></div>
-    <div class="jh-card so-card"><div class="jh-plan__bar"><strong>프로젝트별 누계</strong><span class="jh-field__hint">프로젝트 연결분 · 공급가액 기준 · 원</span></div>
+    <div class="so-layout"><div class="jh-card so-card"><div class="jh-plan__bar"><strong>프로젝트별 누계</strong><span class="jh-field__hint">프로젝트 연결분 · 공급가액 기준 · 원</span></div>
     <div class="so-scroll"><table><thead><tr><th>프로젝트</th>${columns.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody></tbody><tfoot></tfoot></table></div>
-    <div class="jh-field__hint">프로젝트명을 누르면 상세 내역이 열립니다. 프로젝트 미연결 문서는 집계에서 제외됩니다.${state.canPay&&state.margin?' 잠정 손익은 청구액에서 지급예정서 발행액을 뺀 값으로, 현장경비와 자체 인건비는 제외됩니다.':''}</div></div></div>`;
+    <div class="jh-field__hint">프로젝트명을 누르면 상세 내역이 열립니다. 프로젝트 미연결 문서는 집계에서 제외됩니다.${state.canPay&&state.margin?' 잠정 손익은 청구액에서 지급예정서 발행액을 뺀 값으로, 현장경비와 자체 인건비는 제외됩니다.':''}</div></div><dialog class="so-info jh-card" aria-label="프로젝트 정보"></dialog></div></div>`;
   const search=host.querySelector('input');
   const scroll=host.querySelector('.so-scroll');
+  const info=host.querySelector('.so-info');
+  let selected;
+  const closeInfo=()=>{
+    if(!selected)return;
+    info.close();
+    selected.removeAttribute('aria-pressed');
+    selected=null;
+  };
+  function inspect(b){
+    const r=rows.find(row=>row.project.id===b.dataset.project);
+    if(!r)return;
+    const p=r.project;
+    selected?.removeAttribute('aria-pressed');
+    selected=b;
+    b.setAttribute('aria-pressed','true');
+    const fields=[['현장명',p.site],['발주처',p.client],['시공사',p.contractor],['협력사',p.partner],['정산 방식',TYPE_LABEL[p.type]||TYPE_LABEL.general]];
+    const group=(title,keys)=>`<section><strong>${title}</strong><dl>${columns.filter(([k])=>keys.includes(k)).map(([k,label])=>`<dt>${label}</dt><dd data-col="${k}" data-sign="${Math.sign(r[k])}">${won(r[k])}원</dd>`).join('')}</dl></section>`;
+    info.innerHTML=`<div class="jh-plan__bar"><strong>프로젝트 정보</strong><button type="button" class="jh-btn" data-variant="ghost" data-dismiss aria-label="프로젝트 정보 닫기">닫기 ×</button></div>
+      <header><small>${p.status==='done'?'종료':'진행 중'}　${esc(p.code)}</small><h3>${esc(p.name||p.site||p.code||'이름 없음')}</h3></header>
+      <dl>${fields.map(([label,v])=>`<dt>${label}</dt><dd>${esc(v||'—')}</dd>`).join('')}</dl>
+      ${group('견적·수금',['est','billed','done','due'])}
+      ${state.canPay?group('지급·정산',['paid','sent','pending','profit']):''}
+      <button type="button" data-full class="jh-btn" data-variant="primary">프로젝트 상세 열기 →</button>`;
+    if(!info.open){
+      if(host.getBoundingClientRect().width>=1500)info.open=true;
+      else info.showModal();
+    }
+    info.scrollTop=0;
+  }
+  info.oncancel=e=>{e.preventDefault();closeInfo();};
+  host.querySelector('.so-layout').onkeydown=e=>{
+    if(e.key==='Escape' && selected){
+      e.preventDefault();
+      selected.focus({preventScroll:true});
+      closeInfo();
+    }
+  };
   search.value=state.q;
   const cells=r=>columns.map(([k])=>`<td data-col="${k}" data-sign="${Math.sign(r[k])}">${won(r[k])}</td>`).join('');
   function draw(){
@@ -134,14 +171,20 @@ export function overviewView(host,data,state,open){
     host.querySelector('tfoot').innerHTML=`<tr><th>합계 · ${shown.length}개</th>${cells(sums)}</tr>`;
     scroll.scrollTop=state.top;
   }
-  search.oninput=()=>{state.q=search.value;state.top=0;draw();};
+  search.oninput=()=>{closeInfo();state.q=search.value;state.top=0;draw();};
   host.querySelector('select').onchange=e=>{
     if(tools.some(([key])=>key===e.target.value)){state.top=scroll.scrollTop;open(e.target.value);}
   };
   host.querySelector('.sales-hub').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     state.top=scroll.scrollTop;
-    if(b.dataset.project)open('projects',{id:b.dataset.project});
+    if(b.dataset.project)inspect(b);
+    else if(b.hasAttribute('data-dismiss')){selected?.focus({preventScroll:true});closeInfo();}
+    else if(b.hasAttribute('data-full') && selected){
+      const id=selected.dataset.project;
+      closeInfo();
+      open('projects',{id});
+    }
     else if(b.dataset.sales)open(b.dataset.sales);
   };
   draw();
