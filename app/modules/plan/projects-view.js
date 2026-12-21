@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261221t6';
-import { pageList, pagerSizeSelect, pageInfo, pagerSync, pagerHtml as sharedPagerHtml } from '../../shared/pager.js?v=20261221t6';
-import { TYPE_LABEL, SETTLE_TYPE_LABEL, filterProjects, paginate, pjtSummary, pjtMargin, pjtEstimates, pjtSettlements, estTotal, estTag, settleState, settleAmountForPjt, linkOptions, sortProjects } from './projects.js?v=20261221t6';
-import { marginExtra, marginNotes, linkedPjtId, evalSaveError, allocFor } from './margin-link.js?v=20261221t6';
-import { budgetCardHtml } from './budget-view.js?v=20261221t6';
-import { importFromEstimates } from './budget.js?v=20261221t6';
+import { esc } from '../../core/ui.js?v=20261221t7';
+import { pageList, pagerSizeSelect, pageInfo, pagerSync, pagerHtml as sharedPagerHtml } from '../../shared/pager.js?v=20261221t7';
+import { TYPE_LABEL, SETTLE_TYPE_LABEL, filterProjects, paginate, pjtSummary, pjtMargin, pjtEstimates, pjtSettlements, estTotal, estTag, settleState, settleAmountForPjt, linkOptions, sortProjects } from './projects.js?v=20261221t7';
+import { marginExtra, marginNotes, linkedPjtId, evalSaveError, allocFor } from './margin-link.js?v=20261221t7';
+import { budgetCardHtml } from './budget-view.js?v=20261221t7';
+import { importFromEstimates } from './budget.js?v=20261221t7';
 const won = (n) => (Math.round(Number(n) || 0)).toLocaleString('ko-KR');
 const signed = (n) => (n >= 0 ? '+' : '') + won(n);
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -98,16 +98,23 @@ export function projectDetailHtml(st, desktop = null) {
     const tabs = labels.map((label,i)=>`<button type="button" data-pd-tab="${i}" aria-pressed="${active===i}">${label}</button>`).join('');
     const panels = [docs.join('')];
     if (mg) panels.push(card('손익 분석',sum),budget);
-    return `<div class="pd-view" data-pid="${esc(p.id)}">
+    const rail=st.projects.map(x=>`<button type="button" data-pd-id="${esc(x.id)}" data-site="${esc(x.site)}" aria-pressed="${x.id===p.id}">
+      <strong>${esc(x.name||x.site||x.code||'이름 없음')}</strong>
+      <small>${esc(x.code)} · ${x.status==='done'?'종료':'진행 중'}</small></button>`).join('');
+    return `<div class="pd-work"><aside class="pd-rail jh-card" aria-label="프로젝트 목록">
+        <div class="pd-filter"><strong>프로젝트 목록</strong><small>${st.projects.length}개</small>
+        <input type="search" class="jh-input" data-pd-search placeholder="프로젝트 · 현장 검색" aria-label="프로젝트 · 현장 검색"></div>
+        <div class="pd-options">${rail}<p hidden>검색 결과가 없습니다.</p></div></aside>
+      <div class="pd-view" data-pid="${esc(p.id)}">
       <div class="pd-heading"><div class="jh-plan__line"><h2>${esc(p.name||p.code||'프로젝트')}</h2>${p.name?esc(p.code):''}
         ${chip(TYPE_LABEL[p.type]||'일반(품목)','')}${statusChip(p)}</div>
-        <div class="jh-plan__line">${btn('← 프로젝트 목록','list')}${btn('정보 수정','edit')}
+        <div class="jh-plan__line">${btn('전체 목록','list')}${btn('정보 수정','edit')}
         <details><summary>더보기</summary>${btn('프로젝트 삭제','del')}</details></div>
         <div class="jh-plan__line">${info}</div></div>
       ${totals}
       <div class="pd-tabs">${tabs}<span class="jh-field__hint">견적 내역은 부가세 포함 · 나머지는 공급가액 기준 (원)</span></div>
       ${panels.map((html,i)=>`<div data-pd-panel="${i}" ${i===active?'':'hidden'}>${html}</div>`).join('')}
-    </div>`;
+    </div></div>`;
   }
   return '<div class="jh-plan"><div class="jh-plan__bar"><button type="button" class="jh-btn" data-variant="ghost" data-pj-act="list">← 프로젝트 목록</button></div>' + card('프로젝트', head) + card('요약', sum) + budget + '<div class="jh-plan__two">' + docs[0] + '<div class="jh-plan__col">' + docs[1] + docs[2] + '</div></div></div>';
 }

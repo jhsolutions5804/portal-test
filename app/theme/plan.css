@@ -404,3 +404,26 @@ a.jh-plan__row { text-decoration: none; }
  .pd-view>.jh-plan__sum .jh-plan__sumcell {padding:.45rem .65rem}
  .pd-view .jh-plan__row {padding:.45rem .15rem}
 }
+
+.pd-work {display:grid;grid-template-columns:clamp(185px,15%,275px) minmax(0,1fr);gap:1rem;max-width:1940px;margin-inline:auto}
+.pd-work .pd-view {width:100%;max-width:none;min-width:0}
+.pd-rail {display:grid;grid-template-rows:auto minmax(0,1fr);height:0;min-height:100%;overflow:hidden}
+.pd-filter {display:grid;grid-template-columns:1fr auto;align-items:center;padding:.85rem;gap:.65rem}
+.pd-filter input {grid-column:1/-1;min-width:0;width:100%;font-size:.83rem}
+.pd-options {position:relative;overflow:auto;scrollbar-width:thin}
+.pd-options button {display:grid;width:100%;gap:.35rem;padding:.85rem;text-align:left;color:inherit;background:transparent;border:0;border-top:1px solid var(--c-line);cursor:pointer;font:inherit;font-size:.85rem;overflow-wrap:anywhere}
+.pd-options button[hidden] {display:none}
+.pd-options button:is(:hover,[aria-pressed=true]) {background:var(--c-primary-weak);color:var(--c-primary)}
+.pd-options button[aria-pressed=true] {box-shadow:inset 3px 0 var(--c-primary)}
+.pd-rail small,.pd-options p {font-size:.77rem;color:var(--c-ink-2)}
+.pd-options p {padding-inline:.85rem}
+@container (max-width:1240px) {
+ .pd-work {gap:.6rem;grid-template-columns:170px minmax(0,1fr)}
+ .pd-work .pd-view>.jh-plan__sum strong {font-size:1rem}
+ .pd-work .pd-view>.jh-plan__sum .jh-plan__sumcell {padding:.55rem}
+ .pd-work .jh-panel__head {flex-wrap:wrap}
+}
+@container (max-width:1070px) {
+ .pd-work {grid-template-columns:minmax(0,1fr)}
+ .pd-rail {display:none}
+}
