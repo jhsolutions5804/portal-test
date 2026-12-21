@@ -1,4 +1,4 @@
-import { groupPlanItems } from '../shared/plan-menu.js?v=20261221t8';
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261221t9';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');
@@ -30,7 +30,7 @@ export function menuTrial(app) {
     const links = [...source.querySelectorAll('a.jh-sidenav__item:not([hidden])')];
     if (!links.some(a => a.getAttribute('href') === '#/plan/home')) return null;
     const merged = links.some(a => a.dataset.key === 'sales');
-    return groupPlanItems(links.filter(a => !merged || !['billing','payout'].includes(a.dataset.key)).map(a => [a.dataset.key,a]));
+    return groupPlanItems(links.filter(a => !merged || !['billing','payout','est','projects'].includes(a.dataset.key)).map(a => [a.dataset.key,a]));
   }
   function copyItem(node) {
     const copy = node.cloneNode(true);

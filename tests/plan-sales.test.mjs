@@ -40,3 +40,8 @@ assert.deepEqual(projectDocuments(docs,'a'),[shared]);
 assert.deepEqual(projectDocuments(docs,'b'),[shared,solo]);
 assert.deepEqual(projectDocuments(docs,'c'),[]);
 assert.deepEqual(projectDocuments(docs,''),docs);
+
+const history=salesRows({companies:[],projects:[],settlements:[],
+  estimates:['active','closed','void'].map((status,i)=>({status,id:String(i),items:[{amount:1000}],replacedBy:i===2?'r2':''}))},false,true);
+assert.deepEqual(history.rows.map(r=>r.status),['유효 견적','종결','개정 전']);
+assert.equal(history.quoted,1100);

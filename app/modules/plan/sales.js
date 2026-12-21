@@ -1,14 +1,14 @@
-import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t8';
-import { esc } from '../../core/ui.js?v=20261221t8';
-import { won } from './ui.js?v=20261221t8';
-import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t8';
-import { settleSummary } from './settlements.js?v=20261221t8';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t9';
+import { esc } from '../../core/ui.js?v=20261221t9';
+import { won } from './ui.js?v=20261221t9';
+import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t9';
+import { settleSummary } from './settlements.js?v=20261221t9';
 
-export function salesRows({companies, estimates, settlements, projects}, payout=false) {
+export function salesRows({companies, estimates, settlements, projects}, payout=false, history=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
   const sites = new Map(projects.map(x => [x.id,x.name || x.code]));
   const invoices = settlements.filter(x => x.docType === (payout?'payment':'invoice') && x.status !== 'void');
-  const active = payout?[]:estimates.filter(isEstActive);
+  const active = payout?[]:history?sortEstimates(estimates):estimates.filter(isEstActive);
   const rows = [...active,...invoices].map((x,i) => {
     const bill = i >= active.length;
     const company = bill ? x.recipientId : x.clientId;
@@ -16,13 +16,13 @@ export function salesRows({companies, estimates, settlements, projects}, payout=
     const project = [...new Set([x.pjtId,...(x.pjtIds||[])].map(id=>sites.get(id)).filter(Boolean))].join(', ');
     const title = x.title || project || x.lines?.[0]?.name || (payout?'지급예정서':'대금청구서');
     return { x, bill, company, party, title, project, key:(bill?'b':'e')+x.id, date:(bill?x.issueDate:x.date)||'',
-      amount:bill ? Number(x.total)||0 : estTotal(x), status:payout ? (x.status==='done'?'지급 완료':'미지급') : bill ? (x.status==='done'?'수금 완료':'미수금') : '유효 견적' };
+      amount:bill ? Number(x.total)||0 : estTotal(x), status:payout ? (x.status==='done'?'지급 완료':'미지급') : bill ? (x.status==='done'?'수금 완료':'미수금') : x.status==='closed'?'종결':x.status==='void'?(x.replacedBy?'개정 전':'폐기'):'유효 견적' };
   }).sort((a,b)=>b.date.localeCompare(a.date));
   const customers=clients(companies);
   if(payout)for(const r of rows){
     if(r.company&&!customers.some(c=>c.id===r.company))customers.push({id:r.company,company:r.party});
   }
-  return {rows,customers, totals: settleSummary(invoices),quoted:active.reduce((v,x)=>v+estTotal(x),0)};
+  return {rows,customers, totals: settleSummary(invoices),quoted:active.filter(isEstActive).reduce((v,x)=>v+estTotal(x),0)};
 }
 
 function preview(row) {
@@ -49,7 +49,7 @@ export function projectDocuments(rows,id){
 export function salesView(root, model, state, open) {
   const {rows,customers,totals,quoted}=model;
   const pay=state.pay;
-  const tabs=pay?['전체','미지급','지급 완료']:['전체','견적','청구·수금','미수금'];
+  const tabs=pay?['전체','미지급','지급 완료']:[model.archive?'유효 문서':'전체',model.archive?'견적 이력':'견적','청구·수금','미수금'];
   const btn=(action,label,primary=false)=>`<button class="jh-btn" data-variant="${primary?'primary':'secondary'}" data-sales="${action}">${label}</button>`;
   const metric=(label,n)=>`<div><small>${label}</small><b>${won(n)}원</b></div>`;
   root.innerHTML=`<div class="sales-hub"><div class="jh-plan__bar">${salesNav(state)}<input class="jh-input" placeholder="거래처 · 공사명 · 문서번호 검색" aria-label="영업 검색">${pay?btn('partners','협력사 관리')+btn('issue','＋ 지급예정서 작성',true):btn('companies','거래처 관리')+btn('issue','청구서 작성')+btn('new','＋ 견적 작성',true)}</div>
@@ -64,13 +64,16 @@ export function salesView(root, model, state, open) {
     const party=center.querySelector('select'),month=center.querySelector('input');
     party.value=state.company;month.value=state.month||'';
     party.onchange=month.onchange=()=>{state.company=party.value;state.month=month.value;state.top=0;draw();};
-    left.innerHTML='<h3>프로젝트</h3><input class="jh-input" aria-label="프로젝트 검색" placeholder="프로젝트 · 현장 검색"><div></div>';
+    left.innerHTML='<h3>프로젝트 <button data-sales="register">＋ 등록</button></h3><select class="jh-select" aria-label="프로젝트 상태"><option value="">전체 현장</option><option value="run">진행 중</option><option value="done">종료</option></select><input class="jh-input" aria-label="프로젝트 검색" placeholder="프로젝트 · 현장 검색"><div></div>';
+    const status=left.querySelector('select');
+    status.value=state.siteStatus||'';
+    status.onchange=()=>{state.siteStatus=status.value;state.side=0;drawRail();};
     const find=left.querySelector('input');
     find.value=state.find||'';
     find.oninput=()=>{state.find=find.value;state.side=0;drawRail();};
   }
   function drawRail(){
-    const visible=projects.filter(p=>[p.name,p.site,p.code].join(' ').toLowerCase().includes((state.find||'').trim().toLowerCase()));
+    const visible=filterProjects(projects,{q:state.find,status:state.siteStatus});
     left.lastElementChild.innerHTML=[{id:'',name:'전체 프로젝트'},...visible].map(p=>`<button data-site="${esc(p.id)}" aria-pressed="${(state.projectId||'')===p.id}"><span>${esc(p.name||p.site||p.code)}<small>${esc(p.code)}</small></span><small>${projectDocuments(rows,p.id).length}</small></button>`).join('');
   }
   const filters=center.querySelector('.sales-tabs'),list=center.querySelector('.sales-docs');
@@ -90,6 +93,14 @@ export function salesView(root, model, state, open) {
     }
     const filtered=scoped.filter(r=>(!projects||!state.month||r.date.startsWith(state.month))&&(!state.company||r.company===state.company)&&[r.title,r.party,r.x.no].join(' ').toLowerCase().includes(state.q.trim().toLowerCase()));
     const groups=pay?[filtered,filtered.filter(r=>r.x.status!=='done'),filtered.filter(r=>r.x.status==='done')]:[filtered,filtered.filter(r=>!r.bill),filtered.filter(r=>r.bill),filtered.filter(r=>r.status==='미수금')];
+    const archive=model.archive && state.tab===1;
+    if(model.archive){
+      const matches=new Set(filterEstimates(model.archive.map(r=>r.x),projects,{
+        pjt:state.projectId,month:state.month,status:state.quoteStatus,pjtStatus:state.buildStatus,
+        q:state.q.trim(),hideReplaced:!state.previous
+      }));
+      groups[1]=model.archive.filter(r=>matches.has(r.x)&&(!state.company||r.company===state.company));
+    }
     const items=groups[state.tab];
     sel=items.find(r=>r.key===state.key)||items[0];
     state.key=sel?.key;
@@ -97,13 +108,27 @@ export function salesView(root, model, state, open) {
     rows.forEach(r=>counts.set(r.company,(counts.get(r.company)||0)+1));
     if(!projects)left.innerHTML='<h3>거래처</h3>'+[{id:'',company:'전체 거래처'},...customers].map(x=>`<button data-party="${esc(x.id)}" aria-pressed="${state.company===x.id}"><span>${esc(x.company)}</span><small>${x.id?counts.get(x.id)||0:rows.length}</small></button>`).join('');
     filters.innerHTML=tabs.map((x,i)=>`<button data-group="${i}" aria-pressed="${i===state.tab}">${x} ${groups[i].length}</button>`).join('');
-    list.innerHTML=items.map(r=>`<button data-row="${esc(r.key)}" aria-pressed="${sel===r}"><span>${esc(r.party)}<small>${esc(r.date)}</small></span><span title="${esc(r.title)}">${esc(r.title)}<small>${esc(r.x.no)}</small></span><b>${won(r.amount)}</b><small>${r.status}</small></button>`).join('')+(items.length?'':'<p>해당 문서가 없습니다.</p>');
+    if(archive){
+      filters.insertAdjacentHTML('beforeend',`<div class="quote-options">
+        <select class="jh-select" aria-label="견적 상태"><option value="">견적 상태 전체</option><option value="active">유효</option><option value="closed">종결</option><option value="void">폐기</option></select>
+        <select class="jh-select" aria-label="현장 상태"><option value="">현장 상태 전체</option><option value="run">진행 중</option><option value="done">종료</option></select>
+        <label><input type="checkbox" ${state.previous?'':'checked'}> 개정 전 숨김</label></div>`);
+      const [status,site,hidden]=filters.querySelectorAll('select,input');
+      status.value=state.quoteStatus||'';site.value=state.buildStatus||'';
+      status.onchange=site.onchange=hidden.onchange=()=>{
+        state.quoteStatus=status.value;state.buildStatus=site.value;state.previous=!hidden.checked;
+        state.top=0;draw();
+      };
+    }
+    input.placeholder=archive?'견적명 · 번호 · 거래처 · 현장 · 품목 검색':'거래처 · 공사명 · 문서번호 검색';
+    list.classList.toggle('quote-list',!!archive);
+    list.innerHTML=items.map(r=>`<button data-row="${esc(r.key)}" aria-pressed="${sel===r}"><span>${esc(r.party)}<small>${esc(r.date)}</small></span><span title="${esc(r.title)}">${esc(r.title)}<small>${esc(r.x.no)}${archive?' · '+esc(r.project||'현장 미지정')+(r.x.rev>1?' · 개정 '+esc(r.x.rev)+'차':''):''}</small></span><b>${won(r.amount)}</b><small>${r.status}</small></button>`).join('')+(items.length?'':'<p>해당 문서가 없습니다.</p>');
     const x=sel?.x;
     right.innerHTML=sel?`<small>${sel.status} · ${esc(x.no)}</small><h3>${esc(sel.title)}</h3>${preview(sel)}
       ${btn('detail',pay?'지급 상세 · 완결 관리':sel.bill?'청구 상세 · 수금 관리':'견적 상세 · 개정 · 인쇄',true)}
-      ${sel.bill||!x.pjtId?'':btn('from','이 견적으로 청구서 작성')}`:'<p>문서를 선택하세요.</p>';
+      ${sel.bill||!isEstActive(x)||!x.pjtId?'':btn('from','이 견적으로 청구서 작성')}`:'<p>문서를 선택하세요.</p>';
     right.scrollTop=0;
-    right.innerHTML+='<div class="sales-links">'+(pay?btn('bills','지급·정산 전체'):btn('quotes','견적 전체 · 개정 이력')+btn('bills','청구·수금 전체'))+'</div>';
+    right.innerHTML+='<div class="sales-links">'+(pay?btn('bills','지급·정산 전체'):(projects?'':btn('quotes','견적 전체 · 개정 이력'))+btn('bills','청구·수금 전체'))+'</div>';
     list.scrollTop=state.top;left.scrollTop=state.side;
   }
   input.oninput=()=>{state.q=input.value;state.top=0;draw();};
@@ -116,7 +141,8 @@ export function salesView(root, model, state, open) {
         state.projectId=d.site;
         open('project',{id:d.site});
       }
-      state.tab=state.top=0;
+      if(state.tab!==1||pay)state.tab=0;
+      state.top=0;state.previous=false;state.quoteStatus=state.buildStatus='';
       state.company=state.month=state.q=input.value=center.querySelector('select').value=center.querySelector('input').value='';
       draw();return;
     }
@@ -131,7 +157,7 @@ export function salesView(root, model, state, open) {
   if(active && !state.side)active.scrollIntoView({block:'nearest'});
 }
 
-import { TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t8';
+import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t9';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');
@@ -153,11 +179,14 @@ export function overviewView(host,data,state,open){
   const columns=[['est','유효 견적'],['billed','청구액'],['done','수금액'],['due','미수금']];
   if(state.canPay)columns.push(['paid','지급예정서 발행'],['sent','지급 완료'],['pending','미지급금']);
   if(state.canPay && state.margin)columns.push(['profit','잠정 손익']);
-  const tools=[['projects','프로젝트 관리'],['comp','거래처 관리'],['est','견적 이력'],['billing','청구·수금 전체']];
+  const tools=[['comp','거래처 관리'],['billing','청구·수금 전체']];
+  const integrated=matchMedia('(min-width: 900px)').matches;
+  if(!integrated)tools.unshift(['projects','프로젝트 관리'],['est','견적 이력']);
   if(state.canPay)tools.push(['payout','지급·정산 전체'],['partners','협력사 관리'],['teamlabor','팀별 노무비'],['contracts','위탁 계약서']);
   if(state.close)tools.push(['closing','월말 마감'],['monthly','월간 보고서'],['acct','비용장부 대조']);
   host.innerHTML=`<div class="sales-hub so-hub"><div class="jh-plan__bar">${salesNav(state)}
     <input class="jh-input" placeholder="프로젝트명 · 코드 · 현장 검색" aria-label="프로젝트 검색">
+    ${integrated?'<button class="jh-btn" data-sales="register">＋ 프로젝트 등록</button>':''}
     <select class="jh-select" aria-label="관련 업무 열기"><option value="">관련 업무 열기</option>${groupPlanItems(tools).map(g=>`<optgroup label="${g.label}">${g.items.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <div class="so-layout"><div class="jh-card so-card"><div class="jh-plan__bar"><strong>프로젝트별 누계</strong><span class="jh-field__hint">프로젝트 연결분 · 공급가액 기준 · 원</span></div>
     <div class="so-scroll"><table><thead><tr><th>프로젝트</th>${columns.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody></tbody><tfoot></tfoot></table></div>
