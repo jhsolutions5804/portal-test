@@ -10,3 +10,12 @@ assert.equal(model.totals.inv,330);
 assert.equal(model.totals.receivable,110);
 assert.equal(model.totals.invDone,220);
 assert.ok(model.rows.every(r=>r.party==='가상'));
+const payment={...invoice,docType:'payment',total:550};
+const payout=salesRows({companies:[],projects:[],estimates:[{id:'e'}],
+  settlements:[invoice,payment,{...payment,status:'void'},{...payment,status:'done',total:330}]},true);
+assert.equal(payout.rows.length,2);
+assert.equal(payout.totals.pay,880);
+assert.equal(payout.totals.payDone,330);
+assert.equal(payout.totals.payable,550);
+assert.equal(payout.totals.inv,0);
+assert.equal(payout.quoted,0);

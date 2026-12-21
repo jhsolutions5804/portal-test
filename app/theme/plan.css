@@ -239,16 +239,16 @@ a.jh-plan__row { text-decoration: none; }
 .mm-results .jh-plan__table :is(td,th) {font-size:.8125rem;padding:clamp(.45rem,1.42vh,1rem) .55rem}
 .mm-results:not(:has(input:checked)) tr>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(10)) {display:none}
 
-.sales-root {max-width:100rem;margin:auto;container-type:inline-size}
+.sales-root {margin:0;container-type:inline-size}
 .sales-hub {display:grid;gap:.8rem;font-size:.85rem}
-.sales-hub .jh-input {width:32%;margin-left:auto}
+.sales-hub .jh-input {width:24%;margin-left:auto}
 .sales-stats,.sales-panes {display:grid;grid-template-columns:repeat(4,1fr)}
 .sales-stats>div {padding:.85rem 1.2rem}
 .sales-stats>div+div {border-left:1px solid var(--c-line)}
 .sales-hub small {display:block;color:var(--c-ink-2);font-size:.76rem}
 .sales-stats b,.sales-panes section b {display:block;font-size:1.25rem;margin-top:.35rem}
 .sales-stats div:last-child b {color:var(--c-danger)}
-.sales-panes {grid-template-columns:18% minmax(0,1fr) 24%;gap:.75rem;height:max(25rem,calc(100dvh - 17rem))}
+.sales-panes {grid-template-columns:15% minmax(0,1fr) 34%;gap:.75rem;height:max(25rem,calc(100dvh - 17rem))}
 .sales-panes>.jh-card {overflow:auto;min-width:0;scrollbar-width:thin}
 .sales-panes :is(aside,article) button {border:0;background:none;color:inherit;cursor:pointer;padding:.8rem;font:inherit}
 .sales-panes aside button,.sales-panes article>button {display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;border-bottom:1px solid var(--c-line)}
@@ -287,4 +287,32 @@ a.jh-plan__row { text-decoration: none; }
 @media (max-height:780px) {
  .sales-panes aside button {padding:.52rem .75rem}
  .sales-panes section .jh-btn {min-height:2rem;padding:.3rem}
+}
+.sales-stats:has(>div:nth-child(3):last-child) {grid-template-columns:repeat(3,1fr)}
+.sales-panes section .sales-meta,.sales-panes section .sales-money {display:grid;gap:.8rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sales-panes section .sales-money {grid-template-columns:repeat(3,1fr);background:var(--c-primary-weak);border-radius:.55rem;padding:.8rem;font-weight:600}
+.sales-money>div:last-child {color:var(--c-primary)}
+.sales-money small,.sales-meta small {font-weight:400;margin-bottom:.22rem}
+.sales-lines {max-height:13rem;overflow:auto}
+.sales-lines table {width:100%;border-collapse:collapse;font-size:.8rem}
+.sales-lines :is(td,th) {padding:.5rem .3rem;text-align:right;border-bottom:1px solid var(--c-line)}
+.sales-lines :is(td,th):first-child {text-align:left}
+.sales-lines th {position:sticky;top:0;background:var(--c-surface)}
+.sales-panes section details {margin-bottom:.8rem;white-space:pre-line}
+.sales-panes section summary {cursor:pointer}
+.sales-panes section .sales-links {display:flex;gap:.5rem;margin:0}
+.sales-panes section .sales-links button {flex:1;min-width:0}
+@container (min-width:100rem) {
+ .sales-panes {grid-template-columns:14% minmax(0,1fr) 36%}
+ .sales-panes section .sales-meta {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-height:800px) {
+ .sales-panes section {padding:.75rem}
+ .sales-panes section h3 {padding-top:.35rem}
+ .sales-panes section>div {margin:.6rem 0}
+ .sales-panes section .sales-meta {grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+ .sales-panes section .sales-money {padding:.45rem;gap:.35rem;font-size:.8rem}
+ .sales-panes section .jh-btn {margin-bottom:.3rem}
+ .sales-panes section .sales-links {margin-top:0}
+ .sales-lines :is(th,td) {padding:.25rem}
 }
