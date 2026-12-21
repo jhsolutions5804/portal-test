@@ -1,3 +1,4 @@
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261221t3';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');
@@ -25,15 +26,61 @@ export function menuTrial(app) {
   try { mode = localStorage.getItem(key) || mode; } catch {}
   if (!Object.hasOwn(choices,mode)) mode = defaultMode;
   const popup = () => mode === 'C' || mode === 'D';
+  function planMenu() {
+    const links = [...source.querySelectorAll('a.jh-sidenav__item:not([hidden])')];
+    if (!links.some(a => a.getAttribute('href') === '#/plan/home')) return null;
+    return groupPlanItems(links.map(a => [a.dataset.key,a]));
+  }
+  function copyItem(node) {
+    const copy = node.cloneNode(true);
+    if (node.matches('a')) {
+      copy.onclick = e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (popup()) { open = false; visibility(); toggle.focus(); }
+        node.click();
+      };
+    }
+    return copy;
+  }
+  function renderPlan(groups) {
+    const current = source.querySelector('[aria-current="page"]')?.dataset.key;
+    for (const {label,items} of groups) {
+      if (items[0][0] === 'home') {
+        panel.append(copyItem(items[0][1]));
+        continue;
+      }
+      const group = document.createElement('details');
+      group.className = 'plan-folder';
+      group.name = 'jh-plan-menu';
+      group.open = items.some(([key]) => key === current);
+      const summary = document.createElement('summary');
+      summary.textContent = label;
+      group.append(summary);
+      for (const [key,node] of items) {
+        const copy = copyItem(node);
+        if (key === 'sales') copy.textContent = '종합현황';
+        group.append(copy);
+      }
+      panel.append(group);
+    }
+  }
   function visibility() {
     panel.hidden = !source || !open;
     toggle.hidden = !source;
     toggle.setAttribute('aria-expanded',String(!panel.hidden));
-    toggle.textContent = (source?.querySelector('[aria-current="page"]')?.textContent || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
+    const current = source?.querySelector('[aria-current="page"]');
+    const group = source && planMenu()?.find(g => g.items.some(([,a])=>a===current));
+    const caption = group && current.dataset.key !== 'home'
+      ? group.label + ' › ' + (current.dataset.key === 'sales' ? '종합현황' : current.textContent)
+      : current?.textContent;
+    toggle.textContent = (caption || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
   }
   function render() {
     panel.replaceChildren();
     if (!source) return;
+    const groups = planMenu();
+    if (groups) { renderPlan(groups); visibility(); return; }
     for (const section of source.querySelectorAll('.jh-sidenav__sec')) {
       const group = document.createElement('div');
       const title = section.querySelector('.jh-sidenav__head')?.textContent || '메뉴';
@@ -44,16 +91,7 @@ export function menuTrial(app) {
       group.append(list);
       for (const node of section.querySelectorAll('.jh-sidenav__item,.jh-sidenav__sub')) {
         if (node.hidden) continue;
-        const copy = node.cloneNode(true);
-        if (node.matches('a')) {
-          copy.onclick = e => {
-            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            if (popup()) { open = false; visibility(); toggle.focus(); }
-            node.click();
-          };
-        }
-        list.append(copy);
+        list.append(copyItem(node));
       }
       panel.append(group);
     }

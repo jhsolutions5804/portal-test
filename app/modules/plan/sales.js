@@ -1,7 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261221t2';
-import { won } from './ui.js?v=20261221t2';
-import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t2';
-import { settleSummary } from './settlements.js?v=20261221t2';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t3';
+import { esc } from '../../core/ui.js?v=20261221t3';
+import { won } from './ui.js?v=20261221t3';
+import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t3';
+import { settleSummary } from './settlements.js?v=20261221t3';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -88,7 +89,7 @@ export function salesView(root, model, state, open) {
   draw();
 }
 
-import { pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t2';
+import { pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t3';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');
@@ -115,7 +116,7 @@ export function overviewView(host,data,state,open){
   if(state.close)tools.push(['closing','월말 마감'],['monthly','월간 보고서'],['acct','비용장부 대조']);
   host.innerHTML=`<div class="sales-hub"><div class="jh-plan__bar">${salesNav(state)}
     <input class="jh-input" placeholder="프로젝트명 · 코드 · 현장 검색" aria-label="프로젝트 검색">
-    <select class="jh-select" aria-label="관련 업무 열기"><option value="">관련 업무 열기</option>${tools.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></div>
+    <select class="jh-select" aria-label="관련 업무 열기"><option value="">관련 업무 열기</option>${groupPlanItems(tools).map(g=>`<optgroup label="${g.label}">${g.items.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <div class="jh-card so-card"><div class="jh-plan__bar"><strong>프로젝트별 누계</strong><span class="jh-field__hint">프로젝트 연결분 · 공급가액 기준 · 원</span></div>
     <div class="so-scroll"><table><thead><tr><th>프로젝트</th>${columns.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody></tbody><tfoot></tfoot></table></div>
     <div class="jh-field__hint">프로젝트명을 누르면 상세 내역이 열립니다. 프로젝트 미연결 문서는 집계에서 제외됩니다.${state.canPay&&state.margin?' 잠정 손익은 청구액에서 지급예정서 발행액을 뺀 값으로, 현장경비와 자체 인건비는 제외됩니다.':''}</div></div></div>`;
