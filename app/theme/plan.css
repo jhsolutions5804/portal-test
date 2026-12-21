@@ -449,3 +449,37 @@ a.jh-plan__row { text-decoration: none; }
  .sales-panes .quote-list>button span:nth-child(2){white-space:normal;overflow-wrap:anywhere;font-weight:600}
  .sales-panes .quote-list small{font-weight:400}
 }
+@media(min-width:900px){
+ .sales-panes.doc-wide:has(.sales-controls){grid-template-columns:clamp(11rem,15%,19rem) max(16rem,21%) minmax(0,1fr)}
+ .doc-wide .sales-controls,.doc-wide .quote-options{display:grid;grid-template-columns:1fr auto;gap:.25rem}
+ .doc-wide .sales-controls select,.doc-wide .quote-options label{grid-column:1/-1;width:100%}
+ .doc-wide .sales-controls input,.doc-wide .quote-options select{width:100%;min-width:0;font-size:.8rem}
+ .doc-wide .quote-options{grid-template-columns:1fr 1fr}
+ .doc-wide .sales-tabs button,.doc-wide .sales-controls button{padding:.45rem;font-size:.8rem}
+ .sales-panes.doc-wide .sales-docs>button{grid-template-columns:1fr auto;padding:.7rem;gap:.35rem}
+ .doc-wide .sales-docs>button span:nth-child(2){grid-area:1/1/2/3;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+ .doc-wide .sales-docs>button span:nth-child(2) small{font-weight:400}
+ .doc-wide .sales-docs>button span:first-child{font-size:.8rem}
+ .doc-wide .sales-docs>button>small{grid-column:2;grid-row:3}
+ .doc-wide .sales-docs>button b{align-self:start}
+ .doc-wide > section.jh-card{padding:0}
+ .doc-wide > section.jh-card>div{margin:0}
+ .doc-wide .doc-tools{display:flex;align-items:center;gap:.5rem;padding:.65rem 1rem;background:var(--c-primary-weak);color:var(--c-primary);flex-wrap:wrap}
+ .doc-tools strong{margin-right:auto}
+ .doc-wide > section .jh-btn{width:auto;margin:0;padding:.4rem .65rem;min-height:2rem}
+ .doc-inner .jh-plan{max-width:none;gap:.6rem}
+ .doc-inner .jh-plan>.jh-plan__bar:has([data-es-act="back"],[data-sl-act="back"]){display:none}
+ .doc-inner .jh-card{border:0;box-shadow:none}
+ .doc-inner .jh-plan__pad{grid-template-columns:minmax(0,1fr);gap:.85rem}
+ .doc-inner .jh-plan__totals{background:var(--c-primary-weak);padding:.85rem;border-radius:.5rem}
+ .doc-inner .jh-plan__bar>.jh-plan__main{min-width:12rem}
+ .doc-wide [inert]{opacity:.6}
+}
+.doc-status{display:flex;flex-wrap:wrap;gap:1rem;border-top:1px solid var(--c-line);padding:1rem}
+.doc-status span{flex:1;color:var(--c-ink-2);font-size:.8rem}
+.doc-status strong{display:block;color:var(--c-ink);font-size:.9rem;margin-top:.4rem}
+.doc-wide section:has([data-es-act="save"]) .doc-status{display:none}
+.doc-wide .doc-inner section.jh-card{padding:0}
+.doc-wide .doc-inner section.jh-card>div{margin:0}
+.doc-wide .doc-inner .jh-panel__head h3{padding:0}
+.doc-wide section .doc-compare{white-space:normal;margin:0}.doc-compare summary{color:var(--c-primary);padding:.5rem 0}

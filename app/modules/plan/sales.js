@@ -1,8 +1,8 @@
-import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t9';
-import { esc } from '../../core/ui.js?v=20261221t9';
-import { won } from './ui.js?v=20261221t9';
-import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t9';
-import { settleSummary } from './settlements.js?v=20261221t9';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261221t10';
+import { esc } from '../../core/ui.js?v=20261221t10';
+import { won } from './ui.js?v=20261221t10';
+import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t10';
+import { settleSummary } from './settlements.js?v=20261221t10';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false, history=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -57,6 +57,8 @@ export function salesView(root, model, state, open) {
     <div class="sales-panes"><aside class="jh-card"></aside><article class="jh-card"><div class="sales-tabs"></div><div class="sales-docs"></div></article><section class="jh-card"></section></div></div>`;
   const [left,center,right]=root.querySelector('.sales-panes').children;
   const projects=model.projects && sortProjects(model.projects);
+  const panes=left.parentElement;
+  if(projects)state.expanded??=true;
   const stats=root.querySelector('.sales-stats');
   if(projects){
     center.insertAdjacentHTML('afterbegin',`<div class="sales-controls"><select aria-label="거래처 필터" class="jh-select"><option value="">전체 거래처</option>${customers.map(c=>`<option value="${esc(c.id)}">${esc(c.company)}</option>`).join('')}</select>
@@ -80,7 +82,7 @@ export function salesView(root, model, state, open) {
   const input=root.querySelector('input');
   input.value=state.q;
   let sel;
-  function draw(){
+  function draw(keepRows=false){
     const scoped=projectDocuments(rows,state.projectId);
     if(projects){
       drawRail();
@@ -122,17 +124,64 @@ export function salesView(root, model, state, open) {
     }
     input.placeholder=archive?'견적명 · 번호 · 거래처 · 현장 · 품목 검색':'거래처 · 공사명 · 문서번호 검색';
     list.classList.toggle('quote-list',!!archive);
-    list.innerHTML=items.map(r=>`<button data-row="${esc(r.key)}" aria-pressed="${sel===r}"><span>${esc(r.party)}<small>${esc(r.date)}</small></span><span title="${esc(r.title)}">${esc(r.title)}<small>${esc(r.x.no)}${archive?' · '+esc(r.project||'현장 미지정')+(r.x.rev>1?' · 개정 '+esc(r.x.rev)+'차':''):''}</small></span><b>${won(r.amount)}</b><small>${r.status}</small></button>`).join('')+(items.length?'':'<p>해당 문서가 없습니다.</p>');
+    if(!keepRows)list.innerHTML=items.map(r=>`<button data-row="${esc(r.key)}" aria-pressed="${sel===r}"><span>${esc(r.party)}<small>${esc(r.date)}</small></span><span title="${esc(r.title)}">${esc(r.title)}<small>${esc(r.x.no)}${archive?' · '+esc(r.project||'현장 미지정')+(r.x.rev>1?' · 개정 '+esc(r.x.rev)+'차':''):''}</small></span><b>${won(r.amount)}</b><small>${r.status}</small></button>`).join('')+(items.length?'':'<p>해당 문서가 없습니다.</p>');
     const x=sel?.x;
+    panes.classList.toggle('doc-wide',!!projects&&state.expanded);
+    if(projects && state.expanded){
+      right.innerHTML=`<div class="doc-tools"><strong>${sel?esc(sel.status)+' · '+esc(x.no):'문서 상세'}</strong>
+        ${sel&&!sel.bill&&isEstActive(x)&&x.pjtId?btn('from','청구서 작성'):''}
+        ${btn('bills',pay?'지급·정산 전체':'청구·수금 전체')}
+        ${btn('width','목록 넓히기 ↗')}</div><div class="doc-inner"></div>`;
+      const node=right.lastElementChild;
+      if(sel){
+        model.showDocument(node,sel,id=>{
+          const revision=model.archive.find(r=>r.x.id===id);
+          if(!revision)return;
+          state.key=revision.key;state.tab=1;state.previous=true;
+          if(state.projectId && state.projectId!==revision.x.pjtId){
+            state.projectId=revision.x.pjtId||'';
+            open('project',{id:state.projectId});
+          }
+          state.company=state.month=state.q=state.quoteStatus=state.buildStatus='';
+          input.value=center.querySelector('select').value=center.querySelector('input').value='';
+          draw();
+          list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+        });
+        const linked=sel.bill?[]:rows.filter(r=>r.bill&&r.x.perEst?.[x.id]>0);
+        const billed=linked.reduce((total,r)=>total+Number(r.x.perEst[x.id]),0);
+        const progress=sel.bill
+          ?`<span>처리 상태<strong>${sel.status}</strong></span><span>기준월<strong>${esc(x.baseMonth||'—')}</strong></span>`
+          :`<span>연결 청구서<strong>${linked.length}건</strong></span><span>연결 청구액 · 공급가액<strong>${won(billed)}원</strong></span>`;
+        right.insertAdjacentHTML('beforeend',`<div class="doc-status">${progress}<span>문서 이력<strong>${esc(sel.date)} · ${sel.bill?'발행':x.rev>1?'개정 r'+esc(x.rev):'최초 발행'}</strong></span></div>`);
+      }
+      else node.innerHTML='<p>조건에 맞는 문서가 없습니다.</p>';
+      right.scrollTop=0;
+      list.scrollTop=state.top;left.scrollTop=state.side;
+      return;
+    }
     right.innerHTML=sel?`<small>${sel.status} · ${esc(x.no)}</small><h3>${esc(sel.title)}</h3>${preview(sel)}
       ${btn('detail',pay?'지급 상세 · 완결 관리':sel.bill?'청구 상세 · 수금 관리':'견적 상세 · 개정 · 인쇄',true)}
       ${sel.bill||!isEstActive(x)||!x.pjtId?'':btn('from','이 견적으로 청구서 작성')}`:'<p>문서를 선택하세요.</p>';
+    if(projects)right.insertAdjacentHTML('afterbegin',btn('width','상세 넓히기 ↗'));
     right.scrollTop=0;
     right.innerHTML+='<div class="sales-links">'+(pay?btn('bills','지급·정산 전체'):(projects?'':btn('quotes','견적 전체 · 개정 이력'))+btn('bills','청구·수금 전체'))+'</div>';
     list.scrollTop=state.top;left.scrollTop=state.side;
   }
   input.oninput=()=>{state.q=input.value;state.top=0;draw();};
-  root.querySelector('.sales-hub').onclick=e=>{
+  const hub=root.querySelector('.sales-hub');
+  const editing=()=>right.querySelector('[data-es-act="save"],[data-sl-act="link-save"],[data-sl-act="acct-save"]');
+  if(projects){
+    const lock=()=>{
+      const busy=!!editing();
+      for(const el of [left,center,hub.firstElementChild,right.querySelector('.doc-tools')])if(el)el.inert=busy;
+    };
+    new MutationObserver(lock).observe(right,{childList:true,subtree:true});
+    list.ondblclick=e=>{
+      if(!state.expanded && e.target.closest('[data-row]')){state.expanded=true;draw();}
+    };
+  }
+  hub.onclick=e=>{
+    if(e.composedPath().some(el=>el.classList?.contains('doc-inner')))return;
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
     state.side=left.scrollTop;state.top=list.scrollTop;
@@ -146,18 +195,29 @@ export function salesView(root, model, state, open) {
       state.company=state.month=state.q=input.value=center.querySelector('select').value=center.querySelector('input').value='';
       draw();return;
     }
+    if(projects && (d.sales==='width'||d.sales==='detail')){
+      state.expanded=!state.expanded;draw();
+      list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+      return;
+    }
     if(d.sales){open(d.sales,sel);return;}
     if(d.party!==undefined){state.company=d.party;state.tab=0;state.q=input.value='';state.top=0;}
     if(d.group!==undefined){state.tab=Number(d.group);state.top=0;}
-    if(d.row)state.key=d.row;
+    if(d.row){
+      state.key=d.row;
+      list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-pressed','true');
+      draw(true);return;
+    }
     draw();
   };
   draw();
+  if(projects)list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   const active=left.querySelector('[data-site][aria-pressed=true]');
   if(active && !state.side)active.scrollIntoView({block:'nearest'});
 }
 
-import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t9';
+import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t10';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');

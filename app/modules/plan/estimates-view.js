@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261221t9';
-import { won, signed, card, chip, fld, selectHtml, pagerHtml } from './ui.js?v=20261221t9';
-import { EST_PAGE_SIZE, estFilterOptions, filterEstimates, sortEstimates, estGroup, isSuperseded, estTag, estSupply, estTotal, itemAmt, suppliers, clients, draftTotals, compareEstimates } from './estimates.js?v=20261221t9';
-import { paginate } from './projects.js?v=20261221t9';
+import { esc } from '../../core/ui.js?v=20261221t10';
+import { won, signed, card, chip, fld, selectHtml, pagerHtml } from './ui.js?v=20261221t10';
+import { EST_PAGE_SIZE, estFilterOptions, filterEstimates, sortEstimates, estGroup, isSuperseded, estTag, estSupply, estTotal, itemAmt, suppliers, clients, draftTotals, compareEstimates } from './estimates.js?v=20261221t10';
+import { paginate } from './projects.js?v=20261221t10';
 const pjtOf = (st, id) => st.projects.find((x) => x.id === id) || null;
 const filterSel = (key, val, label, opts) => selectHtml('data-es-filter="' + key + '"', val, [['', label]].concat(opts));
 /** 견적 목록: 필터 5개 + 개정 전 버전 숨기기, 10건씩 쪽 나눔 */
@@ -29,10 +29,10 @@ function historyHtml(st, e) {
   const list = g.slice().reverse().map((x) => '<button type="button" class="jh-plan__row" data-es-open="' + esc(x.id) + '"' + (x.id === e.id ? ' aria-current="true"' : '') + '><span class="jh-plan__line"><strong>r' + (x.rev || 1) + '</strong><span class="jh-field__hint">' + esc(x.no + ' · ' + x.date) + '</span>' + (isSuperseded(x) ? chip('개정됨', 'gray') : x.status === 'closed' ? chip('종결', 'blue') : x.status === 'void' ? chip('폐기', 'gray') : chip('현재', 'green')) + '</span><strong>' + won(estTotal(x)) + '</strong></button>').join('');
   const rows = cm.rows.map((r) => { const [lb, tn] = STATUS_LABEL[r.status]; return '<tr data-st="' + r.status + '"><td>' + (lb ? chip(lb, tn) : '') + '</td><td>' + esc(r.name) + (r.spec ? ' <span class="jh-field__hint">' + esc(r.spec) + '</span>' : '') + '</td>' + cmpCell(r, 'qty') + cmpCell(r, 'price') + cmpCell(r, 'amount') + '</tr>'; }).join('');
   const sum = cm.identical ? '<div class="jh-field__hint">두 버전의 내용이 같습니다.</div>' : '<div class="jh-plan__line">' + (cm.summary.added ? chip('추가 ' + cm.summary.added, 'green') : '') + (cm.summary.removed ? chip('삭제 ' + cm.summary.removed, 'gray') : '') + (cm.summary.changed ? chip('변경 ' + cm.summary.changed, 'amber') : '') + (cm.title.changed ? chip('제목 변경', 'amber') : '') + (cm.notes.changed ? chip('특기사항 변경', 'amber') : '') + '</div>';
-  const body = '<div class="jh-plan__pad">' + list + '<div class="jh-plan__cmp"><span class="jh-field__label">비교</span>' + selectHtml('data-es-cmp="a"', aId, opts) + '<span>→</span>' + selectHtml('data-es-cmp="b"', bId, opts) + '</div>' + sum
+  const body = '<div class="jh-plan__pad">' + list + (st.inPane?'<details class="doc-compare"'+(st.cmp.a||st.cmp.b?' open':'')+'><summary>버전 비교</summary>':'') + '<div class="jh-plan__cmp"><span class="jh-field__label">비교</span>' + selectHtml('data-es-cmp="a"', aId, opts) + '<span>→</span>' + selectHtml('data-es-cmp="b"', bId, opts) + '</div>' + sum
     + '<div class="jh-plan__scroll"><table class="jh-plan__table"><thead><tr><th></th><th>품명</th><th class="jh-plan__num">수량</th><th class="jh-plan__num">단가</th><th class="jh-plan__num">금액</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<div class="jh-plan__totals"><span>공급가액 ' + won(cm.supply.from) + ' → <strong>' + won(cm.supply.to) + '</strong> ' + delta(cm.supply.delta) + '</span><span>합계 ' + won(cm.total.from) + ' → <strong>' + won(cm.total.to) + '</strong> ' + delta(cm.total.delta) + '</span></div>'
-    + (cm.title.changed ? '<div class="jh-field__hint">제목: ' + esc(cm.title.from) + ' → ' + esc(cm.title.to) + '</div>' : '') + (cm.notes.changed ? '<div class="jh-field__hint">특기사항: ' + esc(cm.notes.from || '(없음)') + ' → ' + esc(cm.notes.to || '(없음)') + '</div>' : '') + '</div>';
+    + (cm.title.changed ? '<div class="jh-field__hint">제목: ' + esc(cm.title.from) + ' → ' + esc(cm.title.to) + '</div>' : '') + (cm.notes.changed ? '<div class="jh-field__hint">특기사항: ' + esc(cm.notes.from || '(없음)') + ' → ' + esc(cm.notes.to || '(없음)') + '</div>' : '') + (st.inPane?'</details>':'') + '</div>';
   return card('개정 이력 (' + g.length + '개 버전)', body);
 }
 /** 견적 상세: 종결·폐기 안내, 거래처, 품목, 합계, 특기사항, 개정 이력·비교 */
