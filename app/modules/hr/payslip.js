@@ -1,17 +1,18 @@
 /* 급여명세서 계산 — 구포털(hr) psCalcAll 과 근태 집계(psFetchAttendanceData)·야간/주휴/휴일 수당·여비교통비를 그대로 옮긴 순수 함수.
  * 화면·네트워크 없이 시험할 수 있다. 기준(구포털과 같음):
  *  · 기본근로수당 금액은 시급×173.8h(연봉계약서 산식), 초과/부족 판정은 그 달 소정근로시간(평일×8h, 공휴일 제외) 대비 실근무+유급휴가
- *  · 충족하면 초과분 × 시급 × 1.5 = 연장근로수당, 못 채우면 부족분 × 시급을 기본근로수당에서 차감
- *  · 야간근로수당 = 22:00~06:00 실근무 × 시급 × 0.5, 주휴수당 = 시급×8×(그 주 소정근로일 개근한 주 수), 휴일근로수당 = 8h 이내 ×1.5 + 초과 ×2.0
+ *  · 충족하면 초과분 × 시급 × 1.5 = 연장근로수당, 못 채워도 기본근로수당은 차감하지 않는다(월급제, 대표님 2026-12-22 "기본급 빼지마") — 부족 시간은 표시만
+ *  · 야간근로수당 = 22:00~06:00 실근무 × 시급 × 0.5, 주휴수당 = 월 주휴(시급×8×4.345) − 개근하지 못한 주 × 시급×8(2026-12-22~, 5주 달에 ×5로 계약보다 많이 나가던 오류 수정), 휴일근로수당 = 8h 이내 ×1.5 + 초과 ×2.0
  *  · 4대보험: 국민연금 4.5% · 건강보험 3.545% · 장기요양 건강보험료×12.81% · 고용보험 0.9%, 소득세 간이세액표(공제대상 가족·자녀·원천징수 비율 반영) + 지방소득세 10%(10원 미만 절사)
  *  · 지급계(4대보험 산정 기준) = 급여 + 상여 + 특별성과급 + 특근수당 + 기술수당, 여비교통비는 실비변상이라 제외하고 실수령에만 더한다 */
-import { annualSalary } from './offer.js?v=20261221t10';
-import { monthlyStandardHours } from '../../shared/worktime.js?v=20261221t10';
-import { computeLeaveHoursForMonth } from '../../shared/leave-hours.js?v=20261221t10';
-import { lookupIncomeTax, localIncomeTax } from '../../shared/tax-table.js?v=20261221t10';
+import { annualSalary } from './offer.js?v=20261222a';
+import { monthlyStandardHours } from '../../shared/worktime.js?v=20261222a';
+import { computeLeaveHoursForMonth } from '../../shared/leave-hours.js?v=20261222a';
+import { lookupIncomeTax, localIncomeTax } from '../../shared/tax-table.js?v=20261222a';
 const pad = (n) => String(n).padStart(2, '0');
 const N = (v) => Number(v || 0) || 0;
-export const PS_DOC_VER = 'v7';   // 급여명세서 양식 v7(2026-10-13~): 4대보험 요율을 급여 월의 법정 요율로 계산·표기(payslip-doc.js). 근로·연봉계약서는 v6 그대로
+export const PS_DOC_VER = 'v8';   // v8(2026-12-22~): 기본급 부족분 차감 폐지·주휴 월 고정에서 미개근 주만 차감 — 산출식 문구 변경(payslip-doc.js). v7 이전 저장분은 저장 당시 양식 그대로
+export const PS_DOC_VER_PREV = 'v7';   // 급여명세서 양식 v7(2026-10-13~): 4대보험 요율을 급여 월의 법정 요율로 계산·표기(payslip-doc.js). 근로·연봉계약서는 v6 그대로
 export const PS_TRAVEL_PER_DAY = { personal_near: 10000, personal_far: 20000, company_car: 10000 };
 export const PS_LONGTRIP_WEEKLY_MAX = 5;
 export const PS_TRAVEL_LABEL = { personal_near: '🚗 개인차량 · 40km 이내 (1만원/일)', personal_far: '🚗 개인차량 · 40km 초과 (2만원/일)', company_car: '🚙 회사차량 (거리무관 1만원/일)', longtrip: '🚄 지방장기출장 · 왕복KTX 실비' };
@@ -38,14 +39,17 @@ export function nightHours(checkIn, checkOut) {
   for (const [ws, we] of [[-120, 360], [1320, 1800]]) { const os = Math.max(startMin, ws), oe = Math.min(endMin, we); if (oe > os) mins += oe - os; } return mins / 60;
 }
 function isoWeekKey(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dayNum = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - dayNum + 3); const ft = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); const wn = 1 + Math.round(((t - ft) / 86400000 - 3 + (ft.getUTCDay() + 6) % 7) / 7); return t.getUTCFullYear() + '-W' + wn; }
-/** 주휴수당(근기법 55조): 그 주 소정근로일(평일, 공휴일 제외)을 모두 출근 또는 승인된 휴가로 채운 주만 인정, 1주 = 시급×8. 그 달 출퇴근 기록이 전혀 없으면 고정값(fallbackWeekly)으로 추정 */
+/** 주휴수당(근기법 55조): 그 주 소정근로일(평일, 공휴일 제외)을 모두 출근 또는 승인된 휴가로 채운 주를 개근으로 본다.
+ *  월급제라 연봉계약서의 월 주휴(시급×8×4.345)를 기준으로, 개근하지 못한 주마다 1주분(시급×8)만 뺀다 — 주가 5개인 달에도 계약 금액을 넘지 않는다(2026-12-22 대표님 확인, 이전: 시급×8×개근 주 수).
+ *  그 달 출퇴근 기록이 전혀 없으면 고정값(fallbackWeekly)으로 추정 */
 export function weeklyHolidayPay(hourly, year, month, attDates, leaveDocs, workerName, fallbackWeekly, holidaySet) {
   if (!attDates || attDates.size === 0) return { weeklyPay: Math.round(fallbackWeekly || 0), qualifyingWeeks: null, totalWeeks: null, weekDetails: [], estimated: true };
   const covered = (ds) => (leaveDocs || []).some((lv) => (lv.status === 'approved' || lv.status === 'posted') && (lv.authorName || lv.name || '') === workerName && lv.startDate && lv.endDate && ds >= lv.startDate && ds <= lv.endDate);
   const weekMap = {}; const last = new Date(year, month, 0);
   for (let cur = new Date(year, month - 1, 1); cur <= last; cur.setDate(cur.getDate() + 1)) { const dow = cur.getDay(); const ds = cur.getFullYear() + '-' + pad(cur.getMonth() + 1) + '-' + pad(cur.getDate()); if (dow !== 0 && dow !== 6 && !(holidaySet && holidaySet.has(ds))) (weekMap[isoWeekKey(cur)] = weekMap[isoWeekKey(cur)] || []).push(ds); }
   let q = 0; const weekDetails = []; for (const [wk, dates] of Object.entries(weekMap)) { const allPresent = dates.every((d) => attDates.has(d) || covered(d)); if (allPresent) q++; weekDetails.push({ week: wk, dates, allPresent, meetsHours: true, qualifies: allPresent }); }
-  return { weeklyPay: Math.round((hourly || 0) * 8 * q), qualifyingWeeks: q, totalWeeks: Object.keys(weekMap).length, weekDetails, estimated: false };
+  const total = Object.keys(weekMap).length; const monthly = Math.round((hourly || 0) * 8 * 4.345); const missed = total - q;
+  return { weeklyPay: Math.max(0, Math.round(monthly - (hourly || 0) * 8 * missed)), qualifyingWeeks: q, totalWeeks: total, missedWeeks: missed, weekDetails, estimated: false };
 }
 /** 휴일근로수당(근기법 56조 2항): 8시간 이내 ×1.5, 초과 ×2.0 — 그 시간의 정상임금 포함 총액 */
 export function holidayPay(hourly, records) { if (!hourly || !records || !records.length) return { holidayPay: 0, holidayHours: 0 }; let pay = 0, hours = 0; for (const r of records) { const h = Number(r.workHours) || 0; if (h <= 0) continue; hours += h; pay += Math.round(hourly * Math.min(h, 8) * 1.5) + Math.round(hourly * Math.max(0, h - 8) * 2.0); } return { holidayPay: pay, holidayHours: hours }; }
@@ -67,7 +71,7 @@ export function payslipCalc(inp) {
   const x = inp || {}; const o = x.o || {}; const hourly = N(x.hourly); const hasContract = hourly > 0 || x.hasContract; const ordExtra = N(x.ordinaryExtra); const rate = hourly > 0 && ordExtra > 0 ? hourly + ordExtra / PS_PAY_FACTOR : hourly; const sal0 = hasContract ? annualSalary(hourly) : { basic: 0, fixedOt: 0, fixedNight: 0, weekly: 0, total: 0 };   // rate: v7 계약서의 통상임금 포함 항목 반영 단가 = (기본+주휴+통상 포함 항목)÷208.56 — 항목이 없으면 hourly 와 같다
   const attHours = N(x.attHours), leaveHours = N(x.leaveHours), nightH = N(x.nightHours); const actual = attHours + leaveHours; const [py, pm] = String(x.month || '').split('-').map(Number); const threshold = py && pm ? monthlyStandardHours(py, pm, x.holidaySet) : 209; const diff = actual - threshold; const comp = x.wageType === 'comprehensive';
   let basicAuto = sal0.basic, otHours = 0, otPayAuto = 0, shortHours = 0, shortDeduct = 0;
-  if (hourly > 0 && hasContract) { if (diff >= 0) { otHours = diff; otPayAuto = comp ? N(x.fixedOT) : Math.round(rate * otHours * 1.5); } else { shortHours = -diff; shortDeduct = Math.round(hourly * shortHours); basicAuto = Math.max(0, sal0.basic - shortDeduct); otPayAuto = comp ? N(x.fixedOT) : 0; } }
+  if (hourly > 0 && hasContract) { if (diff >= 0) { otHours = diff; otPayAuto = comp ? N(x.fixedOT) : Math.round(rate * otHours * 1.5); } else { shortHours = -diff; shortDeduct = 0; basicAuto = sal0.basic; otPayAuto = comp ? N(x.fixedOT) : 0; } }   // 부족 시간은 기록만 — 기본근로수당은 계약 금액 그대로(2026-12-22)
   const nightPayAuto = comp ? N(x.fixedNight) : (hourly > 0 ? Math.round(rate * nightH * 0.5) : 0);
   const wk = py && pm ? weeklyHolidayPay(rate, py, pm, x.attDates, x.leaveDocs, x.workerName, sal0.weekly, x.holidaySet) : { weeklyPay: sal0.weekly, qualifyingWeeks: null, totalWeeks: null, weekDetails: [], estimated: true };
   const hol = holidayPay(rate, x.holidayRecords); const pick = (k, auto) => (o[k] !== undefined && o[k] !== null ? Number(o[k]) : auto);

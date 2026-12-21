@@ -1,30 +1,30 @@
-import { esc } from '../../core/ui.js?v=20261221t10';
-import { pageTableHtml } from '../../shared/pager.js?v=20261221t10';
-import { rtWon, retireRecordsSorted } from './retire.js?v=20261221t10';
-import { otSummary, otPerson, otAmount } from './overtime.js?v=20261221t10';
-import { PS_TRAVEL_LABEL, PS_TRAVEL_PER_DAY, PS_LONGTRIP_WEEKLY_MAX, PS_DOC_VER, payslipCalc, travelItemAmount } from './payslip.js?v=20261221t10';
-import { PS_HISTORY_V7 } from './payslip-doc.js?v=20261221t10';
-import { weeklyCardHtml } from './weekly-view.js?v=20261221t10';
-import { purgeCardHtml, purgeChipHtml } from './recruit-purge-view.js?v=20261221t10';
-import { historyCardHtml } from './history-view.js?v=20261221t10';
-import { careerCardHtml } from './career-view.js?v=20261221t10';
-import { docTplVer, DOC_TPL_CURRENT, DOC_TPL_HISTORY } from './frozen-docs.js?v=20261221t10';
-import { shortTypeCardHtml, shortFormCardsHtml } from './short-view.js?v=20261221t10';
-import { c7TypeCardHtml, c7PeriodCardHtml, c7PlaceCardHtml, c7HoursHtml, c7ItemsCardHtml, c7SumHtml } from './contract-v7-view.js?v=20261221t10';
-import { capsInit, capsPanelHtml } from './caps-view.js?v=20261221t10';
-import { PAY_BASIS_LABELS, payConv, annualStatus, annualSorted } from './annual.js?v=20261221t10';
-import { sendLogText } from './sign.js?v=20261221t10';
-import { maskedView } from './identity.js?v=20261221t10';
-import { HOME_LISTS, homeListRows, SEAL_KEYS } from './home.js?v=20261221t10';
-import { TRIP_TYPES, attCalendar, attMonthSummary, attDefaultBreak } from './attendance.js?v=20261221t10';
-import { ADMIN_LEAVE_TYPES, ENTRY_LEAVE_TYPES } from './leave-admin.js?v=20261221t10';
-import { LP_STAGE, LP_METHODS, LP_REPLY_LABEL, lpItems, lpSummary, lpFormCtx, lpFormInfo, lpRecsSorted } from './leave-promo.js?v=20261221t10';
-import { _hzDot } from './leave-promo-docs.js?v=20261221t10';
-import { DS_REASON, DS_EXEMPT, DS_DELIVERY, dsCalc, dsMessages } from './dismissal.js?v=20261221t10';
-import { offerCalc, offerNotes, OFFER_KIND, OFFER_HB, OFFER_HW, OFFER_HF } from './offer.js?v=20261221t10';
-import { isOffDay, holidayName } from '../../shared/holidays.js?v=20261221t10';
-import { RANK_ORDER, deptOptions } from '../../shared/org.js?v=20261221t10';
-import { counts, filterWorkers, stepNow, workPeriod, maskJumin, maskAccount, birthText, contractState, isResigned, EMP_TYPES, historyText, nextEmpNo, kstToday, leaveRows, leaveEntries, leaveTotals, wonText, filterEvents, JOB_PAGES, JOB_STATUS, JOB_OPT, JOB_OPT_DEFAULT, jobCompose, jobOrder, jobMeta, interviewsSorted, RRQ_STATUS, rrqKindOf, rrqDone, rrqFilter, rrqCounts, HC_TYPES, hcGrid, hcByDate, hcSort, EVAL_GRADES, gradeLabel, evalSorted, APP_STATUS, appStatusOf, appFilter, appCounts, splitInterview, resumeSections, SAL_POSITIONS, salRows, salMatrix, taxInfoOf, taxBasisNote } from './logic.js?v=20261221t10';
+import { esc } from '../../core/ui.js?v=20261222a';
+import { pageTableHtml } from '../../shared/pager.js?v=20261222a';
+import { rtWon, retireRecordsSorted } from './retire.js?v=20261222a';
+import { otSummary, otPerson, otAmount } from './overtime.js?v=20261222a';
+import { PS_TRAVEL_LABEL, PS_TRAVEL_PER_DAY, PS_LONGTRIP_WEEKLY_MAX, PS_DOC_VER, payslipCalc, travelItemAmount } from './payslip.js?v=20261222a';
+import { PS_HISTORY_V7, PS_HISTORY_V8 } from './payslip-doc.js?v=20261222a';
+import { weeklyCardHtml } from './weekly-view.js?v=20261222a';
+import { purgeCardHtml, purgeChipHtml } from './recruit-purge-view.js?v=20261222a';
+import { historyCardHtml } from './history-view.js?v=20261222a';
+import { careerCardHtml } from './career-view.js?v=20261222a';
+import { docTplVer, DOC_TPL_CURRENT, DOC_TPL_HISTORY } from './frozen-docs.js?v=20261222a';
+import { shortTypeCardHtml, shortFormCardsHtml } from './short-view.js?v=20261222a';
+import { c7TypeCardHtml, c7PeriodCardHtml, c7PlaceCardHtml, c7HoursHtml, c7ItemsCardHtml, c7SumHtml } from './contract-v7-view.js?v=20261222a';
+import { capsInit, capsPanelHtml } from './caps-view.js?v=20261222a';
+import { PAY_BASIS_LABELS, payConv, annualStatus, annualSorted } from './annual.js?v=20261222a';
+import { sendLogText } from './sign.js?v=20261222a';
+import { maskedView } from './identity.js?v=20261222a';
+import { HOME_LISTS, homeListRows, SEAL_KEYS } from './home.js?v=20261222a';
+import { TRIP_TYPES, attCalendar, attMonthSummary, attDefaultBreak } from './attendance.js?v=20261222a';
+import { ADMIN_LEAVE_TYPES, ENTRY_LEAVE_TYPES } from './leave-admin.js?v=20261222a';
+import { LP_STAGE, LP_METHODS, LP_REPLY_LABEL, lpItems, lpSummary, lpFormCtx, lpFormInfo, lpRecsSorted } from './leave-promo.js?v=20261222a';
+import { _hzDot } from './leave-promo-docs.js?v=20261222a';
+import { DS_REASON, DS_EXEMPT, DS_DELIVERY, dsCalc, dsMessages } from './dismissal.js?v=20261222a';
+import { offerCalc, offerNotes, OFFER_KIND, OFFER_HB, OFFER_HW, OFFER_HF } from './offer.js?v=20261222a';
+import { isOffDay, holidayName } from '../../shared/holidays.js?v=20261222a';
+import { RANK_ORDER, deptOptions } from '../../shared/org.js?v=20261222a';
+import { counts, filterWorkers, stepNow, workPeriod, maskJumin, maskAccount, birthText, contractState, isResigned, EMP_TYPES, historyText, nextEmpNo, kstToday, leaveRows, leaveEntries, leaveTotals, wonText, filterEvents, JOB_PAGES, JOB_STATUS, JOB_OPT, JOB_OPT_DEFAULT, jobCompose, jobOrder, jobMeta, interviewsSorted, RRQ_STATUS, rrqKindOf, rrqDone, rrqFilter, rrqCounts, HC_TYPES, hcGrid, hcByDate, hcSort, EVAL_GRADES, gradeLabel, evalSorted, APP_STATUS, appStatusOf, appFilter, appCounts, splitInterview, resumeSections, SAL_POSITIONS, salRows, salMatrix, taxInfoOf, taxBasisNote } from './logic.js?v=20261222a';
 
 const chip = (text, tone) => '<span class="jh-chip" data-tone="' + tone + '">' + esc(text) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -501,7 +501,7 @@ export function payslipHtml2(st) {
   const left = card('기준월 · 근로자', '<div class="jh-hr__pad"><div class="jh-hr__condbar">' + fld('기준월', '<input class="jh-input" type="month" data-p-month value="' + esc(st.pMonth) + '">') + fld('지급일', '<input class="jh-input" type="date" data-p-paydate value="' + esc(st.pPayDate) + '">') + fld('근로자', workerSel) + (w ? fld('계좌번호', '<input class="jh-input" data-p-bank value="' + esc(st.pBank) + '" placeholder="계좌 미등록">') : '') + '</div>'
     + (w ? '<div class="jh-field__hint"><b>' + esc(w.name) + '</b> ' + esc(w.rank || '') + ' · ' + esc(w.dept || '') + (st.pAnnual ? ' · 연봉계약서 시급 ' + pw(st.pAnnual.hourly) + '원' + (st.pAnnual.wageType === 'comprehensive' ? ' · 포괄임금제' : '') : '') + '</div>' + (st.pAnnual ? '' : '<div class="jh-alert" data-tone="warn" role="status">⚠️ 연봉계약서가 없어 급여를 계산할 수 없습니다.</div>') : '') + '</div>');
   if (!w) return '<div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="ghost" data-p-act="list">📂 급여명세서 조회</button></div>' + left + '<div class="jh-empty">위에서 근로자를 선택하세요</div>';
-  const info = '실근무 ' + (s.attHours || 0).toFixed(1) + 'h + 유급휴가 ' + (s.leaveHours || 0).toFixed(1) + 'h = 인정 ' + (s.actualHours || 0).toFixed(1) + 'h (기준 ' + (s.standardHours || 209) + 'h)' + ((s.otHours || 0) > 0 ? ' · 연장 ' + s.otHours.toFixed(1) + 'h' : '') + ((s.shortHours || 0) > 0 ? ' · 부족 ' + s.shortHours.toFixed(1) + 'h' : '') + ((s.nightHours || 0) > 0 ? ' · 야간 ' + s.nightHours.toFixed(1) + 'h' : '') + ((s.holidayHours || 0) > 0 ? ' · 휴일 ' + s.holidayHours.toFixed(1) + 'h' : '') + '<br>주휴: ' + (s.weeklyEstimated ? '출퇴근기록 없어 추정값' : '개근 ' + s.weeklyQualifyingWeeks + '/' + s.weeklyTotalWeeks + '주');
+  const info = '실근무 ' + (s.attHours || 0).toFixed(1) + 'h + 유급휴가 ' + (s.leaveHours || 0).toFixed(1) + 'h = 인정 ' + (s.actualHours || 0).toFixed(1) + 'h (기준 ' + (s.standardHours || 209) + 'h)' + ((s.otHours || 0) > 0 ? ' · 연장 ' + s.otHours.toFixed(1) + 'h' : '') + ((s.shortHours || 0) > 0 ? ' · 부족 ' + s.shortHours.toFixed(1) + 'h(기본급 차감 없음)' : '') + ((s.nightHours || 0) > 0 ? ' · 야간 ' + s.nightHours.toFixed(1) + 'h' : '') + ((s.holidayHours || 0) > 0 ? ' · 휴일 ' + s.holidayHours.toFixed(1) + 'h' : '') + '<br>주휴: ' + (s.weeklyEstimated ? '출퇴근기록 없어 추정값' : '개근 ' + s.weeklyQualifyingWeeks + '/' + s.weeklyTotalWeeks + '주' + (s.weeklyTotalWeeks > s.weeklyQualifyingWeeks ? ' (월 주휴에서 ' + (s.weeklyTotalWeeks - s.weeklyQualifyingWeeks) + '주분 차감)' : ' (월 주휴 전액)'));
   const pay = card('💳 지급 내역', '<div class="jh-hr__pad">' + [['기본근로수당', 'basic'], ['연장근로수당', 'fixedOt'], ['야간근로수당', 'fixedNight'], ['주휴수당', 'weekly'], ['휴일근로수당', 'holidayPay']].map(([l, k]) => ovr(k, l, s[k] || 0)).join('') + '<div class="jh-field__hint">' + info + '</div>' + mny('bonus', '상여금(초과근로)', '전자결재·초과근로 수당 합계 자동') + mny('specialBonus', '특별상여') + psItemsHtml(st)
     + '<div class="jh-field"><label class="jh-field__label">여비교통비 <span class="jh-field__hint">(비과세, 지급계 미포함, 여러 유형 동시 등록 가능)</span></label>' + psTravelHtml(st) + '<div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="ghost" data-p-act="travel-add">+ 이동유형 추가</button><button type="button" class="jh-btn" data-variant="secondary" data-p-act="travel-import">📥 근로시간에서 불러오기' + (st.pAtt.businessTrips.length ? ' (' + st.pAtt.businessTrips.length + '일)' : '') + '</button></div><div class="jh-hr__line"><span class="jh-hr__label">여비교통비 합계</span><strong>' + pw(st.pTravelTotal) + '원</strong></div></div><div class="jh-hr__line" style="border-top:2px solid var(--c-line)"><strong>지급계</strong><strong>' + pw(c.totalPay) + '원</strong></div></div>');
   const ded = card('➖ 공제 내역', '<div class="jh-hr__pad">' + [['국민연금', 'pension'], ['건강보험', 'health'], ['장기요양', 'ltcare'], ['고용보험', 'employ'], ['소득세', 'incomeTax'], ['지방소득세', 'localTax']].map(([l, k]) => ovr(k, l, c[k] || 0)).join('') + mny('dormitory', '기숙사') + psDeductHtml(st) + (() => { const nt = taxBasisNote(w); return '<div class="jh-field__hint" data-tax-basis' + (nt.warn ? ' data-warn' : '') + '>' + '소득세(간이세액표) 계산에 쓴 값: ' + esc(nt.text) + '</div>'; })() + '<div class="jh-hr__line" style="border-top:2px solid var(--c-line)"><strong>공제계</strong><strong style="color:var(--c-danger)">' + pw(c.totalDeduct) + '원</strong></div></div>');
@@ -640,7 +640,7 @@ export function homeHtml() {
 
 /** 양식 변경 이력(📜): 저장 서류는 저장 당시 양식으로만 그려진다는 원칙과 버전별 변경 내용 */
 export function tplHistoryHtml(kind, label) {
-  const rows = DOC_TPL_HISTORY.concat([PS_HISTORY_V7]).reverse().map((h) => '<div class="jh-hr__post"><div class="jh-hr__bar"><strong>' + esc(h.ver) + (h.ver === (kind === 'payslip' ? PS_DOC_VER : DOC_TPL_CURRENT) ? ' · 현재 적용중' : '') + '</strong><span class="jh-field__hint">' + (h.from ? esc(String(h.from).slice(0, 16).replace('T', ' ')) + ' 부터' : '최초 양식') + '</span></div><div class="jh-field__hint">' + esc(h[kind] || '-') + '</div></div>').join('');
+  const rows = DOC_TPL_HISTORY.concat([PS_HISTORY_V7, PS_HISTORY_V8]).reverse().map((h) => '<div class="jh-hr__post"><div class="jh-hr__bar"><strong>' + esc(h.ver) + (h.ver === (kind === 'payslip' ? PS_DOC_VER : DOC_TPL_CURRENT) ? ' · 현재 적용중' : '') + '</strong><span class="jh-field__hint">' + (h.from ? esc(String(h.from).slice(0, 16).replace('T', ' ')) + ' 부터' : '최초 양식') + '</span></div><div class="jh-field__hint">' + esc(h[kind] || '-') + '</div></div>').join('');
   return card('📜 ' + label + ' 양식 변경 이력', '<div class="jh-hr__pad"><div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="ghost" data-tpl-close>닫기</button></div><div class="jh-field__hint">이미 저장된 서류는 저장 당시 양식(아래 버전) 그대로 조회·출력됩니다 — 양식이 바뀌어도 과거에 서명·저장한 서류의 내용은 바뀌지 않습니다.</div>' + rows + '</div>');
 }
 
