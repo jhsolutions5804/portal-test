@@ -355,8 +355,20 @@ a.jh-plan__row { text-decoration: none; }
 .so-info section {border-top:1px solid var(--c-line);padding-top:.9rem}
 .so-info [data-full] {width:100%}
 .so-info :is([data-col="due"],[data-col="pending"])[data-sign="1"],.so-info [data-sign="-1"] {color:var(--c-danger)}
-@container (min-width:1500px) {
- .so-hub:has(.so-info[open]:not(:modal)) {max-width:1820px}
- .so-layout:has(.so-info[open]:not(:modal)) {grid-template-columns:minmax(0,1fr) clamp(330px,22%,400px)}
- .so-info[open]:not(:modal) {position:static;width:100%;margin:0;max-height:max(25rem,calc(100dvh - 13rem))}
+@media (min-width:900px) {
+ .so-info [data-dismiss] {display:none}
+ .so-hub {max-width:1820px}
+ .so-layout {grid-template-columns:minmax(0,1fr) clamp(255px,23%,400px)}
+ .so-info[open]:not(:modal) {position:static;width:100%;margin:0;height:max(23rem,calc(100dvh - 13rem));max-height:none}
+}
+@media (min-width:900px) and (max-height:820px) {
+ .so-hub .so-card,.so-hub .so-info[open]:not(:modal) {height:max(23rem,calc(100dvh - 10rem))}
+ .so-info[open]:not(:modal) {padding:.65rem .85rem;font-size:.8rem}
+ .so-info header {margin:.35rem 0;padding:.5rem}
+ .so-info dl {gap:.24rem .5rem;margin:.4rem 0}
+ .so-info section {padding-top:.4rem}
+}
+@container (max-width:1350px) {
+ .so-hub .so-scroll :is(td,th) {padding:.42rem .32rem;font-size:.78rem}
+ .so-hub .so-scroll button {max-width:10rem}
 }
