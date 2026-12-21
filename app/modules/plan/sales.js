@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261221t1';
-import { won } from './ui.js?v=20261221t1';
-import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t1';
-import { settleSummary } from './settlements.js?v=20261221t1';
+import { esc } from '../../core/ui.js?v=20261221t2';
+import { won } from './ui.js?v=20261221t2';
+import { clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261221t2';
+import { settleSummary } from './settlements.js?v=20261221t2';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -47,7 +47,7 @@ export function salesView(root, model, state, open) {
   const tabs=pay?['전체','미지급','지급 완료']:['전체','견적','청구·수금','미수금'];
   const btn=(action,label,primary=false)=>`<button class="jh-btn" data-variant="${primary?'primary':'secondary'}" data-sales="${action}">${label}</button>`;
   const metric=(label,n)=>`<div><small>${label}</small><b>${won(n)}원</b></div>`;
-  root.innerHTML=`<div class="sales-hub"><div class="jh-plan__bar"><strong>영업 통합</strong>${state.canPay?btn('in','견적·수금',!pay)+btn('out','지급·정산',pay):''}<a class="jh-btn" data-variant="ghost" href="#/plan/projects">프로젝트별 현황 ↗</a><input class="jh-input" placeholder="거래처 · 공사명 · 문서번호 검색" aria-label="영업 검색">${pay?btn('partners','협력사 관리')+btn('issue','＋ 지급예정서 작성',true):btn('companies','거래처 관리')+btn('issue','청구서 작성')+btn('new','＋ 견적 작성',true)}</div>
+  root.innerHTML=`<div class="sales-hub"><div class="jh-plan__bar">${salesNav(state)}<input class="jh-input" placeholder="거래처 · 공사명 · 문서번호 검색" aria-label="영업 검색">${pay?btn('partners','협력사 관리')+btn('issue','＋ 지급예정서 작성',true):btn('companies','거래처 관리')+btn('issue','청구서 작성')+btn('new','＋ 견적 작성',true)}</div>
     <div class="jh-card sales-stats">${pay?metric('지급예정서 합계',totals.pay)+metric('지급 완료',totals.payDone)+metric('미지급',totals.payable):metric('전체 유효 견적',quoted)+metric('청구액',totals.inv)+metric('수금액',totals.invDone)+metric('미수금',totals.receivable)}</div>
     <div class="sales-panes"><aside class="jh-card"></aside><article class="jh-card"><div class="sales-tabs"></div><div class="sales-docs"></div></article><section class="jh-card"></section></div></div>`;
   const [left,center,right]=root.querySelector('.sales-panes').children;
@@ -84,6 +84,64 @@ export function salesView(root, model, state, open) {
     if(d.group!==undefined){state.tab=Number(d.group);state.top=0;}
     if(d.row)state.key=d.row;
     draw();
+  };
+  draw();
+}
+
+import { pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261221t2';
+
+export function projectBalances({projects,estimates,settlements}) {
+  const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');
+  return sortProjects(projects).map(p=>{
+    const v=pjtSummary(p.id,estimates,settlements);
+    const sent=completed.reduce((a,s)=>a+(settleBelongsToPjt(s,p.id)?settleAmountForPjt(s,p.id):0),0);
+    return {...v,project:p,sent,pending:v.paid-sent};
+  });
+}
+
+export function salesNav(state) {
+  const tab=(key,name,on)=>`<button class="jh-btn" data-sales="${key}" aria-pressed="${on}" data-variant="${on?'primary':'secondary'}">${name}</button>`;
+  return '<strong>영업 통합</strong>'+tab('overview','종합현황',!!state.overview)+tab('in','견적·수금',!state.overview&&!state.pay)
+    +(state.canPay?tab('out','지급·정산',!!state.pay):'');
+}
+
+export function overviewView(host,data,state,open){
+  const rows=projectBalances(data);
+  const columns=[['est','유효 견적'],['billed','청구액'],['done','수금액'],['due','미수금']];
+  if(state.canPay)columns.push(['paid','지급예정서 발행'],['sent','지급 완료'],['pending','미지급금']);
+  if(state.canPay && state.margin)columns.push(['profit','잠정 손익']);
+  const tools=[['projects','프로젝트 관리'],['comp','거래처 관리'],['est','견적 이력'],['billing','청구·수금 전체']];
+  if(state.canPay)tools.push(['payout','지급·정산 전체'],['partners','협력사 관리'],['teamlabor','팀별 노무비'],['contracts','위탁 계약서']);
+  if(state.close)tools.push(['closing','월말 마감'],['monthly','월간 보고서'],['acct','비용장부 대조']);
+  host.innerHTML=`<div class="sales-hub"><div class="jh-plan__bar">${salesNav(state)}
+    <input class="jh-input" placeholder="프로젝트명 · 코드 · 현장 검색" aria-label="프로젝트 검색">
+    <select class="jh-select" aria-label="관련 업무 열기"><option value="">관련 업무 열기</option>${tools.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></div>
+    <div class="jh-card so-card"><div class="jh-plan__bar"><strong>프로젝트별 누계</strong><span class="jh-field__hint">프로젝트 연결분 · 공급가액 기준 · 원</span></div>
+    <div class="so-scroll"><table><thead><tr><th>프로젝트</th>${columns.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div class="jh-field__hint">프로젝트명을 누르면 상세 내역이 열립니다. 프로젝트 미연결 문서는 집계에서 제외됩니다.${state.canPay&&state.margin?' 잠정 손익은 청구액에서 지급예정서 발행액을 뺀 값으로, 현장경비와 자체 인건비는 제외됩니다.':''}</div></div></div>`;
+  const search=host.querySelector('input');
+  const scroll=host.querySelector('.so-scroll');
+  search.value=state.q;
+  const cells=r=>columns.map(([k])=>`<td data-col="${k}" data-sign="${Math.sign(r[k])}">${won(r[k])}</td>`).join('');
+  function draw(){
+    const shown=rows.filter(({project:p})=>[p.code,p.name,p.site].join(' ').toLowerCase().includes(state.q.toLowerCase().trim()));
+    const sums=Object.fromEntries(columns.map(([k])=>[k,shown.reduce((a,r)=>a+r[k],0)]));
+    host.querySelector('tbody').innerHTML=shown.map(r=>{
+      const p=r.project;
+      return `<tr><td><button data-project="${esc(p.id)}">${esc(p.name||p.site||p.code||'이름 없음')}<small>${esc(p.code)}</small></button></td>${cells(r)}</tr>`;
+    }).join('')||`<tr><td colspan="${columns.length+1}">표시할 프로젝트가 없습니다.</td></tr>`;
+    host.querySelector('tfoot').innerHTML=`<tr><th>합계 · ${shown.length}개</th>${cells(sums)}</tr>`;
+    scroll.scrollTop=state.top;
+  }
+  search.oninput=()=>{state.q=search.value;state.top=0;draw();};
+  host.querySelector('select').onchange=e=>{
+    if(tools.some(([key])=>key===e.target.value)){state.top=scroll.scrollTop;open(e.target.value);}
+  };
+  host.querySelector('.sales-hub').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    state.top=scroll.scrollTop;
+    if(b.dataset.project)open('projects',{id:b.dataset.project});
+    else if(b.dataset.sales)open(b.dataset.sales);
   };
   draw();
 }

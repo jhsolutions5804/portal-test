@@ -319,3 +319,21 @@ a.jh-plan__row { text-decoration: none; }
  .sales-panes section .sales-links {margin-top:0}
  .sales-lines :is(th,td) {padding:.25rem}
 }
+.sales-hub>.jh-plan__bar>.jh-select {width:auto}
+.so-card {display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:max(23rem,calc(100dvh - 13rem));min-width:0}
+.so-card>.jh-plan__bar,.so-card>.jh-field__hint {padding:.9rem 1rem}
+.so-scroll {overflow:auto;min-width:0}
+.so-scroll table {width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.so-scroll :is(td,th) {padding:.85rem .65rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--c-line)}
+.so-scroll tr>:first-child {text-align:left;padding-left:1rem}
+.so-scroll th,.so-scroll tfoot td {background:var(--c-bg);position:sticky;top:0;z-index:1}
+.so-scroll tfoot :is(td,th) {bottom:0;top:auto;background:var(--c-primary-weak);font-weight:700}
+.so-scroll button {text-align:left;white-space:normal;max-width:20rem;background:none;border:none;cursor:pointer;color:var(--c-primary);font:inherit;font-weight:600;padding:0}
+.so-scroll button small {margin-top:.25rem;font-weight:400}
+.so-scroll tr:hover td {background:var(--c-primary-weak)}
+.so-scroll [data-sign="-1"],.so-scroll [data-col="due"][data-sign="1"] {color:var(--c-danger)}
+.so-scroll [data-col="profit"][data-sign="1"] {color:var(--c-success)}
+@container (max-width:85rem) {
+ .so-scroll :is(td,th) {padding:.65rem .38rem;font-size:.8rem}
+ .sales-hub>.jh-plan__bar {gap:.35rem}
+}
