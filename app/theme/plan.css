@@ -251,13 +251,16 @@ a.jh-plan__row { text-decoration: none; }
 .sales-panes {grid-template-columns:15% minmax(0,1fr) 34%;gap:.75rem;height:max(25rem,calc(100dvh - 17rem))}
 .sales-panes>.jh-card {overflow:auto;min-width:0;scrollbar-width:thin}
 .sales-panes :is(aside,article) button {border:0;background:none;color:inherit;cursor:pointer;padding:.8rem;font:inherit}
-.sales-panes aside button,.sales-panes article>button {display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;border-bottom:1px solid var(--c-line)}
-.sales-panes article>button {display:grid;grid-template-columns:1fr 1.45fr 1fr 5rem;gap:.4rem}
-.sales-panes article>button :is(b,small:last-child) {text-align:right}
+.sales-panes aside button,.sales-panes .sales-docs>button {display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;border-bottom:1px solid var(--c-line)}
+.sales-panes .sales-docs>button {display:grid;grid-template-columns:1fr 1.45fr 1fr 5rem;gap:.4rem}
+.sales-panes .sales-docs>button :is(b,small:last-child) {text-align:right}
 .sales-panes article span small {text-align:left!important;margin-top:.25rem}
 .sales-panes button span {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sales-panes :is(aside,article) button:is(:hover,[aria-pressed=true]) {color:var(--c-primary);background:var(--c-primary-weak)}
-.sales-panes article>div,.sales-panes aside h3 {position:sticky;top:0;background:var(--c-surface);border-bottom:1px solid var(--c-line)}
+.sales-panes article.jh-card {display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.sales-docs {overflow:auto;scrollbar-width:thin}
+.sales-tabs {border-bottom:1px solid var(--c-line)}
+.sales-panes aside h3 {position:sticky;top:0;z-index:1;background:var(--c-surface);border-bottom:1px solid var(--c-line)}
 .sales-panes h3 {padding:.8rem;margin:0;font-size:1rem}
 .sales-panes section {padding:1rem;overflow-wrap:anywhere}
 .sales-panes section h3 {padding:.8rem 0 0}
