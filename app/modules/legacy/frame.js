@@ -1,10 +1,10 @@
-import { LEGACY_BASE } from '../../core/config.js?v=20261224e';
-import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224e';
-import { esc } from '../../core/ui.js?v=20261224e';
-import { attachActivity } from '../../core/idle.js?v=20261224e';
-import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261224e';
-import { workTabs } from '../../core/worktabs.js?v=20261224e';
-import { setSideCurrent } from '../../shared/sidenav.js?v=20261224e';
+import { LEGACY_BASE } from '../../core/config.js?v=20261224f';
+import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224f';
+import { esc } from '../../core/ui.js?v=20261224f';
+import { attachActivity } from '../../core/idle.js?v=20261224f';
+import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261224f';
+import { workTabs } from '../../core/worktabs.js?v=20261224f';
+import { setSideCurrent } from '../../shared/sidenav.js?v=20261224f';
 
 const base = () => new URL(LEGACY_BASE, location.href).href;
 const NATIVE = new Map();   // '모듈id/구역' → 그 구역을 새 모듈이 그리는 함수(modules/index.js 가 hostNative 로 등록)
@@ -65,9 +65,8 @@ function openAttendPicker(st) {
   wrap.addEventListener('click', (ev) => { if (ev.target.closest('[data-sheet-close]') || ev.target.closest('[data-sheet-link]')) close(); });
   document.body.appendChild(wrap); document.body.style.overflow = 'hidden'; document.addEventListener('keydown', onKey, true); const first = wrap.querySelector('a'); if (first) first.focus();
 }
-/** 프로젝트 아래의 탭 줄: 프로젝트를 고른 뒤 홈·일정·공정·출역·공수·공사일보·설정 중에서 고른다. 프로젝트는 위 메뉴에서 이미 정해져 있어 새 화면 안에서 프로젝트를 다시 고르지 않는다(팀장이 다른 프로젝트에 입력하는 실수 방지) */
+/** 프로젝트 아래의 화면 탭 줄: 홈·일정·출역·공수·공정·공사일보·현장 월간 보고서·설정. 왼쪽 메뉴가 접히는 메뉴 방식(C·D)에서만 보인다(legacy.css) — 메뉴 창을 열지 않고 바로 옮겨 간다. 프로젝트는 위 메뉴에서 이미 정해져 있어 새 화면 안에서 프로젝트를 다시 고르지 않는다(팀장이 다른 프로젝트에 입력하는 실수 방지) */
 const subnavHtml = (st) => {
-  if (st.def.dynamicNav) return '';   // 프로젝트 아래 화면은 사이드 내비게이션에 함께 나온다(칩 줄 없음)
   if (!st.def.nativeSubs || !isProjectKey(st.key)) return ''; const k = encodeURIComponent(st.key);
   const subs = st.def.nativeSubs.filter((s) => s !== 'settings' || (st.me && st.me.admin)).map((s) => '<a class="jh-legacy__chip" href="#/pjt/' + k + '/' + s + '" data-sub="' + s + '"' + (st.nativeSub && st.sub === s ? ' aria-current="page"' : '') + '>' + (PJT_SUB_LABELS[s] || s) + '</a>').join('');
   return '<nav class="jh-legacy__subnav" aria-label="프로젝트 화면">' + subs + '</nav>';

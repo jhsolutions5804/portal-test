@@ -1,15 +1,15 @@
-import { fortnight } from './home-grid.js?v=20261224e';
-import { calendarProvidersFor } from '../../core/registry.js?v=20261224e';
-import { toast } from '../../core/ui.js?v=20261224e';
-import { confirmDialog } from '../../core/dialog.js?v=20261224e';
-import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261224e';
-import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261224e';
-import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261224e';
-import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261224e';
-import { openEventForm } from './form.js?v=20261224e';
-import { emptyForm } from '../../shared/schedule-view.js?v=20261224e';
-import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261224e';
-import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261224e';
+import { fortnight } from './home-grid.js?v=20261224f';
+import { calendarProvidersFor } from '../../core/registry.js?v=20261224f';
+import { toast } from '../../core/ui.js?v=20261224f';
+import { confirmDialog } from '../../core/dialog.js?v=20261224f';
+import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261224f';
+import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261224f';
+import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261224f';
+import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261224f';
+import { openEventForm } from './form.js?v=20261224f';
+import { emptyForm } from '../../shared/schedule-view.js?v=20261224f';
+import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261224f';
+import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261224f';
 
 /** 일정 모듈 = 플랫폼 기본 모듈. 자기 일정(회사 일정·연차·휴무)을 내놓고, 다른 모듈이 manifest.calendar 로 등록한 일정도 한 달력에 모은다.
  *  사이드바에는 두지 않는다(nav:false) — 홈의 일정 위젯과 그 안의 보기 방식(안건·하루·3일·월)으로 쓴다. */
