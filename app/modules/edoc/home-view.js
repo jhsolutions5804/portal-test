@@ -1,61 +1,99 @@
-import { esc } from '../../core/ui.js?v=20261224x';
-import { myTurn, canProxy, tabsOf } from './logic.js?v=20261224x';
-import { docRowHtml, badgeHtml } from './views.js?v=20261224x';
-import { dailyState, recentDaily, dateLabel, rowSummary } from './home-daily.js?v=20261224x';
-import { pipeCounts, todoCounts } from './home-stats.js?v=20261224x';
+/* 전자결재 홈(대표님 2026-12-24 개편): 위 요약 카드 4장, 아래 [목록 | 달력 | 고른 문서] 나란히. 문서를 골라도 달력은 그대로 있고 오른쪽 칸만 바뀐다.
+ * HTML 만 만든다 — 불러오기·이벤트는 index.js 의 mountHome, 날짜별 계산은 home-cal.js. 틀·카드·달력 모양은 영업기획·PJT 홈(.ph-home, plan.css)과 같다. */
+import { esc } from '../../core/ui.js?v=20261224y';
+import { tabsOf, kindLabel, isDriveLog, docDay } from './logic.js?v=20261224y';
+import { docRowHtml, todoRowHtml, bulkBarHtml, detailHtml } from './views.js?v=20261224y';
+import { isPostWait } from './home-stats.js?v=20261224y';
+import { dayLines, dayDocs, logsOn, leavesOn, writesLogs } from './home-cal.js?v=20261224y';
+import { dailyToday, dayOfWeek } from './home-daily.js?v=20261224y';
+import { deskCal, DOW } from '../../shared/desk-cal.js?v=20261224y';
+import { holidayName } from '../../shared/holidays.js?v=20261224y';
 
-/** 홈에 보여 줄 문서 묶음 — 결재할 문서 / 수신함(참조·회람) / 내가 작성한 문서 / 게시된 문건 */
+export const keyOf = (d) => d.dtype + '/' + d.id;
+const LISTS = [['todo', '결재'], ['post', '게시'], ['cc', '참조'], ['mine', '내 문서']];
+const EMPTY = { todo: '결재할 문서가 없습니다.', post: '게시할 문서가 없습니다.', cc: '참조받은 문서가 없습니다.', mine: '올린 문서가 없습니다.', day: '이 날짜의 문서가 없습니다.' };
+const MORE = { cc: '#/edoc/box?tab=cc', mine: '#/edoc/box?tab=mine' };
+export const LIST_MAX = 40;   // 홈 목록에 한 번에 보이는 줄 수(나머지는 내 문서에서)
+
+/** 홈의 네 목록 — 결재할 문서 / 게시할 문서 / 참조받은 문서 / 내 문서(운행일지 제외) */
 export function homeLists(docs, me) {
-  const approve = docs.filter((d) => myTurn(d, me) || canProxy(d, me));
-  const inbox = docs.filter((d) => tabsOf(d, me).cc && d.status !== 'draft' && d.status !== 'rejected');
-  const mine = docs.filter((d) => d.authorUid === me.uid);
-  const posted = docs.filter((d) => d.status === 'posted');
-  return { approve, inbox, mine, posted };
+  return { todo: docs.filter((d) => tabsOf(d, me).todo), post: docs.filter((d) => isPostWait(d, me)), cc: docs.filter((d) => tabsOf(d, me).cc && d.status !== 'draft' && d.status !== 'rejected'), mine: docs.filter((d) => d.authorUid === me.uid && !isDriveLog(d)) };
+}
+/** 처음 보일 목록: 할 일이 있는 것부터 */
+export const firstList = (lists) => (lists.todo.length ? 'todo' : lists.post.length ? 'post' : 'mine');
+/** 지금 보이는 목록의 문서. 종류를 골랐으면 그 종류만 */
+export function rowsOf(st) { const all = st.list === 'day' ? dayDocs(st.ix, st.day) : st.lists[st.list] || []; return st.kind ? all.filter((d) => kindLabel(d) === st.kind) : all; }
+const kindsOf = (rows) => { const m = new Map(); rows.forEach((d) => m.set(kindLabel(d), (m.get(kindLabel(d)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+const dayTitle = (k) => Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8)) + '일 (' + DOW[dayOfWeek(k)] + ')';
+
+/* ── 요약 카드 4장 ── */
+const h1 = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
+const kpi = (key, label, value, unit, info, go, on, tone) => '<button type="button" class="jh-plan__kpi" data-eh-kpi="' + key + '" aria-pressed="' + !!on + '"><span class="jh-field__hint">' + label + '</span><strong' + (tone ? ' data-tone="' + tone + '"' : '') + '>' + value + (unit ? '<span class="jh-field__hint"> ' + esc(unit) + '</span>' : '') + '</strong><small>' + esc(info) + '</small><span class="jh-field__hint">' + go + ' ›</span></button>';
+function workCard(w) {
+  const label = '이번 달 근로시간'; const add = (v, u, i) => kpi('work', label, v, u, i, '출퇴근');
+  if (w.state === 'loading') return add('…', '', '불러오는 중'); if (w.state === 'unlinked') return add('–', '', '근무자 명부와 연동되지 않은 계정입니다'); if (w.state === 'error') return add('–', '', '불러오지 못했습니다');
+  const s = w.summary; return add(h1(s.total) + 'h', '/ ' + h1(s.standard) + 'h', (s.overtime > 0 ? '초과 ' + h1(s.overtime) + 'h · 초과근로 가능 ' + h1(s.otRemain) + 'h' : '정규 잔여 ' + h1(s.remain) + 'h') + (s.leaveHours > 0 ? ' · 유급휴가 ' + h1(s.leaveHours) + 'h 포함' : ''));
+}
+function leaveCard(l) {
+  const add = (v, u, i) => kpi('leave', '내 연차', v, u, i, '연차 신청');
+  if (l.state === 'loading') return add('…', '', '불러오는 중'); if (l.state === 'nohire') return add('–', '', '명부에 입사일이 없습니다'); if (l.state === 'error') return add('–', '', '불러오지 못했습니다');
+  const b = l.balance; return add(h1(b.remain) + '일', '남음', '부여 ' + h1(b.granted) + '일 · 사용 ' + h1(b.used) + '일' + (b.planned ? ' (예정 ' + h1(b.planned) + '일 포함)' : ''));
+}
+export function kpisHtml(st) {
+  const { todo, post, mine } = st.lists; const n = (s) => mine.filter((d) => s.indexOf(d.status) !== -1).length; const rej = n(['rejected']), dr = n(['draft']), run = n(['pending', 'reviewing']);
+  return '<div class="jh-plan__kpis">' + kpi('todo', '결재할 문서', todo.length, '건', todo.length ? kindsOf(todo).slice(0, 3).map((x) => x[0] + ' ' + x[1]).join(' · ') : post.length ? '게시할 문서 ' + post.length + '건' : '모두 처리했습니다', '보기', st.list === 'todo')
+    + kpi('mine', '내 문서', rej || dr ? [rej ? '반려 ' + rej : '', dr ? '임시저장 ' + dr : ''].filter(Boolean).join(' · ') : '진행 ' + run, rej || dr ? '' : '건', rej ? '반려된 문서를 고쳐 다시 올려 주세요' : dr ? '결재 진행 ' + run + '건' : '반려·임시저장 없음', '보기', st.list === 'mine', rej ? 'neg' : '')
+    + workCard(st.work) + leaveCard(st.leave) + '</div>';
 }
 
-const h1 = (n) => (Number(n) || 0).toFixed(1) + 'h';
-const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0);
-const stat = (label, value, tone) => '<div class="jh-kpi"' + (tone ? ' data-tone="' + tone + '"' : '') + '><span class="jh-kpi__label">' + esc(label) + '</span><span class="jh-kpi__value">' + value + '</span></div>';
-const head = (t) => '<div class="jh-panel__head"><h3>' + t + '</h3></div>';
-const note = (tone, text) => '<div class="jh-form"><div class="jh-alert" data-tone="' + tone + '">' + esc(text) + '</div></div>';
-
-/** 이번 달 근로시간 칸 — 진행 막대 + 누계·소정·잔여 */
-export function worktimeHtml(w) {
-  const h = head('⏰ ' + esc(w.month || '') + ' 이번 달 근로시간');
-  if (w.state === 'loading') return '<div class="jh-panel jh-card">' + h + '<div class="jh-empty">불러오는 중…</div></div>';
-  if (w.state === 'unlinked') return '<div class="jh-panel jh-card">' + h + note('info', '계정이 근무자 명부와 연동되어 있지 않아 집계할 수 없습니다. 인사 담당자에게 연동을 요청해 주세요.') + '</div>';
-  if (w.state === 'error') return '<div class="jh-panel jh-card">' + h + note('danger', '근로시간을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.') + '</div>';
-  const s = w.summary; const p = pct(s.total, s.standard);
-  return '<div class="jh-panel jh-card">' + h + '<div class="jh-form">' +
-    '<div class="jh-progress" role="img" aria-label="소정근로시간 ' + h1(s.standard) + ' 중 ' + h1(s.total) + ' (' + p + '%)"' + (s.overtime > 0 ? ' data-tone="warn"' : '') + '><span class="jh-progress__bar" style="--p:' + p + '%"></span></div>' +
-    '<div class="jh-kpi-grid" data-cols="3">' + stat('근무시간 누계', h1(s.total), 'accent') + stat('소정근로시간', h1(s.standard)) + stat('정규 잔여', h1(s.remain)) + '</div>' +
-    (s.leaveHours > 0 ? '<span class="jh-field__hint">유급휴가 ' + h1(s.leaveHours) + ' 포함 (연차 1일=8h, 반차=4h)</span>' : '') +
-    (s.overtime > 0 ? '<span class="jh-field__hint">소정근로시간을 ' + h1(s.overtime) + ' 초과했습니다. (초과근로 가능 잔여 ' + h1(s.otRemain) + ')</span>' : '') +
-    '<div><a class="jh-link" href="' + esc(w.attendanceUrl || '#/attendance/input') + '">출퇴근 기록 확인·수정 ›</a></div></div></div>';
+/* ── 왼쪽 목록 ── */
+function dayNote(st) {   // 고른 날짜의 업무일지·연차 한 줄 요약
+  const l = logsOn(st.ix, st.day); const lv = leavesOn(st.ix, st.day); const now = st.day === st.today; const row = (k, v, tone) => '<p' + (tone ? ' data-tone="' + tone + '"' : '') + '><b>' + k + '</b><span>' + esc(v) + '</span></p>';
+  const out = (l.expect ? (l.self ? row('업무일지', l.missing.length ? (now ? '작성 전' : '미작성') : '작성함', l.missing.length ? 'bad' : '') : row('업무일지', l.done + '/' + l.expect + '명 작성') + (l.missing.length ? row(now ? '작성 전' : '미작성', l.missing.join(', '), 'bad') : '')) : '') + (lv.length ? row('휴가', lv.map((x) => x.name + '(' + x.kind + ')').join(', ')) : '');
+  return out ? '<div class="eh-note">' + out + '</div>' : '';
+}
+export function listInner(st) {
+  const day = st.list === 'day'; const base = day ? dayDocs(st.ix, st.day) : st.lists[st.list] || []; const rows = rowsOf(st); const kinds = kindsOf(base); const max = st.more ? Infinity : st.desktop ? LIST_MAX : 5;
+  const head = day ? '<div class="eh-dayhead"><h3>' + dayTitle(st.day) + (holidayName(st.day) ? ' <small>' + esc(holidayName(st.day)) + '</small>' : '') + ' <small>' + base.length + '건</small></h3><button type="button" class="jh-btn" data-variant="ghost" data-eh-list="' + st.back + '">✕ 닫기</button></div>' + dayNote(st)
+    : '<div class="jh-edoc-tabs" role="tablist" aria-label="문서 목록">' + LISTS.map(([k, l]) => '<button type="button" role="tab" class="jh-tab' + (st.list === k ? ' is-active' : '') + '" aria-selected="' + (st.list === k) + '" data-eh-list="' + k + '">' + l + '<span class="jh-tab__count">' + st.lists[k].length + '</span></button>').join('') + '</div>';
+  const chips = kinds.length > 1 && (day || st.list === 'todo') ? '<div class="eh-kinds" role="group" aria-label="문서 종류">' + [['', base.length, '전체']].concat(kinds.map((x) => [x[0], x[1], x[0]])).map(([k, n, l]) => '<button type="button" data-eh-kind="' + esc(k) + '" aria-pressed="' + ((st.kind || '') === k) + '">' + esc(l) + ' <b>' + n + '</b></button>').join('') + '</div>' : '';
+  const shown = rows.slice(0, max); const rest = rows.length - shown.length;
+  const more = rest <= 0 ? '' : MORE[st.list] && st.desktop ? '<a class="jh-link eh-more" href="' + MORE[st.list] + '">' + rest + '건 더 보기 ›</a>' : '<button type="button" class="jh-btn eh-more" data-variant="ghost" data-eh-more>' + rest + '건 더 보기</button>';
+  return head + chips + '<div class="jh-doclist" data-rows>' + (shown.length ? shown.map((d) => (tabsOf(d, st.me).todo ? todoRowHtml(d, st.me, st.sel, st.bulk) : docRowHtml(d, st.me, st.sel))).join('') : '<div class="jh-empty">' + EMPTY[st.list] + '</div>') + more + '</div>' + bulkBarHtml(rows, st.me, st.bulk);
 }
 
-/** 연차 링 그래프: 부여 대비 **남은** 비율이 호로 그려지고(다 쓰면 호가 사라짐), 가운데에 잔여 일수 */
-export function ringHtml(used, granted, remain) {
-  const R = 40; const C = 2 * Math.PI * R; const p = granted > 0 ? Math.max(0, Math.min(1, remain / granted)) : 0;
-  return '<div class="jh-ring" role="img" aria-label="연차 부여 ' + granted + '일 중 사용 ' + used + '일, 잔여 ' + remain + '일">' +
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="jh-ring__track" cx="50" cy="50" r="' + R + '"/>' +
-    (p > 0 ? '<circle class="jh-ring__bar" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + (C * p).toFixed(2) + ' ' + C.toFixed(2) + '"/>' : '') + '</svg>' +
-    '<div class="jh-ring__center"><span>' + remain + '일</span><small>남음</small></div></div>';
+/* ── 가운데 달력 ── */
+const COLOR = { ok: 'var(--c-success)', bad: 'var(--c-danger)', warn: 'var(--c-warn)', wait: 'var(--c-primary)', rest: 'var(--c-ink-3)' };
+export const calInner = (st) => deskCal({ two: st.two, month: st.month, date: st.list === 'day' ? st.day : '', anchor: st.anchor, today: st.today, name: '전자결재 달력', dayItems: (k, two) => dayLines(st.ix, k, two && st.desktop, st.desktop ? st.tight : 4) }, 'eh', (x) => COLOR[x.tone]);
+
+/* ── 오른쪽 문서 ── */
+export function docInner(st) {
+  const rows = rowsOf(st); const i = rows.findIndex((d) => keyOf(d) === st.sel); const nav = (d, label, aria) => '<button type="button" class="jh-btn" data-variant="ghost" data-eh-step="' + d + '" aria-label="' + aria + '"' + (rows[i + d] ? '' : ' disabled') + '>' + label + '</button>';
+  const bar = i >= 0 && rows.length > 1 ? '<div class="eh-step"><span>' + (st.list === 'day' ? dayTitle(st.day) : LISTS.find((x) => x[0] === st.list)[1]) + ' <b>' + (i + 1) + '</b> / ' + rows.length + '</span>' + nav(-1, '‹ 이전', '이전 문서') + nav(1, '다음 ›', '다음 문서') + '</div>' : '';
+  return bar + detailHtml({ me: st.me, doc: st.cur, loading: st.sel && !st.cur && !st.gone, empty: st.gone ? '문서를 찾을 수 없거나 열람 권한이 없습니다.' : EMPTY[st.list], next: !!nextTodo(st, st.cur) });
+}
+/** 지금 문서를 처리한 뒤 이어서 볼 결재 문서: 보이는 목록에서 아래쪽 먼저, 없으면 위쪽 */
+export function nextTodo(st, cur) {
+  if (!cur || !tabsOf(cur, st.me).todo) return null; const vis = rowsOf(st); const src = vis.some((d) => keyOf(d) === keyOf(cur)) ? vis : st.lists.todo; const at = src.findIndex((d) => keyOf(d) === keyOf(cur)); const ok = (d) => keyOf(d) !== keyOf(cur) && tabsOf(d, st.me).todo;
+  return src.slice(at + 1).find(ok) || src.slice(0, Math.max(0, at)).reverse().find(ok) || null;
 }
 
-/** 내 연차 현황 칸 — 링 그래프 + 부여·사용·잔여 */
-export function leaveBoxHtml(l) {
-  const h = head('🌴 내 연차 현황');
-  if (l.state === 'loading') return '<div class="jh-panel jh-card">' + h + '<div class="jh-empty">불러오는 중…</div></div>';
-  if (l.state === 'nohire') return '<div class="jh-panel jh-card">' + h + note('info', '연차 현황 — 인사 명부에 입사일이 등록되어 있지 않습니다. 인사 담당자에게 입사일 등록을 요청해 주세요.') + '</div>';
-  if (l.state === 'error') return '<div class="jh-panel jh-card">' + h + note('danger', '연차 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.') + '</div>';
-  const b = l.balance;
-  return '<div class="jh-panel jh-card">' + h + '<div class="jh-form"><div class="jh-statrow">' + ringHtml(b.used, b.granted, b.remain) +
-    '<div class="jh-kpi-grid" data-cols="3">' + stat('부여', b.granted + '<small> 일</small>', 'accent') + stat('사용', b.used + '<small> 일</small>') + stat('잔여', b.remain + '<small> 일</small>') + '</div></div>' +
-    '<span class="jh-field__hint">' + esc(b.detail || '') + (b.planned ? ' · 사용 중 예정분 ' + b.planned + '일 포함' : '') + '</span></div></div>';
+/** 머리의 오늘 업무일지 안내 — 업무일지를 쓰는 사람에게만, 쉬는 날에는 안 쓴 것을 재촉하지 않는다 */
+function logButton(st) {
+  if (!writesLogs(st.ix, st.me.uid)) return ''; const d = dailyToday(st.docs, st.me, st.today); const go = (label, tone, open) => '<button type="button" class="jh-btn eh-log" data-tone="' + tone + '" ' + (open ? 'data-eh-open="' + esc(keyOf(d)) + '"' : 'data-eh-daily') + '>' + label + '</button>';
+  if (!d) return st.ix.isOff(st.today) || leavesOn(st.ix, st.today).some((l) => l.uid === st.me.uid && l.kind !== '반차') ? '' : go('오늘 업무일지 작성 전 · <b>작성하기</b>', 'warn');
+  if (d.status === 'draft') return go('오늘 업무일지 임시저장 · <b>이어서 쓰기</b>', 'warn', true); if (d.status === 'rejected') return go('오늘 업무일지 반려 · <b>수정하기</b>', 'warn', true); return go('✓ 오늘 업무일지 작성함', 'ok', true);
 }
+export function homeHtml(st) {
+  const list = '<section class="jh-panel jh-card eh-list" id="eh-list" aria-label="문서 목록">' + listInner(st) + '</section>', cal = '<div class="eh-cal" id="eh-cal">' + calInner(st) + '</div>', doc = st.desktop ? '<section class="jh-panel jh-card eh-doc" id="eh-doc" aria-label="고른 문서">' + docInner(st) + '</section>' : '';
+  return '<div class="jh-plan jh-plan--wide ph-home eh-home"' + (st.tri ? ' data-tri' : '') + '><header class="ph-head"><h2>전자결재 홈</h2><span>' + st.today.replaceAll('-', '.') + ' 기준</span>' + logButton(st) + '<button type="button" class="jh-btn eh-new" data-variant="primary" data-new>＋ 새 문서 작성</button></header>'
+    + '<div id="eh-kpis">' + kpisHtml(st) + '</div><div class="ph-work"><div class="ph-calendar"><div class="jh-cal-embed"><div class="jh-cal-embed__grid eh-grid">' + list + cal + doc + '</div></div></div></div></div>';
+}
+/** 폰: 달력에서 누른 날짜의 문서(팝업 안 목록). 문서를 누르면 창이 닫히고 그 문서가 열린다 */
+export const dayDialogHtml = (st) => dayNote(st) + '<div class="jh-doclist eh-daylist">' + (dayDocs(st.ix, st.day).map((d) => docRowHtml(d, st.me, '').replace('data-open="', 'data-act-key="')).join('') || '<div class="jh-empty">' + EMPTY.day + '</div>') + '</div>';
+export const dayDialogTitle = (st) => dayTitle(st.day);
 
-/** 지금 할 일 카드 4개 */
+/** 메인 홈 전자결재 카드의 할 일 4칸 */
 export function todoHtml(t) {
   const card = (go, icon, label, n, hint, tone) => '<button type="button" class="jh-todo" data-go="' + go + '"' + (n > 0 && tone ? ' data-tone="' + tone + '"' : '') + (n === 0 ? ' data-zero="true"' : '') + '>' +
     '<span class="jh-todo__top"><span class="jh-todo__icon" aria-hidden="true">' + icon + '</span><span class="jh-todo__value">' + n + '</span></span>' +
@@ -66,50 +104,5 @@ export function todoHtml(t) {
     card('approved', '📤', '게시 대기', t.postWait, '승인 완료 · 게시하기', 'accent') +
     card('cc', '📨', '수신함', t.inbox, '참조·회람 보기', 'accent') + '</div>';
 }
-
-/** 문서 현황: 임시저장 → 결재 진행 → 승인 → 게시, 그리고 반려. 눌러서 결재함의 해당 상태 목록으로 */
-export function pipelineHtml(model) {
-  const { docs, me, scope } = model; const rows = pipeCounts(docs, me, scope);
-  const seg = me.admin ? '<div class="jh-segmented" role="group" aria-label="현황 범위">' +
-    [['mine', '내 문서'], ['all', '전체']].map(([k, l]) => '<button type="button" class="jh-segmented__item" data-scope="' + k + '" aria-pressed="' + (scope === k) + '">' + l + '</button>').join('') + '</div>' : '';
-  return '<section class="jh-panel jh-card"><div class="jh-panel__head"><h3>📊 ' + (me.admin ? '문서 현황' : '내 문서 현황') + '</h3>' + seg + '</div><div class="jh-form">' +
-    '<div class="jh-pipeline">' + rows.map((r) => '<button type="button" class="jh-pipe" data-status="' + r.key + '" data-pipe="' + r.key + '"><span class="jh-pipe__count">' + r.count + '</span><span class="jh-pipe__label">' + esc(r.label) + '</span></button>').join('') + '</div>' +
-    '<span class="jh-field__hint">' + (scope === 'all' ? '내가 볼 수 있는 모든 문서의 상태별 건수입니다.' : '내가 작성한 문서의 상태별 건수입니다.') + ' 게시되지 않은 문서도 단계를 눌러 바로 볼 수 있습니다.</span></div></section>';
-}
-
-const TABS = [['approve', '결재할 문서', 'todo'], ['inbox', '수신함', 'cc'], ['mine', '내 문서', 'mine'], ['posted', '게시 문건', 'posted']];
-/** 최근 문서: 네 가지 목록을 한 칸에서 탭으로 전환 */
-export function recentHtml(model) {
-  const { lists, me, tab } = model; const rows = lists[tab] || [];
-  const empty = { approve: '결재 요청 문서가 없습니다', inbox: '수신된 문서가 없습니다', mine: '작성한 문서가 없습니다', posted: '게시된 문건이 없습니다' }[tab];
-  const cur = TABS.find((t) => t[0] === tab) || TABS[0];
-  return '<section class="jh-panel jh-card"><div class="jh-panel__head"><h3>🕘 최근 문서</h3><button type="button" class="jh-link" data-go="' + cur[2] + '">전체 보기 ›</button></div>' +
-    '<div class="jh-edoc-tabs" role="tablist">' + TABS.map((t) => '<button type="button" class="jh-tab' + (t[0] === tab ? ' is-active' : '') + '" role="tab" aria-selected="' + (t[0] === tab) + '" data-recent="' + t[0] + '">' + t[1] + '<span class="jh-tab__count">' + (lists[t[0]] || []).length + '</span></button>').join('') + '</div>' +
-    '<div class="jh-doclist">' + (rows.length ? rows.slice(0, 8).map((d) => docRowHtml(d, me, '')).join('') : '<div class="jh-empty">' + esc(empty) + '</div>') + '</div></section>';
-}
-
-/** 홈 전체. 근로시간·연차는 따로 채워질 수 있어(명부·근태 조회) 칸마다 자리 표시를 둔다 */
-export function homeHtml(model) {
-  return '<div class="jh-dashboard">' +
-    '<div class="jh-pagehead"><header class="jh-form__head"><h2 class="jh-form__title">전자결재 홈</h2><p class="jh-form__sub">내 근무 현황과 결재 문서를 한눈에</p></header>' +
-      '<div class="jh-pagehead__actions">' + (model.me && model.me.admin ? '<button type="button" class="jh-btn" data-variant="ghost" data-admin>⚙ 관리자 설정</button>' : '') + '<button type="button" class="jh-btn jh-pc-only" data-variant="primary" data-new>＋ 새 문서 작성</button></div></div>' +
-    // 2단: 왼쪽 현황 카드 3장(내 근무시간·내 연차·문서 현황) | 오른쪽 최근 문서 목록 하나(왼쪽 3장의 높이에 맞춰 늘어남)
-    '<div class="jh-ehome"><aside class="jh-ehome__side" aria-label="내 현황"><div id="edoc-work">' + worktimeHtml(model.work) + '</div><div id="edoc-leavebox">' + leaveBoxHtml(model.leave) + '</div><div id="edoc-pipe">' + pipelineHtml(model) + '</div></aside>' +
-    '<div class="jh-ehome__main"><div id="edoc-recent" class="jh-ehome__fill">' + recentHtml(model) + '</div></div></div></div>';
-}
-
-/** 카드·단계·"전체 보기"가 가는 결재함 주소(홈과 플랫폼 홈 위젯이 함께 쓴다) */
-export function homeTarget(go, me) {
-  return ({
-    todo: '#/edoc/box', cc: '#/edoc/box?tab=cc', mine: '#/edoc/box?tab=mine', posted: me.admin ? '#/edoc/box?tab=all&status=posted' : '#/edoc/box?tab=all',
-    rejected: '#/edoc/box?tab=mine&status=rejected', approved: me.admin ? '#/edoc/box?tab=all&type=nodaily&status=approved' : '#/edoc/box?tab=mine&type=nodaily&status=approved'
-  })[go];
-}
-
-/** 홈 전자결재 카드 아래 "업무일지" 구역: 오늘 작성 여부(작성하기/이어서 쓰기) + 최근 5건 */
-export function dailyHtml(docs, me, key, off) {
-  const st = dailyState(docs, me, key, off); const rows = recentDaily(docs, me, 5);
-  const btn = st.action === 'new' ? '<button type="button" class="jh-btn" data-variant="primary" data-daily-new>작성하기</button>' : '<button type="button" class="jh-btn" data-variant="secondary" data-open="daily/' + esc(st.doc.id) + '">' + (st.doc.status === 'draft' || st.doc.status === 'rejected' ? '이어서 쓰기' : '열기') + '</button>';
-  return '<section class="jh-daily" aria-label="업무일지"><div class="jh-daily__head"><div class="jh-daily__title"><strong>📝 업무일지</strong><span class="jh-chip" data-tone="' + st.tone + '">' + esc(st.label) + '</span></div>' + btn + '</div>' +
-    (rows.length ? '<div class="jh-daily__list" role="list">' + rows.map((d) => '<button type="button" class="jh-daily__row" role="listitem" data-open="daily/' + esc(d.id) + '"><span class="jh-daily__date">' + esc(dateLabel(d.date)) + '</span><span class="jh-daily__sum">' + esc(rowSummary(d) || '(내용 없음)') + '</span>' + badgeHtml(d.status) + '</button>').join('') + '</div>' : '<div class="jh-field__hint">작성한 업무일지가 없습니다.</div>') + '</section>';
-}
+/** 메인 홈 카드가 가는 주소 */
+export const homeTarget = (go) => ({ todo: '#/edoc/home?list=todo', approved: '#/edoc/home?list=post', cc: '#/edoc/home?list=cc', rejected: '#/edoc/box?tab=mine&status=rejected' })[go];

@@ -1,8 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261224x';
-import { MAX_FILES, ACCEPT, fmtSize } from './attach-logic.js?v=20261224x';
-import { isAnnualType } from './home-calc.js?v=20261224x';
-import { COMPOSE_TYPES, composeType, fieldRows, emptyItem, isLocked, guideStatus, lineIssues, MAX_APPROVERS, MAX_CC } from './compose.js?v=20261224x';
-import { SERVICE_ITEMS, OTHER_ITEMS, REC_KEYS, REC_LABEL, carCalcText, recKey } from '../../shared/car-cost.js?v=20261224x';
+import { esc } from '../../core/ui.js?v=20261224y';
+import { MAX_FILES, ACCEPT, fmtSize } from './attach-logic.js?v=20261224y';
+import { isAnnualType } from './home-calc.js?v=20261224y';
+import { COMPOSE_TYPES, composeType, fieldRows, emptyItem, isLocked, guideStatus, lineIssues, MAX_APPROVERS, MAX_CC } from './compose.js?v=20261224y';
+import { SERVICE_ITEMS, OTHER_ITEMS, REC_KEYS, REC_LABEL, carCalcText, recKey } from '../../shared/car-cost.js?v=20261224y';
 
 const uname = (ctx, uid) => { const u = ctx.byUid[uid]; return u ? esc(u.name) + (u.rank ? ' <small>' + esc(u.rank) + '</small>' : '') : '(알 수 없음)'; };
 
@@ -15,9 +15,10 @@ export function chooserHtml(sel) {
     '</div><div class="jh-form__foot"><button type="button" class="jh-btn" data-variant="ghost" data-act="cancel">닫기</button></div></div>';
 }
 
-/** 새 문서 분할 화면: 왼쪽에 문서 종류 목록(좁게, 고른 종류 표시), 오른쪽에 작성 화면(고르기 전에는 안내) */
+/** 새 문서 분할 화면: 왼쪽에 문서 종류 목록(좁게, 고른 종류 표시), 오른쪽에 작성 화면. 폰에서는 고른 뒤 목록을 감추고 「종류 바꾸기」로 되돌아간다 */
 export function newDocLayoutHtml(sel, rightHtml) {
-  return '<div class="jh-newdoc"><aside class="jh-newdoc__side" aria-label="문서 종류"><div class="jh-card">' + chooserHtml(sel) + '</div></aside><div class="jh-newdoc__main">' + (rightHtml || '<div class="jh-card"><div class="jh-empty">왼쪽에서 작성할 문서 종류를 고르면 이 자리에 작성 화면이 열립니다.</div></div>') + '</div></div>';
+  if (!sel) return '<div class="jh-newdoc jh-newdoc--pick"><div class="jh-card">' + chooserHtml('') + '</div></div>';   // 고르기 전: 종류만 크게 펼쳐 보인다(빈 칸을 두지 않는다)
+  return '<div class="jh-newdoc"><aside class="jh-newdoc__side" aria-label="문서 종류"><div class="jh-card">' + chooserHtml(sel) + '</div></aside><div class="jh-newdoc__main">' + rightHtml + '</div></div>';
 }
 
 function control(f, v, errs, ctx) {
@@ -190,12 +191,12 @@ export function composeHtml(s) {
   const rec = type === 'drive' ? '<div class="jh-form__section"><div class="jh-segmented" role="group" aria-label="기록 종류">' +
     REC_KEYS.map((k) => '<button type="button" class="jh-segmented__item" data-rec="' + k + '" aria-pressed="' + (rk === k) + '"' + (edit && rk !== k ? ' disabled' : '') + '>' + esc(REC_LABEL[k]) + '</button>').join('') +
     '</div><span class="jh-field__hint">' + (edit ? '작성한 기록의 종류는 바꿀 수 없습니다.' : '운행·주유·정비·수리·기타 비용을 한곳에 기록합니다. 주유와 정비는 운행기록부(주행거리·업무사용비율)에 섞이지 않고, 총무의 「차량 비용」에 금액과 연비로 모입니다.') + '</span></div>' : '';
-  return '<form class="jh-form" data-compose="' + esc(type) + '" novalidate autocomplete="off">' +
-    '<header class="jh-form__head"><h2 class="jh-form__title">' + esc(t ? t.label : '') + (edit ? ' 수정' : ' 작성') + '</h2><p class="jh-form__sub">작성자: ' + esc(ctx.me.name) + (ctx.me.rank ? ' ' + esc(ctx.me.rank) : '') + (ctx.me.dept ? ' · ' + esc(ctx.me.dept) : '') + '</p></header>' +
+  return '<form class="jh-form jh-compose" data-compose="' + esc(type) + '" novalidate autocomplete="off">' +
+    '<header class="jh-form__head"><h2 class="jh-form__title">' + esc(t ? t.label : '') + (edit ? ' 수정' : ' 작성') + '</h2><p class="jh-form__sub">작성자: ' + esc(ctx.me.name) + (ctx.me.rank ? ' ' + esc(ctx.me.rank) : '') + (ctx.me.dept ? ' · ' + esc(ctx.me.dept) : '') + '</p>' + (edit ? '' : '<button type="button" class="jh-btn jh-compose__types" data-variant="ghost" data-act="types">‹ 종류 바꾸기</button>') + '</header><div class="jh-compose__cols"><div class="jh-compose__main">' +
     (rejectReason ? '<div class="jh-alert" data-tone="danger" role="alert"><strong>반려 사유</strong><br>' + esc(rejectReason).replace(/\n/g, '<br>') + '</div>' : '') +
-    kind + rec + '<section class="jh-form__section"><h3 class="jh-form__h">내용</h3>' + fieldsBlock(type, values, errors || {}, ctx, s.ui, s.partsOn === true, type === 'daily' && s.partsOn === true ? '<div id="edoc-parts">' + partsHtml(s) + '</div>' : '') + (type === 'leave' ? '<div id="edoc-balance" aria-live="polite">' + balanceHintHtml(s.balance, values.days, values.leaveType) + '</div>' : '') + (type === 'attend' ? '<div id="edoc-attend-hint" aria-live="polite">' + attendHintHtml(s.attend) + '</div>' : '') + '</section>' +
+    kind + rec + '<section class="jh-form__section"><h3 class="jh-form__h">내용</h3>' + fieldsBlock(type, values, errors || {}, ctx, s.ui, s.partsOn === true, type === 'daily' && s.partsOn === true ? '<div id="edoc-parts">' + partsHtml(s) + '</div>' : '') + (type === 'leave' ? '<div id="edoc-balance" aria-live="polite">' + balanceHintHtml(s.balance, values.days, values.leaveType) + '</div>' : '') + (type === 'attend' ? '<div id="edoc-attend-hint" aria-live="polite">' + attendHintHtml(s.attend) + '</div>' : '') + '</section></div><div class="jh-compose__side">' +
   '<section class="jh-form__section" id="edoc-attach">' + attachHtml(s) + '</section>' +
-    (s.type === 'drive' ? '<section class="jh-form__section"><div class="jh-alert" data-tone="info" role="status">결재 없이 <strong>기록하기</strong>를 누르면 바로 기록됩니다. ' + (rk === 'trip' ? '총무가 모든 사람의 운행일지를 시간 순으로 모아 봅니다.' : '총무 → 운행일지의 <strong>차량 비용</strong>에서 월별 금액과 연비를 모아 봅니다.') + '</div></section>' : '<section class="jh-form__section" id="edoc-line-section"><h3 class="jh-form__h">결재선</h3>' + lineEditorHtml(s.line, ctx, s.ui) + '</section>') +
+    (s.type === 'drive' ? '<section class="jh-form__section"><div class="jh-alert" data-tone="info" role="status">결재 없이 <strong>기록하기</strong>를 누르면 바로 기록됩니다. ' + (rk === 'trip' ? '총무가 모든 사람의 운행일지를 시간 순으로 모아 봅니다.' : '총무 → 운행일지의 <strong>차량 비용</strong>에서 월별 금액과 연비를 모아 봅니다.') + '</div></section>' : '<section class="jh-form__section" id="edoc-line-section"><h3 class="jh-form__h">결재선</h3>' + lineEditorHtml(s.line, ctx, s.ui) + '</section>') + '</div></div>' +
     (s.formError ? '<div class="jh-alert" data-tone="danger" role="alert" id="edoc-form-error">' + esc(s.formError) + '</div>' : '') +
     '<div class="jh-form__foot"><button type="button" class="jh-btn" data-variant="ghost" data-act="cancel">취소</button>' +
       '<button type="button" class="jh-btn" data-act="save"' + (s.busy ? ' disabled' : '') + '>임시저장</button>' +

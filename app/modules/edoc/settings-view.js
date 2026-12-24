@@ -1,5 +1,5 @@
-import { esc } from '../../core/ui.js?v=20261224x';
-import { GUIDE_TYPES, LIMITS, canEditPolicy, candidates, personLabel, guideNotes, isDirty, TEAMLEAD_TYPES} from './settings-logic.js?v=20261224x';
+import { esc } from '../../core/ui.js?v=20261224y';
+import { GUIDE_TYPES, LIMITS, canEditPolicy, candidates, personLabel, guideNotes, isDirty, TEAMLEAD_TYPES} from './settings-logic.js?v=20261224y';
 
 const itemHtml = (state, scope, uid, idx, len, opts) => {
   const o = opts || {};
@@ -66,8 +66,8 @@ export function companyHtml(state) {
     saveBar(state, 'company', '', isDirty(state, 'company'), false) + '</section>';
 }
 export function adminHtml(state) {
-  return '<div class="jh-admin"><div class="jh-pagehead"><header class="jh-form__head"><h2 class="jh-form__title">전자결재 관리자 설정</h2><p class="jh-form__sub">권장 결재선, 필수 결재자·전결 권한, 인쇄용 회사 정보를 관리합니다. 저장은 서버가 한 번 더 검증하며 이력이 남습니다.</p></header>' +
+  return '<div class="jh-admin"><div class="jh-pagehead"><header class="jh-form__head"><h2 class="jh-form__title">전자결재 설정</h2><p class="jh-form__sub">권장 결재선, 필수 결재자·전결 권한, 인쇄용 회사 정보를 관리합니다. 저장은 서버가 한 번 더 검증하며 이력이 남습니다.</p></header>' +
     '<button type="button" class="jh-btn" data-variant="secondary" data-back>← 전자결재 홈</button></div>' +
-    policyHtml(state) + '<h3 class="jh-admin__h jh-admin__h--top">문서별 권장 결재선 <small>작성 화면에서 처음 채워지는 결재선입니다. 작성자가 바꿀 수 있고 차단되지는 않습니다.</small></h3>' +
-    GUIDE_TYPES.map((t) => guideHtml(state, t)).join('') + companyHtml(state) + '</div>';
+    '<div class="jh-admin__cols"><div class="jh-admin__col">' + policyHtml(state) + '</div><div class="jh-admin__col"><h3 class="jh-admin__h jh-admin__h--top">문서별 권장 결재선 <small>작성 화면에서 처음 채워지는 결재선입니다. 작성자가 바꿀 수 있고 차단되지는 않습니다.</small></h3>' +
+    '<div class="jh-admin__guides">' + GUIDE_TYPES.map((t) => guideHtml(state, t)).join('') + '</div>' + companyHtml(state) + '</div></div></div>';
 }

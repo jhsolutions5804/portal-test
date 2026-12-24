@@ -1,13 +1,13 @@
-import { esc, escMultiline, money } from '../../core/ui.js?v=20261224x';
+import { esc, escMultiline, money } from '../../core/ui.js?v=20261224y';
 import {
-  TYPE_LABEL, TYPE_GROUPS, STATUS_LABEL, STATUS_GROUPS, tabDefs, tabCounts, filterDocs, summaryOf,
+  TYPE_LABEL, TYPE_GROUPS, STATUS_LABEL, STATUS_GROUPS, filterDocs, excerptOf, kindLabel, docDay,
   myTurn, canProxy, currentStepIndex, stepState, fmtDate, fmtDateTime, fmtYmd, isPassive, tabsOf, docTitle,
   PAGE_SIZES, normalizeSize, paginate, pageNumbers, pageOfIndex, legacyCurrentStep, availableActions
-} from './logic.js?v=20261224x';
-import { actionbarHtml } from './compose-view.js?v=20261224x';
-import { bulkEligible } from './bulk-logic.js?v=20261224x';
-import { FORMS } from './forms.js?v=20261224x';
-import { fmtSize as fmtFileSize } from './attach-logic.js?v=20261224x';
+} from './logic.js?v=20261224y';
+import { actionbarHtml } from './compose-view.js?v=20261224y';
+import { bulkEligible } from './bulk-logic.js?v=20261224y';
+import { FORMS } from './forms.js?v=20261224y';
+import { fmtSize as fmtFileSize } from './attach-logic.js?v=20261224y';
 
 export function badgeHtml(status, doc) {
   const label = doc && doc.recorded === true && (status === 'approved' || status === 'posted') ? '기록' : (STATUS_LABEL[status] || status || '-');   // 결재 없이 기록으로 남는 문서(차량 운행일지)
@@ -32,59 +32,59 @@ export function pagerHtml(p) {
       '<span class="jh-pager__status">' + p.page + ' / ' + p.pages + '</span>' + btn('다음', p.page + 1, p.page >= p.pages) + '</nav>' + size + '</div>';
 }
 
-/** 문서 목록 한 줄 — 결재함과 전자결재 홈이 함께 쓴다 */
-export function docRowHtml(d, me, selectedKey) {
-  const key = d.dtype + '/' + d.id;
-  const mine = myTurn(d, me) || canProxy(d, me);
-  return '<button type="button" class="jh-docrow' + (key === selectedKey ? ' is-selected' : '') + '" data-open="' + esc(key) + '">' +
-    '<span class="jh-docrow__main">' +
-      '<span class="jh-docrow__title">' + esc(docTitle(d) || '(제목 없음)') + '</span>' +
-      '<span class="jh-docrow__summary">' + esc(summaryOf(d)) + '</span>' +
-      '<span class="jh-docrow__meta">' + esc(TYPE_LABEL[d.dtype] || d.dtype) + ' · ' + esc(d.authorName || '-') +
-        (d.authorDept ? ' · ' + esc(d.authorDept) : '') + ' · ' + fmtDate(d._ms) + '</span>' +
-    '</span>' +
-    '<span class="jh-docrow__side">' + (mine ? '<span class="jh-chip" data-tone="accent">' + (myTurn(d, me) ? '내 차례' : '대리 가능') + '</span>' : '') + badgeHtml(d.status, d) + '</span>' +
-  '</button>';
+/** 문서 목록 한 줄 — 첫 줄: 종류·올린 사람·날짜, 둘째 줄: 내용(열어 보지 않아도 알 수 있게). todo = 결재할 문서 목록(모두 같은 상태라 상태 표시를 뺀다) */
+export function docRowHtml(d, me, selectedKey, todo) {
+  const key = d.dtype + '/' + d.id; const on = key === selectedKey; const proxy = !myTurn(d, me) && canProxy(d, me); const day = docDay(d);
+  return '<button type="button" class="jh-docrow' + (on ? ' is-selected' : '') + '"' + (on ? ' aria-current="true"' : '') + ' data-open="' + esc(key) + '" title="' + esc(docTitle(d)) + '">' +
+    '<span class="jh-docrow__top"><span class="jh-docrow__kind" data-kind-of="' + esc(d.dtype) + '">' + esc(kindLabel(d)) + '</span><strong class="jh-docrow__title">' + esc(d.authorName || '-') + '</strong>' +
+      (proxy ? '<span class="jh-chip" data-tone="accent">대리</span>' : '') + (todo ? '' : badgeHtml(d.status, d)) + '<span class="jh-docrow__date">' + esc(day ? Number(day.slice(5, 7)) + '/' + Number(day.slice(8)) : '-') + '</span></span>' +
+    '<span class="jh-docrow__summary">' + esc(excerptOf(d) || docTitle(d) || '(내용 없음)') + '</span></button>';
+}
+/** 결재할 문서 줄: 내 차례인 업무일지에만 일괄 승인 체크박스(문서를 여는 행 버튼과 따로 둔다) */
+export function todoRowHtml(d, me, selectedKey, sel) {
+  const base = docRowHtml(d, me, selectedKey, true); if (!bulkEligible(d, me)) return base; const k = d.dtype + '/' + d.id;
+  return '<div class="jh-bulkrow"><label class="jh-bulkcheck" aria-label="일괄 승인에 포함"><input type="checkbox" data-bulk="' + esc(k) + '"' + (sel && sel.has(k) ? ' checked' : '') + '></label>' + base + '</div>';
+}
+/** 업무일지 일괄 결재(2-5-104) 막대: 내 차례인 업무일지가 있을 때만 */
+export function bulkBarHtml(rows, me, sel) {
+  const all = rows.filter((d) => bulkEligible(d, me)); if (!all.length) return ''; const n = all.filter((d) => sel && sel.has(d.dtype + '/' + d.id)).length;
+  return '<div class="jh-bulkbar" data-bulkbar><label class="jh-bulkall"><input type="checkbox" data-bulk-all' + (n === all.length ? ' checked' : '') + '> 업무일지 전체 <small>' + all.length + '건</small></label>' +
+    '<button type="button" class="jh-btn" data-variant="primary" data-bulk-run' + (n ? '' : ' disabled') + '>' + n + '건 승인</button><span class="jh-field__hint" data-bulk-hint></span></div>';
 }
 
+/** 내 문서·전체 문서의 칸. view: 올린 문서(up)·운행일지(drive)·그 밖(doc) */
+export function boxTabs(me, tab) {
+  if (tab === 'all') return me.admin ? [{ key: 'all', label: '결재 문서', view: 'doc', patch: { tab: 'all' } }, { key: 'all/drive', label: '운행일지', view: 'drive', patch: { tab: 'all', type: 'drive' } }] : [{ key: 'all', label: '게시 문서', view: 'doc', patch: { tab: 'all' } }];
+  return [{ key: 'mine', label: '올린 문서', view: 'up', patch: { tab: 'mine' } }, { key: 'mine/draft', label: '임시저장', view: 'doc', patch: { tab: 'mine', status: 'draft' } }, { key: 'mine/rejected', label: '반려', view: 'doc', patch: { tab: 'mine', status: 'rejected' } },
+    { key: 'cc', label: '참조받은 문서', view: 'doc', patch: { tab: 'cc' } }, { key: 'mine/drive', label: '운행일지', view: 'drive', patch: { tab: 'mine', type: 'drive' } }];
+}
+export function boxTabOf(me, q) {
+  const tab = q.tab === 'cc' || q.tab === 'all' ? q.tab : 'mine'; const tabs = boxTabs(me, tab);
+  const key = q.type === 'drive' && tab !== 'cc' && tabs.some((t) => t.key === tab + '/drive') ? tab + '/drive' : tab === 'mine' && (q.status === 'draft' || q.status === 'rejected') ? 'mine/' + q.status : tab;
+  return tabs.find((t) => t.key === key) || tabs[0];
+}
+export const boxRows = (docs, me, q) => filterDocs(docs, me, Object.assign({}, q, { tab: boxTabOf(me, q).patch.tab, view: boxTabOf(me, q).view }));
+
+/** 내 문서·전체 문서의 목록 칸. ctx: { docs, me, query, selectedKey } */
 export function listHtml(ctx) {
-  const { docs, me, query, selectedKey } = ctx;
-  const tab = query.tab || 'todo';
-  const counts = tabCounts(docs, me);
-  const tabs = tabDefs(me).map(t =>
-    '<button type="button" class="jh-tab' + (t.key === tab ? ' is-active' : '') + '" data-tab="' + t.key + '">' +
-    esc(t.label) + '<span class="jh-tab__count">' + counts[t.key] + '</span></button>').join('');
-  const all = filterDocs(docs, me, query);
+  const { docs, me, query, selectedKey } = ctx; const cur = boxTabOf(me, query); const tab = cur.patch.tab; const drive = cur.view === 'drive'; const fixed = cur.key === 'mine/draft' || cur.key === 'mine/rejected';
+  const base = (t) => filterDocs(docs, me, Object.assign({ view: t.view }, t.patch)); const mineRows = base(cur);
+  const defs = boxTabs(me, tab); const tabs = defs.length > 1 ? '<div class="jh-edoc-tabs" role="tablist">' + defs.map((t) => '<button type="button" role="tab" class="jh-tab' + (t.key === cur.key ? ' is-active' : '') + '" aria-selected="' + (t.key === cur.key) + '" data-box="' + t.key + '">' + esc(t.label) + '<span class="jh-tab__count">' + base(t).length + '</span></button>').join('') + '</div>' : '';
+  const all = boxRows(docs, me, query);
   // 주소로 문서를 바로 열었는데 page 가 없으면, 그 문서가 있는 페이지를 보여준다
-  const size = normalizeSize(query.size);
-  let want = query.page;
-  if (!want && selectedKey) want = pageOfIndex(all.findIndex(d => d.dtype + '/' + d.id === selectedKey), size);
+  const size = normalizeSize(query.size); let want = query.page; if (!want && selectedKey) want = pageOfIndex(all.findIndex((d) => d.dtype + '/' + d.id === selectedKey), size);
   const pg = paginate(all, want, size);
-  const rows = pg.rows;
-  // 업무일지 일괄 결재(2-5-104): 결재할 문서 탭에서 내 차례인 업무일지에만 체크박스를 둔다(문서를 여는 행 버튼과 따로)
-  const bulkOn = tab === 'todo'; const bulkSel = ctx.bulkSel || new Set();
-  const bulkAll = bulkOn ? all.filter(d => bulkEligible(d, me)) : [];
-  const rowHtml = (d) => {
-    const base = docRowHtml(d, me, selectedKey);
-    if (!bulkOn || !bulkEligible(d, me)) return base;
-    const k = d.dtype + '/' + d.id;
-    return '<div class="jh-bulkrow"><label class="jh-bulkcheck" aria-label="일괄 승인에 포함"><input type="checkbox" data-bulk="' + esc(k) + '"' + (bulkSel.has(k) ? ' checked' : '') + '></label>' + base + '</div>';
-  };
-  const bulkBar = bulkAll.length ? '<div class="jh-bulkbar" data-bulkbar>' +
-    '<label class="jh-bulkall"><input type="checkbox" data-bulk-all> 업무일지 전체 선택 <small>(' + bulkAll.length + '건)</small></label>' +
-    '<button type="button" class="jh-btn" data-variant="primary" data-bulk-run disabled>선택 0건 승인</button>' +
-    '<span class="jh-field__hint" data-bulk-hint>내 차례인 업무일지만 선택할 수 있습니다. 반려는 문서를 열어 건별로 합니다.</span></div>' : '';
-  const body = rows.length ? rows.map(rowHtml).join('') : '<div class="jh-empty">조건에 맞는 문서가 없습니다.</div>';
-  return '<div class="jh-edoc-tabs" role="tablist">' + tabs + '</div>' +
-    '<div class="jh-filters">' +
-      '<button type="button" class="jh-btn" data-variant="ghost" data-home>‹ 전자결재 홈</button>' +
-      '<button type="button" class="jh-btn" data-variant="primary" data-new>＋ 새 문서 작성</button>' +
-      '<select class="jh-select" data-filter="type" aria-label="문서 종류">' + optionList(TYPE_GROUPS, query.type) + '</select>' +
-      '<select class="jh-select" data-filter="status" aria-label="상태">' + optionList(STATUS_GROUPS, query.status) + '</select>' +
-      '<input class="jh-input" type="search" data-filter="q" placeholder="제목·작성자 검색" value="' + esc(query.q || '') + '" aria-label="검색">' +
-      '<button type="button" class="jh-btn" data-variant="ghost" data-refresh>새로고침</button>' +
-    '</div>' + bulkBar +
-    '<div class="jh-doclist">' + body + '</div>' + pagerHtml(pg);
+  const yms = [...new Set(mineRows.map((d) => docDay(d).slice(0, 7)).filter(Boolean))].sort().reverse();
+  const people = [...new Map(mineRows.map((d) => [d.authorUid || d.authorName, d.authorName || '-'])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'ko'));
+  const opt = (v, l, on) => '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(l) + '</option>';
+  const pick = (k, label, first, rows, now) => '<select class="jh-select" data-filter="' + k + '" aria-label="' + label + '">' + opt('', first, !now) + rows.map((x) => opt(x[0], x[1], x[0] === now)).join('') + '</select>';
+  const filters = '<div class="jh-filters">' +
+    (drive ? '' : '<select class="jh-select" data-filter="type" aria-label="문서 종류">' + optionList(TYPE_GROUPS.filter((g) => g.key !== 'drive').map((g) => (g.key === 'all' ? { key: 'all', label: '모든 종류' } : g)), query.type) + '</select>') +
+    pick('ym', '달', '모든 달', yms.map((y) => [y, y.slice(0, 4) + '년 ' + Number(y.slice(5)) + '월']), query.ym || '') +
+    (tab !== 'mine' ? pick('by', '사람', '모든 사람', people, query.by || '') : '') +
+    (fixed || drive || (tab === 'all' && !me.admin) ? '' : '<select class="jh-select" data-filter="status" aria-label="상태">' + optionList(STATUS_GROUPS.filter((g) => g.key !== 'draft' || tab === 'all').map((g) => (g.key === 'all' ? { key: 'all', label: '모든 상태' } : g)), query.status) + '</select>') +
+    '<input class="jh-input" type="search" data-filter="q" placeholder="내용·사람으로 찾기" value="' + esc(query.q || '') + '" aria-label="찾기"></div>';
+  return tabs + filters + '<div class="jh-doclist" data-rows>' + (pg.rows.length ? pg.rows.map((d) => docRowHtml(d, me, selectedKey)).join('') : '<div class="jh-empty">조건에 맞는 문서가 없습니다.</div>') + '</div>' + pagerHtml(pg);
 }
 
 function fmtValue(row, d) {
@@ -136,10 +136,11 @@ export function attachmentsHtml(d) {
     '<li class="jh-attach__item"><span class="jh-attach__name">📎 ' + esc(a.name || '파일') + '</span><span class="jh-attach__size">' + esc(fmtFileSize(a.size)) + '</span><span class="jh-attach__actions"><button type="button" class="jh-btn" data-variant="secondary" data-file="' + esc(a.path) + '">열기</button></span></li>').join('') + '</ul></section>';
 }
 
+/** ctx: { doc, me, loading, empty(빈 칸 안내), next(처리한 뒤 이어서 볼 결재 문서가 있음) } */
 export function detailHtml(ctx) {
   const { doc: d, me } = ctx;
   if (ctx.loading) return '<div class="jh-empty">불러오는 중…</div>';
-  if (!d) return '<div class="jh-empty">왼쪽 목록에서 문서를 선택하세요.</div>';
+  if (!d) return '<div class="jh-empty">' + esc(ctx.empty || '왼쪽 목록에서 문서를 선택하세요.') + '</div>';
   const form = FORMS[d.dtype] || { rows: [] };
   const rows = form.rows.map(r => { const v = fmtValue(r, d); return v ? '<div class="jh-kv__row"><dt>' + esc(r.label) + '</dt><dd>' + v + '</dd></div>' : ''; }).join('');
   const notes = [];
@@ -158,6 +159,6 @@ export function detailHtml(ctx) {
     (d.status === 'rejected' && d.rejectReason ? '<div class="jh-alert" data-tone="danger" role="alert"><strong>반려 사유</strong><br>' + escMultiline(d.rejectReason) + '</div>' : '') +
     '<section class="jh-detail__body"><dl class="jh-kv">' + (rows || '<div class="jh-empty">표시할 내용이 없습니다.</div>') + '</dl></section>' +
     attachmentsHtml(d) + '<section class="jh-detail__line"><h3 class="jh-detail__h">결재선</h3>' + timelineHtml(d) + '</section>' + commentsHtml(d) +
-    actionbarHtml(availableActions(d, me)) +
+    actionbarHtml(availableActions(d, me).map((a) => (ctx.next && a.key === 'approve' ? Object.assign({}, a, { label: a.label + '하고 다음 ›' }) : a))) +
   '</article>';
 }

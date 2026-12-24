@@ -1,4 +1,4 @@
-import { groupPlanItems } from '../shared/plan-menu.js?v=20261224x';
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261224y';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');
@@ -77,7 +77,7 @@ export function menuTrial(app) {
       : group && group.label !== current.textContent
       ? group.label + ' › ' + current.textContent
       : current?.textContent;
-    toggle.textContent = (caption || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
+    toggle.textContent = (caption || [...body.querySelectorAll('[data-view-title]')].find(n => !n.closest('[hidden]'))?.getAttribute('data-view-title') || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
   }
   function render() {
     panel.replaceChildren();

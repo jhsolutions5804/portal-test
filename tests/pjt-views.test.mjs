@@ -1,6 +1,6 @@
 import { homeHtml } from '../app/modules/pjt/home-view.js';
 import { scheduleHtml } from '../app/modules/pjt/schedule-view.js';
-import { moveCal } from '../app/modules/pjt/desk-cal.js';
+import { moveCal } from '../app/shared/desk-cal.js';
 import { overviewHtml } from '../app/modules/pjt/overview-view.js';
 import { twoWeeks } from '../app/modules/pjt/schedule.js';
 import { sheetHtml } from '../app/modules/pjt/attend-view.js';

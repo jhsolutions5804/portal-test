@@ -1,5 +1,5 @@
-import { docFileName } from '../../shared/doc-filename.js?v=20261224x';
-import { carSummary } from '../../shared/car-cost.js?v=20261224x';
+import { docFileName } from '../../shared/doc-filename.js?v=20261224y';
+import { carSummary } from '../../shared/car-cost.js?v=20261224y';
 export const DOC_TYPES = ['daily', 'leave', 'resign', 'cert', 'purchase', 'expense', 'attend', 'drive'];
 /** 승인으로 끝나고 게시하지 않는 문서(업무일지, 근태 기록 수정 요청 — 승인되면 출퇴근 기록에 바로 반영) */
 export const NO_POST_TYPES = ['daily', 'attend', 'drive'];   // 차량 운행일지도 승인으로 끝(게시 안 함) — 총무가 운행기록부로 취합
@@ -141,6 +141,34 @@ export function summaryOf(d) {
   }
 }
 
+/** 결재 없이 기록으로 남은 운행일지 — 건수가 많아 결재 문서 목록과 따로 본다 */
+export const isDriveLog = (d) => d.dtype === 'drive' && (d.recorded === true || d.status === 'approved' || d.status === 'posted');
+/** 공사일보에서 자동으로 올라온 일지 */
+export const isSiteReport = (d) => d.dtype === 'daily' && d.source === 'pjt_report';
+/** 목록에 적는 종류 이름(짧게) */
+export const kindLabel = (d) => (isSiteReport(d) ? '공사일보' : ({ attend: '근태 수정', drive: '운행일지' })[d.dtype] || TYPE_LABEL[d.dtype] || d.dtype);
+/** 문서의 날짜(YYYY-MM-DD, 한국 시각): 업무일지·운행일지는 적은 날짜, 나머지는 올린 날 */
+export function docDay(d) {
+  const own = d.dtype === 'daily' || d.dtype === 'drive' ? String(d.date || '').slice(0, 10) : ''; if (/^\d{4}-\d{2}-\d{2}$/.test(own)) return own;
+  const t = d._ms || toMillis(d.createdAt); return t ? kst(t).toISOString().slice(0, 10) : '';
+}
+/** 목록 둘째 줄: 열어 보지 않아도 알 수 있게 내용을 적는다 */
+export function excerptOf(d) {
+  const j = (a) => a.map((x) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
+  const items = (Array.isArray(d.items) ? d.items : []).filter((x) => x && x.name); const sum = items.reduce((a, x) => a + (Number(x.amount) || (Number(x.qty) || 0) * (Number(x.unitPrice) || 0)), 0); const what = items.length ? items[0].name + (items.length > 1 ? ' 외 ' + (items.length - 1) + '건' : '') : '';
+  const cash = (n) => (Number(n) ? won(n) + '원' : '');
+  switch (d.dtype) {
+    case 'daily': return j([d.todayWork]) || summaryOf(d);
+    case 'leave': return j([summaryOf(d), d.reason]);
+    case 'purchase': return j([what || summaryOf(d), cash(sum || (Number(d.qty) || 0) * (Number(d.unitPrice) || 0)), d.vendor, d.purpose]);
+    case 'expense': return j([what || d.purpose || d.category, cash(d.amount || sum), d.vendor]);
+    case 'attend': return j([d.date ? fmtYmd(d.date).slice(5) + ' ' + (d.checkIn || '--:--') + '~' + (d.checkOut || '--:--') : '', d.reason]);
+    case 'drive': return carSummary(d) || j([[d.origin, d.destination].filter(Boolean).join(' → '), d.distance ? d.distance + 'km' : '', d.purpose]);
+    case 'resign': return j([summaryOf(d), d.reason]);
+    default: return summaryOf(d);
+  }
+}
+
 export function filterDocs(docs, me, f) {
   const tg = TYPE_GROUPS.find(g => g.key === (f.type || 'all')) || TYPE_GROUPS[0];
   const sg = STATUS_GROUPS.find(g => g.key === (f.status || 'all')) || STATUS_GROUPS[0];
@@ -150,8 +178,12 @@ export function filterDocs(docs, me, f) {
     if (!tabsOf(d, me)[tab]) return false;
     if (tg.types.indexOf(d.dtype) === -1) return false;
     if (sg.statuses && sg.statuses.indexOf(d.status) === -1) return false;
+    if (f.ym && docDay(d).slice(0, 7) !== f.ym) return false;
+    if (f.by && (d.authorUid || d.authorName) !== f.by) return false;
+    if (f.view === 'drive' ? d.dtype !== 'drive' : f.view && isDriveLog(d)) return false;   // 운행일지는 따로
+    if (f.view === 'up' && d.status === 'draft') return false;   // 올린 문서: 아직 상신하지 않은 것은 임시저장에서 본다
     if (q) {
-      const hay = [docTitle(d), d.authorName, d.authorDept, summaryOf(d)].join(' ').toLowerCase();
+      const hay = [docTitle(d), d.authorName, d.authorDept, summaryOf(d), excerptOf(d), kindLabel(d)].join(' ').toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -159,7 +191,7 @@ export function filterDocs(docs, me, f) {
 }
 /* ── 페이지 구분: 한 번에 10·20·30건씩 끊어서 보여준다 ── */
 export const PAGE_SIZES = [10, 20, 50];
-export const DEFAULT_PAGE_SIZE = 10;
+export const DEFAULT_PAGE_SIZE = 20;
 export function normalizeSize(v) { const n = parseInt(v, 10); return PAGE_SIZES.indexOf(n) !== -1 ? n : DEFAULT_PAGE_SIZE; }
 export function pageOfIndex(index, size) { return index < 0 ? 1 : Math.floor(index / size) + 1; }
 /** rows 를 page(1부터)·size 로 자른다. 범위를 벗어난 page 는 가까운 쪽으로 보정한다. */

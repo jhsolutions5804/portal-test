@@ -1,8 +1,8 @@
 /* 작성 화면의 순수 로직 — 양식 정의, 검증, 문서 데이터 만들기, 결재선 편집. (화면·Firestore 와 분리해 시험한다) */
 
-import { halfwidthDeep } from '../../shared/text-fix.js?v=20261224x';
-import { breakOfSpan } from '../../shared/worktime.js?v=20261224x';
-import { recKey, FUEL_TYPES, FULL_OPTS, SHOP_KINDS, carChecks, carFields, emptyCarItem, carCalcText } from '../../shared/car-cost.js?v=20261224x'; // 주유·정비·비용 기록(운행일지 문서의 rec 필드)
+import { halfwidthDeep } from '../../shared/text-fix.js?v=20261224y';
+import { breakOfSpan } from '../../shared/worktime.js?v=20261224y';
+import { recKey, FUEL_TYPES, FULL_OPTS, SHOP_KINDS, carChecks, carFields, emptyCarItem, carCalcText } from '../../shared/car-cost.js?v=20261224y'; // 주유·정비·비용 기록(운행일지 문서의 rec 필드)
 export const MAX_APPROVERS = 5;
 export const MAX_PARTS = 6; // 한 사람의 하루에 나눌 수 있는 참여 프로젝트 수(서버 pjt-part-act 의 day-split 규칙과 같다)
 export const MAX_CC = 10;
@@ -13,14 +13,14 @@ export const RECEIPTS = ['영수증 첨부', '카드전표', '세금계산서', 
 export const DRIVE_KINDS = ['일반 업무용', '출퇴근용', '비업무용'];   // 업무용승용차 운행기록부의 구분(비업무용은 업무 사용거리 0)
 
 /** 작성할 수 있는 문서 종류. spend 는 구매품의·지출결의를 한 양식으로 합친 것(저장은 기존 컬렉션 그대로). */
-export const COMPOSE_TYPES = [
+export const COMPOSE_TYPES = [   // 많이 쓰는 순서(대표님 2026-12-24)
+  { key: 'daily', label: '업무일지', icon: '📝', guide: 'daily', desc: '프로젝트별 금일·명일 업무' },
+  { key: 'drive', label: '차량 운행일지', icon: '🚙', guide: 'drive', desc: '운행 후 바로 기록 · 결재 없음' },
   { key: 'leave', label: '연차신청서', icon: '🏖️', guide: 'leave', desc: '연차·반차·특별휴가' },
   { key: 'spend', label: '구매·지출 결의서', icon: '🧾', guide: 'spend', desc: '구매품의 / 지출결의' },
-  { key: 'daily', label: '업무일지', icon: '📝', guide: 'daily', desc: '프로젝트별 금일·명일 업무' },
-  { key: 'cert', label: '재직증명서', icon: '🪪', guide: 'cert', desc: '제출처·부수 지정' },
-  { key: 'resign', label: '휴직/퇴직', icon: '📤', guide: 'resign', desc: '휴직·퇴직 신청' },
   { key: 'attend', label: '근태 기록 수정 요청', icon: '⏰', guide: 'attend', desc: '지난 출퇴근 기록 입력·수정' },
-  { key: 'drive', label: '차량 운행일지', icon: '🚙', guide: 'drive', desc: '운행 후 바로 기록 · 결재 없음' }
+  { key: 'cert', label: '재직증명서', icon: '🪪', guide: 'cert', desc: '제출처·부수 지정' },
+  { key: 'resign', label: '휴직/퇴직', icon: '📤', guide: 'resign', desc: '휴직·퇴직 신청' }
 ];
 export const typeOfDtype = (dtype) => (dtype === 'purchase' || dtype === 'expense' ? 'spend' : dtype);
 export const composeType = (key) => COMPOSE_TYPES.find((t) => t.key === key) || null;

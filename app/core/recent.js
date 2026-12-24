@@ -27,6 +27,7 @@ const visible = (el) => !!el && el.offsetParent !== null;
 export function describeNow(doc) {
   const d = doc || document; const title = (d.querySelector('#jh-title') || {}).textContent || '';
   const navs = [...d.querySelectorAll('.jh-sidenav')].filter(visible); const nav = d.querySelector('.jh-sidenav[data-trial-source]:not([hidden], [hidden] *)') || navs[0]; let proj = '', cur = '';
+  const own = [...d.querySelectorAll('[data-view-title]')].find(visible); if (own) return labelOf([title, own.getAttribute('data-view-title')]);   // 메뉴에 없는 화면(새 문서 작성 등)은 화면이 알려 주는 이름
   if (nav) { const c = nav.querySelector('[aria-current="page"]'); cur = c ? c.textContent : ''; const heads = [...nav.querySelectorAll('.jh-sidenav__head[data-kind="project"]')]; proj = heads[0] ? heads[0].textContent : ''; }
   return labelOf([title, proj, cur]);
 }

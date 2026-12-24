@@ -1,31 +1,35 @@
-import { fetchAll, fetchOne } from './data.js?v=20261224x';
-import { listHtml, detailHtml } from './views.js?v=20261224x';
-import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261224x';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261224x';
-import { buildHash, navigate } from '../../core/router.js?v=20261224x';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261224x';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261224x';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261224x';
-import { toast, esc } from '../../core/ui.js?v=20261224x';
-import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261224x';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261224x';
-import { act, partAct } from './api.js?v=20261224x';
-import * as C from './compose.js?v=20261224x';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261224x';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261224x';
-import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261224x';
-import { kstKey } from './home-daily.js?v=20261224x';
-import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261224x';
-import { leavePrefill } from '../../shared/helper-parse.js?v=20261224x';
-import { todoCounts } from './home-stats.js?v=20261224x';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261224x';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261224x';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261224x';
-import * as AT from './attach-logic.js?v=20261224x';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261224x';
-import * as SL from './settings-logic.js?v=20261224x';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261224x';
-import { printWithTitle } from '../../shared/print-title.js?v=20261224x';
+import { fetchAll, fetchOne } from './data.js?v=20261224y';
+import { listHtml, detailHtml, boxTabs, boxTabOf, boxRows } from './views.js?v=20261224y';
+import { tabCounts, tabsOf, edocPrintTitle } from './logic.js?v=20261224y';
+import { askAction } from './doc-actions.js?v=20261224y';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261224y';
+import { buildHash, navigate } from '../../core/router.js?v=20261224y';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261224y';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261224y';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261224y';
+import { toast } from '../../core/ui.js?v=20261224y';
+import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261224y';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261224y';
+import { act, partAct } from './api.js?v=20261224y';
+import * as C from './compose.js?v=20261224y';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261224y';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261224y';
+import { homeHtml, kpisHtml, listInner, calInner, docInner, homeLists, firstList, rowsOf, nextTodo, keyOf, dayDialogHtml, dayDialogTitle, todoHtml, homeTarget } from './home-view.js?v=20261224y';
+import { dayIndex } from './home-cal.js?v=20261224y';
+import { kstKey } from './home-daily.js?v=20261224y';
+import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261224y';
+import { leavePrefill } from '../../shared/helper-parse.js?v=20261224y';
+import { moveCal } from '../../shared/desk-cal.js?v=20261224y';
+import { twoWeeks } from '../../shared/cal-days.js?v=20261224y';
+import { todoCounts } from './home-stats.js?v=20261224y';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261224y';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261224y';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261224y';
+import * as AT from './attach-logic.js?v=20261224y';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261224y';
+import * as SL from './settings-logic.js?v=20261224y';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261224y';
+import { printWithTitle } from '../../shared/print-title.js?v=20261224y';
 
 
 export const manifest = {
@@ -42,18 +46,37 @@ export const manifest = {
 };
 
 let cache = { uid: null, docs: null };
-const homeMemo = { tab: null, scope: 'mine' };   // 홈에서 마지막으로 고른 탭·현황 범위(상세에 다녀와도 유지)
-let listScroll = null;   // 문서를 열기 직전 목록 스크롤 위치(뒤로 오면 복원)
+let version = 0;   // 문서가 바뀔 때마다 1씩 — 살려 둔 다른 화면이 다시 보일 때 옛 내용인지 알아본다
+const homeMemo = { two: false };   // 홈 달력의 월간·2주(다른 화면에 다녀와도 유지)
+let listScroll = null;   // 폰: 문서를 열기 직전 목록 스크롤 위치(뒤로 오면 복원)
 let loading = null;
 
 async function ensureDocs(me, force) {
   if (!force && cache.uid === me.uid && cache.docs) return cache.docs;
   if (!loading) {
-    loading = fetchAll(me).then(docs => { cache = { uid: me.uid, docs }; return docs; }).finally(() => { loading = null; });
+    const v = version; loading = fetchAll(me).then((docs) => { if (v === version) cache = { uid: me.uid, docs }; return docs; }).finally(() => { loading = null; });   // 읽는 사이에 문서가 바뀌었으면 담아 두지 않는다
   }
   return loading;
 }
-const dropCache = () => { cache = { uid: null, docs: null }; };
+const dropCache = () => { cache = { uid: null, docs: null }; version++; };
+/** 문서 하나만 서버의 최신 내용으로 바꾼다(전부 다시 읽지 않는다). 없어졌으면 목록에서 뺀다. → 최신 문서 | null */
+async function refreshOne(dtype, id, gone) {
+  let d = null; if (!gone) { try { d = await fetchOne(dtype, id); } catch (e) { d = undefined; } }
+  const docs = cache.docs; const k = docs ? docs.findIndex((x) => x.dtype === dtype && x.id === id) : -1;
+  if (d === undefined) return docs && k !== -1 ? docs[k] : null;   // 읽지 못하면 갖고 있던 내용
+  if (docs && k !== -1) { const old = docs[k]; if (d) docs[k] = d; else docs.splice(k, 1); if (!d || old.status !== d.status || JSON.stringify(old.approvalLine) !== JSON.stringify(d.approvalLine)) version++; }
+  return d;
+}
+/** 처리 단추를 누른 뒤의 공통 흐름: 묻기 → 서버 처리 → 그 문서만 새로 읽기. 끝나면 after({ gone, decided }) */
+async function doAction(root, d, key, after) {
+  const a = await askAction(d, key); if (!a) return; if (a.go) { navigate(a.go, { state: { jh: 'fromList' } }); return; }
+  const lock = (on) => root.querySelectorAll('[data-do]').forEach((b) => { b.disabled = on; }); lock(true);
+  try { await act(Object.assign({ dtype: d.dtype, docId: d.id }, a.payload)); } catch (e) { toast((e && e.message) || '처리하지 못했습니다.'); lock(false); return; }
+  toast(a.msg); await refreshOne(d.dtype, d.id, a.gone); version++; await after(a);
+}
+/** 숨겨 두었던 화면이 다시 보일 때(폭이 생길 때) 알려 준다. 같은 자리에 다시 끼우면 앞의 것은 그만둔다 */
+function onResize(root, fn) { if (root.__edocSize) root.__edocSize.disconnect(); const o = new ResizeObserver(() => { if (!root.isConnected) o.disconnect(); else if (root.clientWidth) fn(); }); root.__edocSize = o; o.observe(root); }
+const isPhone = () => window.matchMedia('(max-width: 899px)').matches;
 
 /** 정책(필수 결재자·대리 권한자)을 내 정보에 반영 — 화면이 보여 줄 버튼·칩을 정할 때 쓴다(허용 여부는 서버가 판단) */
 async function withPolicy(me) {
@@ -66,10 +89,15 @@ async function withPolicy(me) {
 
 /** route: { segs:['box'] | ['doc', dtype, id] | ['new'] | ['new', type] | ['edit', dtype, id], query } */
 export async function mount(root, route, ctx) {
-  const kind = route.segs[0];
+  const kind = route.segs[0]; const q = route.query || {};
+  // 결재할 문서는 홈에서 처리한다: 옛 결재함 주소와 알림의 문서 주소(보던 칸이 없음)를 홈으로 잇는다. 폰의 문서는 한 화면을 다 쓰므로 그대로
+  if (kind !== 'new' && kind !== 'edit' && kind !== 'home' && kind !== 'admin' && kind !== 'print' && (!q.tab || q.tab === 'todo')) {
+    if (kind !== 'doc') { navigate('#/edoc/home', { replace: true }); return; } if (!isPhone()) { navigate('#/edoc/home?doc=' + route.segs[1] + '/' + route.segs[2], { replace: true }); return; }
+  }
+  if (kind === 'home' && q.doc && isPhone()) { navigate('#/edoc/doc/' + q.doc, { replace: true }); return; }
   root.toggleAttribute('data-sided', kind !== 'print');   // 사이드 메뉴가 있는 화면은 인사총무처럼 본문 바깥 여백 없이 왼쪽 끝에 붙인다(스타일)
   if (kind === 'print') return mountPrint(root, route, ctx);   // 인쇄·PDF 화면은 메뉴 없이 종이만
-  root.innerHTML = '<div class="jh-edoc--side">' + sidenavHtml(edocSideCfg(ctx.me, route)) + '<div class="jh-edoc__body"></div></div>';   // 왼쪽 사이드 내비게이션(다른 메뉴와 같은 너비) + 오른쪽 본문
+  root.innerHTML = '<div class="jh-edoc--side">' + sidenavHtml(edocSideCfg(ctx.me, route)) + '<div class="jh-edoc__body"' + (kind === 'new' || kind === 'edit' ? ' data-view-title="' + (kind === 'new' ? '새 문서 작성' : '문서 수정') + '"' : '') + '></div></div>';   // 왼쪽 사이드 내비게이션(다른 메뉴와 같은 너비) + 오른쪽 본문. data-view-title: 메뉴에 없는 화면의 이름(작업 탭·최근 메뉴)
   const body = root.querySelector('.jh-edoc__body');   // 화면별 본문이 여러 개 살아 있을 수 있어 id 대신 클래스로(요소 범위 안에서만 찾는다)
   if (kind === 'new' || kind === 'edit') return mountCompose(body, route, ctx);
   if (kind === 'home') return mountHome(body, route, ctx);
@@ -77,156 +105,59 @@ export async function mount(root, route, ctx) {
   return mountBox(body, route, ctx);
 }
 
-/* ───────────────────────── 결재함 + 상세 ───────────────────────── */
+/* ───────────────────────── 내 문서 · 전체 문서(목록 + 문서) ───────────────────────── */
 async function mountBox(root, route, ctx) {
-  const { me } = ctx;
-  const isDetail = route.segs[0] === 'doc';
-  const dtype = isDetail ? route.segs[1] : null;
-  const id = isDetail ? route.segs[2] : null;
-  const selectedKey = isDetail ? dtype + '/' + id : '';
+  const { me } = ctx; const q = Object.assign({}, route.query); const isDetail = route.segs[0] === 'doc'; const phone = isPhone(); const tab = q.tab === 'all' || q.tab === 'cc' ? q.tab : 'mine'; const fromHome = !q.tab || q.tab === 'todo';   // fromHome: 폰에서 홈의 문서를 연 것
+  const boxHash = (patch) => buildHash('edoc', '/box', Object.assign({}, q, patch), URL_DEFAULTS); const goBox = (patch) => navigate(boxHash(patch), { replace: true });   // 칸·찾기·쪽 이동은 기록을 쌓지 않는다
+  const title = tab !== 'all' ? '내 문서' : me.admin ? '전체 문서' : '게시 문서';
+  root.innerHTML = '<div class="eb-wrap"><header class="ph-head eb-head"><h2>' + title + '</h2><button type="button" class="jh-btn" data-variant="ghost" data-refresh>새로고침</button><button type="button" class="jh-btn eh-new" data-variant="primary" data-new>＋ 새 문서 작성</button></header>' +
+    '<div class="jh-split" data-view="' + (isDetail ? 'detail' : 'list') + '"><section class="jh-split__list" id="edoc-list"><div class="jh-empty">불러오는 중…</div></section><section class="jh-split__detail" id="edoc-detail"></section></div></div>';
+  const listEl = root.querySelector('#edoc-list'), detailEl = root.querySelector('#edoc-detail'); let docs = [], cur = null, sel = isDetail ? route.segs[1] + '/' + route.segs[2] : '', seen = -1, seq = 0;
+  const paintList = () => { const old = listEl.querySelector('[data-rows]'); const top = old ? old.scrollTop : root.__top || 0; listEl.innerHTML = listHtml({ docs, me, query: q, selectedKey: sel }); const el = listEl.querySelector('[data-rows]'); if (el) el.scrollTop = top; root.__top = 0; };
+  const nextOf = () => (fromHome && cur ? nextTodo({ me, list: 'todo', lists: homeLists(docs, me) }, cur) : null);
+  const paintDoc = (loadingNow) => { detailEl.innerHTML = loadingNow || cur || !sel ? detailHtml({ me, doc: cur, loading: loadingNow, empty: '이 목록에는 문서가 없습니다.', next: !!nextOf() }) : '<div class="jh-empty">문서를 찾을 수 없거나 열람 권한이 없습니다.</div><button type="button" class="jh-btn jh-detail__back" data-variant="ghost" data-back>← 목록</button>'; };
+  /** 문서 열기: 갖고 있는 내용을 먼저 보이고, 서버의 최신 내용으로 바꾼다(다른 곳에서 승인·반려했을 수 있다) */
+  const open = async (key) => {
+    const n = ++seq; sel = key; const [dt, id] = key.split('/'); cur = docs.find((x) => keyOf(x) === key) || null; paintDoc(!cur);
+    const v = version; const d = await refreshOne(dt, id); if (n !== seq || !root.isConnected) return; if (!d || !cur || JSON.stringify(d) !== JSON.stringify(cur)) { cur = d; paintDoc(); } if (v !== version) { paintList(); seen = version; ctx.setBadge('edoc', tabCounts(docs, me).todo); }
+  };
+  const load = async () => {
+    const [d] = await Promise.all([ensureDocs(me, false), withPolicy(me)]); if (!root.isConnected) return; docs = d; seen = version; ctx.setBadge('edoc', tabCounts(docs, me).todo);
+    if (!phone) { const rows = boxRows(docs, me, q); if (!isDetail && !rows.some((x) => keyOf(x) === sel)) sel = rows[0] ? keyOf(rows[0]) : ''; }   // PC: 문서를 고르지 않았으면 맨 위 문서를 펼쳐 둔다(오른쪽이 비지 않게)
+    paintList(); if (sel && (isDetail || !phone)) await open(sel); else { cur = null; paintDoc(); }
+  };
+  await load();
+  if (phone) { if (!isDetail && listScroll != null) { window.scrollTo(0, listScroll); listScroll = null; } if (isDetail) window.scrollTo(0, 0); }   // 폰: 목록은 보던 위치로, 문서는 맨 위부터
+  onResize(root, () => { if (seen !== version && seen !== -1) { seen = version; load(); } });
 
-  root.innerHTML =
-    '<div class="jh-split" data-view="' + (isDetail ? 'detail' : 'list') + '">' +
-      '<section class="jh-split__list" id="edoc-list"><div class="jh-empty">불러오는 중…</div></section>' +
-      '<section class="jh-split__detail" id="edoc-detail">' + detailHtml({ me, doc: null }) + '</section>' +
-    '</div>';
-
-  const listEl = root.querySelector('#edoc-list');
-  const detailEl = root.querySelector('#edoc-detail');
-  const q = route.query;
-  const boxHash = (patch) => buildHash('edoc', '/box', Object.assign({}, q, patch), URL_DEFAULTS);
-  const goBox = (patch) => navigate(boxHash(patch), { replace: true });   // 탭·필터·쪽 이동은 기록을 쌓지 않는다
-
-  const [docs] = await Promise.all([ensureDocs(me, false), withPolicy(me)]);
-  ctx.setBadge('edoc', tabCounts(docs, me).todo);
-  const bulkSel = new Set();   // 일괄 승인에 체크한 문서(목록을 다시 그리면 비워진다)
-  listEl.innerHTML = listHtml({ docs, me, query: q, selectedKey, bulkSel });
-  if (!isDetail && listScroll != null) { window.scrollTo(0, listScroll); listScroll = null; }   // 상세에서 뒤로 오면 보던 위치로
-  if (isDetail && window.matchMedia('(max-width: 899px)').matches) window.scrollTo(0, 0);        // 폰: 상세는 맨 위부터
-
-  let current = null;
-  if (isDetail) {
-    detailEl.innerHTML = detailHtml({ me, loading: true });
-    // 상세는 항상 서버의 최신 내용으로 연다(다른 곳에서 승인·반려했을 수 있다). 실패하면 목록에 있던 내용을 쓴다.
-    let d = null;
-    try { d = await fetchOne(dtype, id); } catch (e) { d = null; }
-    if (d) { const k = cache.docs ? cache.docs.findIndex(x => x.dtype === dtype && x.id === id) : -1; if (k !== -1) cache.docs[k] = d; }
-    else d = docs.find(x => x.dtype === dtype && x.id === id) || null;
-    current = d;
-    detailEl.innerHTML = d ? detailHtml({ me, doc: d }) : '<div class="jh-empty">문서를 찾을 수 없거나 열람 권한이 없습니다.</div>' +
-      '<button type="button" class="jh-btn" data-variant="ghost" data-back>← 목록</button>';
-  }
-
-  const reload = async () => { dropCache(); await mountBox(root, route, ctx); };
-
-  async function runAction(key, btn) {
-    const d = current; if (!d) return;
-    const base = { dtype: d.dtype, docId: d.id };
-    const finish = async (msg, goList) => { toast(msg); dropCache(); if (goList) navigate(boxHash({}), { replace: true }); else await reload(); };
-    const call = async (payload, okMsg, goList) => {
-      root.querySelectorAll('[data-do]').forEach(b => { b.disabled = true; });
-      try { await act(Object.assign({}, base, payload)); await finish(okMsg, goList); }
-      catch (e) { toast(e.message); root.querySelectorAll('[data-do]').forEach(b => { b.disabled = false; }); }
-    };
-    if (key === 'edit') { navigate('#/edoc/edit/' + d.dtype + '/' + d.id, { state: { jh: 'fromList' } }); return; }
-    if (key === 'print') { navigate('#/edoc/print/' + d.dtype + '/' + d.id, { state: { jh: 'fromList' } }); return; }
-    if (key === 'approve') {
-      const r = await confirmDialog({ title: '승인', body: '"' + (d.title || '이 문서') + '"을(를) 승인합니다.' + (d.dtype === 'attend' ? '\n마지막 결재자가 승인하면 출퇴근 기록에 바로 반영됩니다.' : ''), confirmLabel: '승인', reason: { label: '결재 의견 (선택)', placeholder: '작성자와 다음 결재자에게 전할 말이 있으면 적어 주세요', required: false } });
-      if (r.ok) await call({ action: 'approve', comment: r.reason }, '승인했습니다.'); return;
-    }
-    if (key === 'approve_post') {
-      const line = d.approvalLine || []; const cur = line.findIndex(s => s.status === 'pending' && /^결재/.test(s.role));
-      const rest = line.filter((s, i) => i > cur && /^결재/.test(s.role) && s.status === 'pending').length;
-      const r = await confirmDialog({ title: '승인 후 게시(전결)', body: '내 단계를 승인하고 문서를 바로 게시합니다.' + (rest ? '\n남은 결재 ' + rest + '단계는 건너뜁니다(전결 생략으로 기록).' : ''), confirmLabel: '승인 후 게시', reason: { label: '결재 의견 (선택)', placeholder: '남길 의견이 있으면 적어 주세요', required: false } });
-      if (r.ok) await call({ action: 'approve', post: true, comment: r.reason }, '승인하고 게시했습니다.'); return;
-    }
-    if (key === 'reject') {
-      const r = await confirmDialog({ title: '반려', body: '반려하면 작성자가 수정해 다시 상신할 수 있습니다.', confirmLabel: '반려', variant: 'danger', reason: { label: '반려 사유', placeholder: '작성자가 알아볼 수 있게 구체적으로 적어 주세요', required: true } });
-      if (r.ok) await call({ action: 'reject', comment: r.reason }, '반려했습니다.'); return;
-    }
-    if (key === 'recall') {
-      const r = await confirmDialog({ title: '회수', body: '상신을 거두고 임시저장 상태로 되돌립니다. 이미 받은 결재 진행은 초기화됩니다.', confirmLabel: '회수' });
-      if (r.ok) await call({ action: 'recall' }, '회수했습니다. 임시저장 상태입니다.'); return;
-    }
-    if (key === 'supplement') {   // 승인된 지출결의서의 품목 참고 링크 보완 — 서버가 금액·결재 상태는 그대로 두고 변경 내용을 이력에 남긴다
-      const items = Array.isArray(d.items) ? d.items : []; const vals = items.map((it) => String(it.link || '')); let note = '';
-      const onInput = (ev) => { const t = ev.target; if (!t || !t.getAttribute) return; const i = t.getAttribute('data-sup-i'); if (i != null) vals[Number(i)] = t.value.trim(); else if (t.hasAttribute('data-sup-note')) note = t.value.trim(); };
-      for (;;) {
-        document.addEventListener('input', onInput, true);
-        const key2 = await infoDialog({ title: '지출결의서 보완 — 참고 링크', bodyHtml: '<div class="jh-field__hint">승인된 문서라 품목·수량·금액은 바꿀 수 없고 품목별 참고 링크만 추가·수정할 수 있습니다. 변경 내용은 이력에 남습니다.</div>' + items.map((it, i) => '<div class="jh-field"><label class="jh-field__label">' + (i + 1) + '. ' + esc(it.name || '품목') + '</label><input class="jh-input" type="text" data-sup-i="' + i + '" placeholder="https://" value="' + esc(vals[i]) + '"></div>').join('') + '<div class="jh-field"><label class="jh-field__label">보완 사유(선택)</label><input class="jh-input" type="text" maxlength="300" data-sup-note value="' + esc(note) + '"></div>', actions: [{ key: 'cancel', label: '취소', variant: 'ghost' }, { key: 'save', label: '저장', variant: 'primary' }] });
-        document.removeEventListener('input', onInput, true);
-        if (key2 !== 'save') return;
-        const links = []; items.forEach((it, i) => { if (vals[i] !== String(it.link || '')) links.push({ index: i, link: vals[i] }); });
-        if (!links.length) { toast('바뀐 링크가 없습니다.'); continue; }
-        const bad = links.find((l) => l.link && !/^https?:\/\/\S+$/.test(l.link)); if (bad) { toast((bad.index + 1) + '번 링크는 http:// 또는 https:// 로 시작해야 합니다.'); continue; }
-        await call({ action: 'supplement', links, comment: note }, '링크를 보완했습니다.'); return;
-      }
-    }
-    if (key === 'post') {
-      const r = await confirmDialog({ title: '게시', body: '승인된 문서를 게시합니다.' + (d.dtype === 'leave' ? '\n연차는 회사 일정에 자동으로 등록됩니다.' : ''), confirmLabel: '게시' });
-      if (r.ok) await call({ action: 'post' }, '게시했습니다.'); return;
-    }
-    if (key === 'delete') {
-      const r = await confirmDialog({ title: '삭제', body: '"' + (d.title || '이 문서') + '"을(를) 삭제합니다. 삭제하면 복구할 수 없습니다.', confirmLabel: '삭제', variant: 'danger' });
-      if (r.ok) await call({ action: 'delete' }, '삭제했습니다.', true); return;
-    }
-  }
-
+  const back = () => { const st = history.state; if (st && st.jh === 'fromList') history.back(); else navigate(fromHome ? '#/edoc/home' : boxHash({}), { replace: true }); };   // 목록에서 들어왔으면 뒤로가기와 똑같이, 주소로 바로 들어왔으면 목록으로 바꿔 놓는다
+  const after = async (a) => {
+    docs = await ensureDocs(me, false); seen = version;
+    if (fromHome && a.decided) { const n = a.next; if (n) navigate('#/edoc/doc/' + keyOf(n), { replace: true, state: history.state }); else back(); return; }   // 폰: 다음 결재 문서로, 다 끝났으면 홈으로
+    if (a.gone) { if (isDetail) goBox({}); else { sel = ''; await load(); } return; }
+    ctx.setBadge('edoc', tabCounts(docs, me).todo); paintList(); await open(sel);
+  };
   root.onclick = (ev) => {
-    if (ev.target.closest('[data-bulk-run]')) { bulkRunAll().catch((e) => toast((e && e.message) || '일괄 승인을 마치지 못했습니다.')); return; }
-    const t = ev.target.closest('[data-tab],[data-open],[data-back],[data-refresh],[data-page],[data-new],[data-do],[data-home],[data-file]'); if (!t) return;
+    const t = ev.target.closest('[data-box],[data-open],[data-back],[data-refresh],[data-page],[data-new],[data-do],[data-file]'); if (!t) return;
     if (t.hasAttribute('data-file')) { openFile(t.getAttribute('data-file')).catch((e) => toast((e && e.message) || '파일을 열지 못했습니다.')); return; }
-    if (t.hasAttribute('data-home')) { navigate('#/edoc/home', { replace: true }); return; }
-    if (t.hasAttribute('data-do')) { runAction(t.getAttribute('data-do'), t); return; }
+    if (t.hasAttribute('data-do')) { if (cur) { const next = nextOf(); doAction(root, cur, t.getAttribute('data-do'), (a) => after(Object.assign({ next }, a))); } return; }
     if (t.hasAttribute('data-new')) { navigate('#/edoc/new', { state: { jh: 'fromList' } }); return; }
-    if (t.hasAttribute('data-tab')) return goBox({ tab: t.getAttribute('data-tab'), page: '1' });
+    if (t.hasAttribute('data-box')) { const def = boxTabs(me, tab).find((x) => x.key === t.getAttribute('data-box')); if (def) navigate(buildHash('edoc', '/box', def.patch, URL_DEFAULTS), { replace: true }); return; }
     if (t.hasAttribute('data-page')) return goBox({ page: t.getAttribute('data-page') });
     if (t.hasAttribute('data-open')) {
-      const [dt, did] = t.getAttribute('data-open').split('/');
-      const target = buildHash('edoc', '/doc/' + dt + '/' + did, q, URL_DEFAULTS);
-      if (isDetail) navigate(target, { replace: true });                       // PC: 다른 문서를 고를 때는 기록을 쌓지 않는다
-      else { listScroll = window.scrollY; navigate(target, { state: { jh: 'fromList' } }); }   // 목록 → 문서: 새 화면이므로 기록을 쌓는다
+      const key = t.getAttribute('data-open'); const target = buildHash('edoc', '/doc/' + key, Object.assign({}, q, { tab }), URL_DEFAULTS);
+      if (phone) { listScroll = window.scrollY; navigate(target, { state: { jh: 'fromList' } }); }   // 폰: 새 화면이므로 기록을 쌓는다
+      else { root.__top = listEl.querySelector('[data-rows]').scrollTop; navigate(target, { replace: true }); }   // PC: 오른쪽 칸만 바뀐다(목록의 스크롤 자리는 그대로)
       return;
     }
-    if (t.hasAttribute('data-back')) {
-      const st = history.state;
-      if (st && st.jh === 'fromList') { history.back(); return; }   // 목록에서 들어왔으면 뒤로가기와 똑같이
-      navigate(boxHash({}), { replace: true }); return;              // 주소로 바로 들어왔으면 목록으로 바꿔 놓는다
-    }
-    if (t.hasAttribute('data-refresh')) { dropCache(); mountBox(root, route, ctx); }
-  };
-  // ── 업무일지 일괄 결재(2-5-104): 체크 → 확인 창 → 건별 승인을 순서대로 ──
-  const bulkEligibleAll = () => bulkTargets(filterDocs(docs, me, q), me);
-  const bulkSync = () => {
-    const btn = root.querySelector('[data-bulk-run]'); if (!btn) return;
-    btn.textContent = '선택 ' + bulkSel.size + '건 승인'; btn.disabled = bulkSel.size === 0;
-    const all = root.querySelector('[data-bulk-all]'); if (all) { const n = bulkEligibleAll().length; all.checked = n > 0 && bulkSel.size >= n; }
-  };
-  const bulkRunAll = async () => {
-    const items = bulkEligibleAll().filter((d) => bulkSel.has(d.dtype + '/' + d.id)); if (!items.length) return;
-    const r = await confirmDialog({ title: '일괄 승인', body: bulkConfirmBody(items), confirmLabel: items.length + '건 승인' });
-    if (!r.ok) return;
-    const lock = (on) => root.querySelectorAll('[data-bulk],[data-bulk-all],[data-bulk-run]').forEach((el) => { el.disabled = on; });
-    const hint = root.querySelector('[data-bulk-hint]'); lock(true);
-    const total = { ok: [], failed: [], stopped: false, remaining: [] }; let done = 0;
-    for (const chunk of bulkChunks(items)) {
-      const res = await runBulk(chunk, act, { onProgress: (d) => { if (hint) hint.textContent = '승인 중… ' + (done + d) + '/' + items.length; } });
-      done += chunk.length; total.ok.push(...res.ok); total.failed.push(...res.failed); total.remaining.push(...res.remaining);
-      if (res.stopped) { total.stopped = true; break; }
-    }
-    toast(bulkResultText(total)); dropCache(); await reload();
+    if (t.hasAttribute('data-back')) return back();
+    if (t.hasAttribute('data-refresh')) { dropCache(); load(); }
   };
   root.onchange = (ev) => {
-    const el = ev.target;
-    if (el.hasAttribute && el.hasAttribute('data-bulk')) { const k = el.getAttribute('data-bulk'); if (el.checked) bulkSel.add(k); else bulkSel.delete(k); bulkSync(); return; }
-    if (el.hasAttribute && el.hasAttribute('data-bulk-all')) {
-      const keys = bulkEligibleAll().map((d) => d.dtype + '/' + d.id);
-      if (el.checked) keys.forEach((k) => bulkSel.add(k)); else bulkSel.clear();
-      root.querySelectorAll('[data-bulk]').forEach((c) => { c.checked = bulkSel.has(c.getAttribute('data-bulk')); }); bulkSync(); return;
-    }
     if (ev.target.hasAttribute && ev.target.hasAttribute('data-pagesize')) return goBox({ size: ev.target.value, page: '1' });
-    const f = ev.target.getAttribute && ev.target.getAttribute('data-filter'); if (!f) return;
-    goBox({ [f]: ev.target.value, page: '1' });
+    const f = ev.target.getAttribute && ev.target.getAttribute('data-filter'); if (!f) return; const v = ev.target.value; const key = boxTabOf(me, q).key;
+    if (f === 'status' && key === 'mine' && (v === 'draft' || v === 'rejected')) return goBox({ status: v, page: '1', type: 'all' });
+    goBox({ [f]: v, page: '1' });
   };
   root.oninput = null;
 }
@@ -234,7 +165,7 @@ async function mountBox(root, route, ctx) {
 /* ───────────────────────── 작성·수정 ───────────────────────── */
 async function mountCompose(root, route, ctx) {
   const { me } = ctx;
-  const leave = () => { const st = history.state; if (st && st.jh === 'fromList') history.back(); else navigate('#/edoc/box', { replace: true }); };
+  const leave = () => { const st = history.state; if (st && st.jh === 'fromList') history.back(); else navigate('#/edoc/home', { replace: true }); };
   root.onclick = null; root.onchange = null; root.oninput = null;
   window.scrollTo(0, 0);
 
@@ -448,6 +379,7 @@ async function mountCompose(root, route, ctx) {
     const act_ = t.getAttribute('data-act');
     if (act_ === 'apply-guide') { S.line = C.applyGuide(S.ctx); S.ui.lineError = ''; paintLine(); return; }
     if (act_ === 'cancel') { leave(); return; }
+    if (act_ === 'types') { navigate('#/edoc/new', { replace: true }); return; }   // 폰: 종류 목록으로
     if (act_ === 'save' || act_ === 'submit') {
       if (S.busy) return;
       if (S.uploading.length) { toast('파일을 올리는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
@@ -570,52 +502,96 @@ async function mountAdmin(root, route, ctx) {
 
 /* ───────────────────────── 전자결재 홈 ───────────────────────── */
 async function mountHome(root, route, ctx) {
-  const { me } = ctx;
+  const { me } = ctx; const q = route.query || {};
   root.onclick = null; root.onchange = null; root.oninput = null;
-  const now = new Date(); const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-  const model = { me, docs: [], lists: { approve: [], inbox: [], mine: [], posted: [] }, todo: { approve: 0, rejected: 0, postWait: 0, inbox: 0 }, scope: 'mine', tab: 'approve', work: { state: 'loading', month: ym }, leave: { state: 'loading' } };
-  root.innerHTML = '<div class="jh-empty">불러오는 중…</div>';
-  const [docs] = await Promise.all([ensureDocs(me, false), withPolicy(me)]);
-  ctx.setBadge('edoc', tabCounts(docs, me).todo);
-  model.docs = docs; model.lists = homeLists(docs, me); model.todo = todoCounts(docs, me);
-  model.tab = homeMemo.tab || (model.lists.approve.length ? 'approve' : (model.lists.inbox.length ? 'inbox' : 'mine'));   // 마지막에 본 탭, 없으면 할 일이 있는 목록을 먼저
-  model.scope = me.admin && homeMemo.scope === 'all' ? 'all' : 'mine';
-  root.innerHTML = homeHtml(model);
-  const setBox = (id, html) => { const el = root.querySelector('#' + id); if (el) el.innerHTML = html; };
+  const today = kstKey(); const [ty, tm] = today.split('-').map(Number); const ym = today.slice(0, 7); const LIST_KEYS = ['todo', 'post', 'cc', 'mine'];
+  const st = { me, docs: [], lists: { todo: [], post: [], cc: [], mine: [] }, ix: null, list: '', back: 'todo', kind: '', day: today, today, two: homeMemo.two, month: { y: ty, m: tm - 1 }, anchor: today, sel: '', cur: null, gone: false, more: false, bulk: new Set(), work: { state: 'loading' }, leave: { state: 'loading' }, desktop: false, tri: false, tight: 0 };
+  root.innerHTML = '<div class="jh-empty">불러오는 중…</div>'; let seen = -1, seq = 0, dir = null, busy = false;
+  const size = () => { const w = root.clientWidth || 0; st.desktop = !isPhone(); if (w) { st.tri = w >= (st.tri ? 900 : 1000); st.tight = w >= 1900 ? 0 : w >= 1500 ? 1 : w >= 1200 ? 2 : st.tri ? 3 : 2; } };   // 창이 아니라 이 칸의 폭으로 배치를 정한다(왼쪽 메뉴를 펼치면 줄어든다). 경계에서 깜빡이지 않게 넓어질 때와 좁아질 때의 기준을 다르게
+  const index = () => { st.lists = homeLists(st.docs, me); st.ix = dayIndex(st.docs, me, { users: dir && dir.users, required: dir && dir.policy.required, today, isOff: isOffDay }); ctx.setBadge('edoc', st.lists.todo.length); };
+  const $ = (id) => root.querySelector('#eh-' + id);
+  const keep = (el, html) => { if (!el) return; const at = el.querySelector('[data-rows]'); const top = at ? at.scrollTop : 0; el.innerHTML = html; const n = el.querySelector('[data-rows]'); if (n) n.scrollTop = top; };   // 목록의 스크롤 자리를 지킨다
+  const paintList = (top) => { keep($('list'), listInner(st)); const el = $('list') && $('list').querySelector('[data-rows]'); if (el && top) el.scrollTop = 0; else if (el) { const on = el.querySelector('.is-selected'); if (on) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) on.scrollIntoView({ block: 'nearest' }); } } };
+  const paintKpis = () => { const el = $('kpis'); if (el) el.innerHTML = kpisHtml(st); }, paintCal = () => { const el = $('cal'); if (el) el.innerHTML = calInner(st); }, paintDoc = () => { const el = $('doc'); if (el) el.innerHTML = docInner(st); };
+  const paintAll = () => { size(); const el = $('list'), top = el && el.querySelector('[data-rows]') ? el.querySelector('[data-rows]').scrollTop : 0; root.innerHTML = homeHtml(st); const n = root.querySelector('#eh-list [data-rows]'); if (n) n.scrollTop = top; };
+  /** 문서 고르기(PC): 오른쪽 칸만 바꾼다. 갖고 있는 내용을 먼저 보이고 서버의 최신 내용으로 바꾼다 */
+  const choose = async (key, d0) => {
+    const n = ++seq; st.sel = key || ''; st.gone = false; st.cur = d0 || st.docs.find((d) => keyOf(d) === key) || null; paintList(); paintDoc(); if (!key) return;
+    const v = version; const d = await refreshOne(...key.split('/')); if (n !== seq || !root.isConnected) return;
+    if (JSON.stringify(d) !== JSON.stringify(st.cur)) { st.cur = d; st.gone = !d; paintDoc(); } if (v !== version) { seen = version; index(); paintKpis(); paintCal(); paintList(); }
+  };
+  const first = () => { const r = rowsOf(st); return r.some((d) => keyOf(d) === st.sel) ? st.sel : r[0] ? keyOf(r[0]) : ''; };
+  const showList = (k) => { if (st.list !== 'day') st.back = st.list; st.list = k; st.kind = ''; st.more = false; paintKpis(); paintCal(); paintList(true); if (st.desktop) choose(first()); };
+  const load = async () => {
+    const [docs, d] = await Promise.all([ensureDocs(me, false), withPolicy(me), loadHolidays()]); if (!root.isConnected) return false; st.docs = docs; dir = d; seen = version; index(); return true;
+  };
+  if (!(await load())) return;
+  st.list = LIST_KEYS.indexOf(q.list) !== -1 ? q.list : firstList(st.lists); size(); paintAll();
+  if (st.desktop) { if (q.doc) { const d = st.docs.find((x) => keyOf(x) === q.doc); if (d && !tabsOf(d, me).todo && st.list === 'todo') st.list = d.authorUid === me.uid ? 'mine' : tabsOf(d, me).cc ? 'cc' : st.list; paintKpis(); paintList(); choose(q.doc); } else choose(first()); }
+  onResize(root, () => {
+    const was = [st.desktop, st.tri, st.tight].join(); size(); if ([st.desktop, st.tri, st.tight].join() !== was) { paintAll(); if (st.desktop && !st.sel) choose(first()); }
+    if (seen !== version && !busy) { seen = version; load().then((ok) => { if (ok) { paintAll(); if (st.desktop) choose(first()); } }); }   // 다른 화면에서 문서가 바뀌었으면 새로 고친다
+  });
 
-  // 근로자 명부 → 입사일(연차)·근무자 번호(근로시간). 칸마다 따로 채워서 한쪽이 실패해도 다른 쪽은 보인다
+  // 근로자 명부 → 입사일(연차)·근무자 번호(근로시간). 카드마다 따로 채워서 한쪽이 실패해도 다른 쪽은 보인다
   (async () => {
-    let worker = null;
-    try { worker = findWorker(await loadWorkers(false), me); } catch (e) { worker = null; }
-    try {   // 연차 현황
-      if (!worker || !worker.hireDate) model.leave = { state: 'nohire' };
-      else model.leave = { state: 'ok', balance: calcLeaveBalance(worker.hireDate, leaveDocsOf(docs, me)) };
-    } catch (e) { console.error('연차 현황', e); model.leave = { state: 'error' }; }
-    setBox('edoc-leavebox', leaveBoxHtml(model.leave));
-    try {   // 이번 달 근로시간
-      if (!worker || !worker.linked) { model.work = { state: 'unlinked', month: ym }; }
+    let worker = null; try { worker = findWorker(await loadWorkers(false), me); } catch (e) { worker = null; }
+    try { st.leave = !worker || !worker.hireDate ? { state: 'nohire' } : { state: 'ok', balance: calcLeaveBalance(worker.hireDate, leaveDocsOf(st.docs, me)) }; } catch (e) { console.error('연차 현황', e); st.leave = { state: 'error' }; }
+    paintKpis();
+    try {
+      if (!worker || !worker.linked) st.work = { state: 'unlinked' };
       else {
-        const [att, hol] = await Promise.all([loadMonthAttendance(worker.id, ym), loadHolidays()]);
-        const leaveHours = computeLeaveHoursForMonth(leaveDocsOf(docs, me).map((d) => Object.assign({}, d, { authorName: me.name })), me.name, now.getFullYear(), now.getMonth() + 1);
-        model.work = { state: 'ok', month: ym, summary: worktimeSummary(att.hours, leaveHours, monthlyStandardHours(now.getFullYear(), now.getMonth() + 1, hol), monthlyMaxOvertimeHours(now.getFullYear(), now.getMonth() + 1)) };
+        const [att, hol] = await Promise.all([loadMonthAttendance(worker.id, ym), loadHolidays()]); const leaveHours = computeLeaveHoursForMonth(leaveDocsOf(st.docs, me).map((d) => Object.assign({}, d, { authorName: me.name })), me.name, ty, tm);
+        st.work = { state: 'ok', summary: worktimeSummary(att.hours, leaveHours, monthlyStandardHours(ty, tm, hol), monthlyMaxOvertimeHours(ty, tm)) };
       }
-    } catch (e) { console.error('근로시간', e); model.work = { state: 'error', month: ym }; }
-    setBox('edoc-work', worktimeHtml(model.work));
+    } catch (e) { console.error('근로시간', e); st.work = { state: 'error' }; }
+    paintKpis();
   })();
 
-  const TO = (go) => homeTarget(go, me);
-  root.onclick = (ev) => {
-    const t = ev.target.closest('[data-go],[data-open],[data-new],[data-scope],[data-recent],[data-pipe],[data-admin]'); if (!t) return;
-    if (t.hasAttribute('data-admin')) { navigate('#/edoc/admin'); return; }
-    if (t.hasAttribute('data-new')) { navigate('#/edoc/new', { state: { jh: 'fromList' } }); return; }
-    if (t.hasAttribute('data-open')) { const [dt, did] = t.getAttribute('data-open').split('/'); navigate('#/edoc/doc/' + dt + '/' + did + '?tab=all', { state: { jh: 'fromList' } }); return; }
-    if (t.hasAttribute('data-scope')) { model.scope = homeMemo.scope = t.getAttribute('data-scope'); setBox('edoc-pipe', pipelineHtml(model)); return; }
-    if (t.hasAttribute('data-recent')) { model.tab = homeMemo.tab = t.getAttribute('data-recent'); setBox('edoc-recent', recentHtml(model)); return; }
-    if (t.hasAttribute('data-pipe')) {   // 문서 현황 단계 → 결재함의 해당 상태 목록(범위에 맞는 탭)
-      const key = t.getAttribute('data-pipe'); const tab = model.scope === 'all' && me.admin ? 'all' : 'mine';
-      navigate('#/edoc/box?tab=' + tab + '&status=' + key, { state: { jh: 'fromList' } }); return;
+  /** 처리한 뒤: 숫자·달력·목록을 새로 세고, 결재를 마쳤으면 다음 결재 문서로 */
+  const after = async (a, next) => {
+    busy = true; st.docs = await ensureDocs(me, false); seen = version; index(); busy = false; paintKpis(); paintCal(); st.bulk.forEach((k) => { if (!st.lists.todo.some((d) => keyOf(d) === k)) st.bulk.delete(k); });
+    if (a.decided && next) await choose(keyOf(next)); else if (a.gone || (a.decided && st.list !== 'day')) await choose(first()); else await choose(rowsOf(st).some((d) => keyOf(d) === st.sel) || st.list === 'day' ? st.sel : first());
+  };
+  const eligible = () => bulkTargets(rowsOf(st), me);
+  const runBulkAll = async () => {   // 업무일지 일괄 결재(2-5-104): 체크 → 확인 창 → 건별 승인을 순서대로
+    const items = eligible().filter((d) => st.bulk.has(keyOf(d))); if (!items.length) return;
+    const r = await confirmDialog({ title: '일괄 승인', body: bulkConfirmBody(items), confirmLabel: items.length + '건 승인' }); if (!r.ok) return;
+    root.querySelectorAll('[data-bulk],[data-bulk-all],[data-bulk-run]').forEach((el) => { el.disabled = true; });
+    const total = { ok: [], failed: [], stopped: false, remaining: [] }; let done = 0; busy = true;
+    for (const chunk of bulkChunks(items)) {
+      const res = await runBulk(chunk, act, { onProgress: (d) => { const h = root.querySelector('[data-bulk-hint]'); if (h) h.textContent = '승인 중… ' + (done + d) + '/' + items.length; } });
+      done += chunk.length; total.ok.push(...res.ok); total.failed.push(...res.failed); total.remaining.push(...res.remaining); if (res.stopped) { total.stopped = true; break; }
     }
-    const to = TO(t.getAttribute('data-go')); if (to) navigate(to, { state: { jh: 'fromList' } });
+    toast(bulkResultText(total)); st.bulk.clear(); dropCache(); if (await load()) { paintAll(); if (st.desktop) await choose(first()); } busy = false;
+  };
+  root.onchange = (ev) => {
+    const el = ev.target; if (!el.hasAttribute) return;
+    if (el.hasAttribute('data-bulk')) { const k = el.getAttribute('data-bulk'); if (el.checked) st.bulk.add(k); else st.bulk.delete(k); paintList(); }
+    else if (el.hasAttribute('data-bulk-all')) { eligible().forEach((d) => { if (el.checked) st.bulk.add(keyOf(d)); else st.bulk.delete(keyOf(d)); }); paintList(); }
+  };
+  const openPage = (key, tab) => navigate('#/edoc/doc/' + key + (tab ? '?tab=' + tab : ''), { state: { jh: 'fromList' } });   // 폰: 문서는 한 화면을 다 쓴다
+  root.onclick = async (ev) => {
+    const T = ev.target; if (!(T instanceof Element)) return; const has = (a) => { const e = T.closest('[' + a + ']'); return e ? e.getAttribute(a) || true : null; }; let v; const refocus = (sel) => { const e = st.desktop && root.querySelector(sel); if (e) e.focus({ preventScroll: true }); };   // 다시 그려도 키보드 자리를 잃지 않게
+    if (has('data-bulk-run')) { runBulkAll().catch((e) => { busy = false; toast((e && e.message) || '일괄 승인을 마치지 못했습니다.'); }); return; }
+    if ((v = has('data-file'))) { openFile(v).catch((e) => toast((e && e.message) || '파일을 열지 못했습니다.')); return; }
+    if ((v = has('data-do'))) { if (st.cur) { const next = nextTodo(st, st.cur); await doAction(root, st.cur, v, (a) => after(a, next)); } return; }
+    if (has('data-new')) { navigate('#/edoc/new', { state: { jh: 'fromList' } }); return; }
+    if (has('data-eh-daily')) { navigate('#/edoc/new/daily', { state: { jh: 'fromList' } }); return; }
+    if ((v = has('data-eh-open'))) { const d = st.docs.find((x) => keyOf(x) === v); if (d && (d.status === 'draft' || d.status === 'rejected')) navigate('#/edoc/edit/' + v, { state: { jh: 'fromList' } }); else if (st.desktop) choose(v); else openPage(v, 'mine'); return; }
+    if ((v = has('data-eh-kpi'))) { if (v === 'work') navigate('#/attendance/input'); else if (v === 'leave') navigate('#/edoc/new/leave', { state: { jh: 'fromList' } }); else { showList(v); refocus('[data-eh-kpi="' + v + '"]'); if (!st.desktop) $('list').scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+    if ((v = has('data-eh-list'))) { showList(v); refocus('[data-eh-list="' + v + '"]'); return; }
+    if ((v = T.closest('[data-eh-kind]'))) { st.kind = v.getAttribute('data-eh-kind'); paintList(true); if (st.desktop) choose(first()); return; }
+    if (has('data-eh-more')) { st.more = true; if (st.desktop || rowsOf(st).length > 40) { const to = { cc: '#/edoc/box?tab=cc', mine: '#/edoc/box?tab=mine' }[st.list]; if (to) { navigate(to, { state: { jh: 'fromList' } }); return; } } paintList(); return; }
+    if ((v = has('data-eh-step'))) { const r = rowsOf(st); const n = r[r.findIndex((d) => keyOf(d) === st.sel) + Number(v)]; if (n) { await choose(keyOf(n)); refocus('[data-eh-step="' + v + '"]:not(:disabled)'); } return; }
+    if ((v = has('data-open'))) { if (st.desktop) { choose(v); refocus('[data-open="' + CSS.escape(v) + '"]'); } else { const d = st.docs.find((x) => keyOf(x) === v); openPage(v, d && tabsOf(d, me).todo ? '' : st.list === 'mine' ? 'mine' : st.list === 'cc' ? 'cc' : 'all'); } return; }
+    if ((v = has('data-eh-day'))) {
+      st.day = v; const [y, m] = v.split('-').map(Number); st.month = { y, m: m - 1 }; if (st.two) { const w = twoWeeks(st.anchor); if (v < w[0] || v > w[13]) st.anchor = v; }
+      if (st.desktop) { showList('day'); refocus('[data-eh-day="' + v + '"]'); return; }
+      const back = st.list; st.list = 'day'; paintCal(); const key = await infoDialog({ title: dayDialogTitle(st), bodyHtml: dayDialogHtml(st) }); st.list = back; if (key && key !== 'close') { const d = st.docs.find((x) => keyOf(x) === key); openPage(key, d && tabsOf(d, me).todo ? '' : d && d.authorUid === me.uid ? 'mine' : 'all'); } return;
+    }
+    if ((v = has('data-eh-period'))) { st.two = homeMemo.two = v === 'two'; if (st.two) st.anchor = st.list === 'day' ? st.day : today; paintCal(); refocus('[data-eh-period="' + v + '"]'); return; }
+    if ((v = has('data-eh-nav'))) { const to = moveCal({ two: st.two, month: st.month, date: st.day, anchor: st.anchor }, v, today); st.month = to.month; st.anchor = to.anchor; paintCal(); refocus('[data-eh-nav="' + v + '"]'); }
   };
 }
 
@@ -635,7 +611,7 @@ async function mountTodoWidget(slot, ctx) {
     slot.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-daily-new]')) { navigate('#/edoc/new/daily', { state: { jh: 'fromList' } }); return; }
       const op = ev.target.closest('[data-open]'); if (op) { const [dt, did] = op.getAttribute('data-open').split('/'); if (dt && did) navigate('#/edoc/doc/' + dt + '/' + did, { state: { jh: 'fromList' } }); return; }
-      const t = ev.target.closest('[data-go]'); if (!t) return; const to = homeTarget(t.getAttribute('data-go'), me); if (to) navigate(to, { state: { jh: 'fromList' } });
+      const t = ev.target.closest('[data-go]'); if (!t) return; const to = homeTarget(t.getAttribute('data-go')); if (to) navigate(to, { state: { jh: 'fromList' } });
     });
   } catch (e) { console.error('결재 현황 위젯', e); slot.innerHTML = failBox(T); }
 }
