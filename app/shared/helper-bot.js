@@ -1,9 +1,9 @@
 /* 포털 도우미 창(대기열 2-1-250) — 한 줄로 말하면 해당 화면을 열고 값을 미리 채워 준다. 저장·신청·등록은 하지 않는다(사람이 화면에서 누른다).
  * 문장 해석은 helper-parse.js(AI 없음, 정해진 규칙). 이 파일은 창·단축키·이동만 맡고 서버에 아무것도 보내지 않는다. 못 알아들은 문장은 이 기기에만 최근 20개를 남긴다.
  * 권한(can)과 프로젝트 목록(loadProjects)은 modules/index.js 의 helperDeps 가 넘겨준다 — 메뉴와 같은 판정이다. */
-import { esc } from '../core/ui.js?v=20261224w';
-import { loadHolidays, holidayMap } from './holidays.js?v=20261224w';
-import { parseCommand } from './helper-parse.js?v=20261224w';
+import { esc } from '../core/ui.js?v=20261224x';
+import { loadHolidays, holidayMap } from './holidays.js?v=20261224x';
+import { parseCommand } from './helper-parse.js?v=20261224x';
 
 export const HELPER_NAME = '도우미';   // 버튼·창 이름(대표님 확인 전 — 바꿀 때는 여기만)
 /** 지금은 테섭에서만 켠다. 본섭은 대표님 승인 뒤 이 줄을 고쳐 연다 */

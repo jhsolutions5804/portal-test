@@ -1,6 +1,7 @@
 /* PJT 설정 — 순수 규칙(화면·네트워크 없이 시험 가능): 기본정보 폼 ↔ 프로젝트 문서, 검증, 변경 요약.
- * 저장 위치(동결): pjt_registry/<id> — 모든 프로젝트 같은 필드(code·name·site·client·contractor·partner·content·item·qty·startDate). 관리자 전용. */
-export const FIELDS = [['code', 'PJT 코드'], ['name', '프로젝트명'], ['site', '현장명'], ['client', '발주처'], ['contractor', '시공사'], ['partner', '도급사'], ['content', 'PJT 내용'], ['item', '품목'], ['qty', '물량'], ['startDate', '공사 시작일']];
+ * 부르는 이름(nicknames, 대기열 2-1-250): 도우미가 프로젝트를 찾을 때 쓰는 줄임말. 쉼표로 여러 개, 비워도 된다.
+ * 저장 위치(동결): pjt_registry/<id> — 모든 프로젝트 같은 필드(code·name·nicknames·site·client·contractor·partner·content·item·qty·startDate). 관리자 전용. */
+export const FIELDS = [['code', 'PJT 코드'], ['name', '프로젝트명'], ['nicknames', '부르는 이름'], ['site', '현장명'], ['client', '발주처'], ['contractor', '시공사'], ['partner', '도급사'], ['content', 'PJT 내용'], ['item', '품목'], ['qty', '물량'], ['startDate', '공사 시작일']];
 const isKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(String(k || ''));
 const str = (v) => String(v == null ? '' : v).trim();
 /** 프로젝트 문서 → 폼 값(없으면 빈 문자열) */
@@ -8,6 +9,8 @@ export function formOf(doc) { const d = doc || {}; const f = {}; FIELDS.forEach(
 /** 폼 값 → 저장할 필드. 프로젝트명은 필수(메뉴 이름), 물량은 0 이상의 정수, 시작일은 날짜 형식 */
 export function buildData(form) {
   const f = form || {}; const data = {}; FIELDS.forEach(([k]) => { if (k !== 'qty') data[k] = str(f[k]); });
+  data.nicknames = [...new Set(data.nicknames.split(/[,\n]/).map((x) => x.trim()).filter(Boolean))].join(', ');   // 빈 칸·중복 정리
+  if (data.nicknames.length > 200) return { error: '부르는 이름은 모두 합쳐 200자까지 쓸 수 있습니다.' };
   if (!data.name) return { error: '프로젝트명을 입력하세요.' };   // 메뉴·화면에 표시되는 이름 — 모든 프로젝트 필수
   const q = str(f.qty); if (q !== '' && !/^\d+$/.test(q)) return { error: '물량은 0 이상의 정수로 입력하세요.' }; data.qty = q === '' ? 0 : parseInt(q, 10);
   if (data.startDate && !isKey(data.startDate)) return { error: '공사 시작일 형식이 올바르지 않습니다.' };
