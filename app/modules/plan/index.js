@@ -1,47 +1,47 @@
-import { planAccess, planMarginPerm, planPlanPerm, planClosePerm, planSectionAllowed } from '../../shared/plan-perm.js?v=20261224t';
-import { db, collection, getDocs, getDoc, query, where, documentId, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, writeBatch, deleteField, functions, httpsCallable } from '../../core/firebase.js?v=20261224t';
-import { pagerAction, pagerApply, pagerSizeAction, pagerSizeSet } from '../../shared/pager.js?v=20261224t';
-import { toast } from '../../core/ui.js?v=20261224t';
-import { confirmDialog } from '../../core/dialog.js?v=20261224t';
-import { VIEW_ROLE, roleReview, payees, compNew, compToForm, compBuild, fmtTel, fmtTelBlur, kstToday } from './logic.js?v=20261224t';
-import { companiesListHtml, companyFormHtml } from './view.js?v=20261224t';
-import { projNew, projToForm, projectBuild } from './projects.js?v=20261224t';
-import { projectsListHtml, projectDetailHtml, projectFormHtml } from './projects-view.js?v=20261224t';
-import { marginErrorState, evalSaveError } from './margin-link.js?v=20261224t';
-import { loadBudget, saveBudget } from './budget-io.js?v=20261224t';
-import { draftBlank, draftFromBudget, draftAddRow, draftDelRow, draftSet, draftAddFromImport, draftAddDecisions, budgetPreviewHtml } from './budget-view.js?v=20261224t';
-import { importFromEstimates } from './budget.js?v=20261224t';
-import { uiState, pushHash } from './ui.js?v=20261224t';
-import { itemAmt, blankItem, itemSetQty, itemSetPrice, itemSetAmount, applySupplyEdit, draftTotals, clients, defaultIssuerId, DEFAULT_ISSUER, newDraft, draftFromEstimate, buildEstimate, closePatch, reopenPatch, estGroup, sortEstimates } from './estimates.js?v=20261224t';
-import { estimatesListHtml, estimateDetailHtml, estimateFormHtml, itemRowHtml } from './estimates-view.js?v=20261224t';
-import { estDocHtml, estDocTitle } from './estimate-doc.js?v=20261224t';
-import { calcSheet, newCalc, newRow, removeRow, applyToItem, LIMITS as CALC_LIMITS } from './estimate-calc.js?v=20261224t';
-import { calcBoxHtml, calcSummaryHtml, tableBodyHtml } from './estimate-calc-view.js?v=20261224t';
-import { sortProjects } from './projects.js?v=20261224t';
-import { linkPlan, donePatch, undonePatch, voidPatch, doneConfirm, undoneConfirm, doneToast, projectBalance, acctMonthInput } from './settlements.js?v=20261224t';
-import { settlementsListHtml, settlementDetailHtml } from './settlements-view.js?v=20261224t';
-import { settleDocPage, settleDocTitle } from './settlement-doc.js?v=20261224t';
-import { teamLaborHtml } from './teamlabor-view.js?v=20261224t';
-import { homeHtml } from './home-view.js?v=20261224t';
-import { mountEmbedded } from '../calendar/index.js?v=20261224t';
-import { SCHEDULE_CONFIG } from '../../shared/schedule-logic.js?v=20261224t';
-import { closingHtml, closingPrintHtml } from './closing-view.js?v=20261224t';
-import { setProgressOverrides } from './progress.js?v=20261224t';
-import { toProfile } from '../../shared/pjt-structure.js?v=20261224t';
-import { acctHtml } from './acct-view.js?v=20261224t';
-import { contractsListHtml, contractFormHtml, contractDetailHtml, worksSumHtml } from './contracts-view.js?v=20261224t';
-import { contractDocPage } from './contract-doc.js?v=20261224t';
-import { flattenContracts, nextContractNo, newContract, validateContract, upsertContract, issueBlockers, changeFrom, upgradeContract, blankWork, workAmount, worksTotal } from './contracts.js?v=20261224t';
-import { reconcileExpenses, missingToJson, tagTableCsv } from './acct-reconcile.js?v=20261224t';
-import { shiftYm, closingCsv } from './closing.js?v=20261224t';
-import { shiftMonth, monthRange, rosterEntry, aggregateMandays, parseTeamRate, ratePatch, rateSaveMessage } from './teamlabor.js?v=20261224t';
-import { issueFormHtml, qtyBlocksHtml, totalsHtml, manualRowHtml, mandayRowsHtml, mandayInfoHtml, progressBlocksHtml } from './issue-view.js?v=20261224t';
-import { setProgressZone, toggleProgressDeposit, setProgressBill } from './progress.js?v=20261224t';
-import { mandaySource, monthDays, sumMandayDays, duplicateSources, applyMandayFetch, setMandayInput, setMandayForPjt, setRateForPjtValue, setMandayBaseRate, newIssueDraft, formatMoneyInput, togglePjt, toggleEst, setRecipient, setMethod, progressLinkIds, applyProgressByProject, setQty, setQtyAmount, setSupplyOverride, setVatOverride, resetTotals, buildSettlement, rowEstimates, itemSetQty as isItemQty, itemSetPrice as isItemPrice, itemSetAmount as isItemAmount, blankItem as isBlank } from './issue.js?v=20261224t';
-import { reportDocument } from './monthly-report-doc.js?v=20261224t';
-import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261224t';
-import { createMonthlyMgmtController } from './monthly-mgmt-io.js?v=20261224t';
-import { monthlyMgmtCsv, monthlyMgmtCsvName } from './monthly-mgmt-csv.js?v=20261224t';
+import { planAccess, planMarginPerm, planPlanPerm, planClosePerm, planSectionAllowed } from '../../shared/plan-perm.js?v=20261224u';
+import { db, collection, getDocs, getDoc, query, where, documentId, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, writeBatch, deleteField, functions, httpsCallable } from '../../core/firebase.js?v=20261224u';
+import { pagerAction, pagerApply, pagerSizeAction, pagerSizeSet } from '../../shared/pager.js?v=20261224u';
+import { toast } from '../../core/ui.js?v=20261224u';
+import { confirmDialog } from '../../core/dialog.js?v=20261224u';
+import { VIEW_ROLE, roleReview, payees, compNew, compToForm, compBuild, fmtTel, fmtTelBlur, kstToday } from './logic.js?v=20261224u';
+import { companiesListHtml, companyFormHtml } from './view.js?v=20261224u';
+import { projNew, projToForm, projectBuild } from './projects.js?v=20261224u';
+import { projectsListHtml, projectDetailHtml, projectFormHtml } from './projects-view.js?v=20261224u';
+import { marginErrorState, evalSaveError } from './margin-link.js?v=20261224u';
+import { loadBudget, saveBudget } from './budget-io.js?v=20261224u';
+import { draftBlank, draftFromBudget, draftAddRow, draftDelRow, draftSet, draftAddFromImport, draftAddDecisions, budgetPreviewHtml } from './budget-view.js?v=20261224u';
+import { importFromEstimates } from './budget.js?v=20261224u';
+import { uiState, pushHash } from './ui.js?v=20261224u';
+import { itemAmt, blankItem, itemSetQty, itemSetPrice, itemSetAmount, applySupplyEdit, draftTotals, clients, defaultIssuerId, DEFAULT_ISSUER, newDraft, draftFromEstimate, buildEstimate, closePatch, reopenPatch, estGroup, sortEstimates } from './estimates.js?v=20261224u';
+import { estimatesListHtml, estimateDetailHtml, estimateFormHtml, itemRowHtml } from './estimates-view.js?v=20261224u';
+import { estDocHtml, estDocTitle } from './estimate-doc.js?v=20261224u';
+import { calcSheet, newCalc, newRow, removeRow, applyToItem, LIMITS as CALC_LIMITS } from './estimate-calc.js?v=20261224u';
+import { calcBoxHtml, calcSummaryHtml, tableBodyHtml } from './estimate-calc-view.js?v=20261224u';
+import { sortProjects } from './projects.js?v=20261224u';
+import { linkPlan, donePatch, undonePatch, voidPatch, doneConfirm, undoneConfirm, doneToast, projectBalance, acctMonthInput } from './settlements.js?v=20261224u';
+import { settlementsListHtml, settlementDetailHtml } from './settlements-view.js?v=20261224u';
+import { settleDocPage, settleDocTitle } from './settlement-doc.js?v=20261224u';
+import { teamLaborHtml } from './teamlabor-view.js?v=20261224u';
+import { homeHtml } from './home-view.js?v=20261224u';
+import { mountEmbedded } from '../calendar/index.js?v=20261224u';
+import { SCHEDULE_CONFIG } from '../../shared/schedule-logic.js?v=20261224u';
+import { closingHtml, closingPrintHtml } from './closing-view.js?v=20261224u';
+import { setProgressOverrides } from './progress.js?v=20261224u';
+import { toProfile } from '../../shared/pjt-structure.js?v=20261224u';
+import { acctHtml } from './acct-view.js?v=20261224u';
+import { contractsListHtml, contractFormHtml, contractDetailHtml, worksSumHtml } from './contracts-view.js?v=20261224u';
+import { contractDocPage } from './contract-doc.js?v=20261224u';
+import { flattenContracts, nextContractNo, newContract, validateContract, upsertContract, issueBlockers, changeFrom, upgradeContract, blankWork, workAmount, worksTotal } from './contracts.js?v=20261224u';
+import { reconcileExpenses, missingToJson, tagTableCsv } from './acct-reconcile.js?v=20261224u';
+import { shiftYm, closingCsv } from './closing.js?v=20261224u';
+import { shiftMonth, monthRange, rosterEntry, aggregateMandays, parseTeamRate, ratePatch, rateSaveMessage } from './teamlabor.js?v=20261224u';
+import { issueFormHtml, qtyBlocksHtml, totalsHtml, manualRowHtml, mandayRowsHtml, mandayInfoHtml, progressBlocksHtml } from './issue-view.js?v=20261224u';
+import { setProgressZone, toggleProgressDeposit, setProgressBill } from './progress.js?v=20261224u';
+import { mandaySource, monthDays, sumMandayDays, duplicateSources, applyMandayFetch, setMandayInput, setMandayForPjt, setRateForPjtValue, setMandayBaseRate, newIssueDraft, formatMoneyInput, togglePjt, toggleEst, setRecipient, setMethod, progressLinkIds, applyProgressByProject, setQty, setQtyAmount, setSupplyOverride, setVatOverride, resetTotals, buildSettlement, rowEstimates, itemSetQty as isItemQty, itemSetPrice as isItemPrice, itemSetAmount as isItemAmount, blankItem as isBlank } from './issue.js?v=20261224u';
+import { reportDocument } from './monthly-report-doc.js?v=20261224u';
+import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261224u';
+import { createMonthlyMgmtController } from './monthly-mgmt-io.js?v=20261224u';
+import { monthlyMgmtCsv, monthlyMgmtCsvName } from './monthly-mgmt-csv.js?v=20261224u';
 
 /** 영업기획(플랫폼 기본 모듈): 구포털 기획(gihoek)을 탭 하나씩 새 화면으로 옮기는 중. 관리자 전용 — 데이터는 gihoek_* 컬렉션 그대로.
  *  사이드바는 옛 화면 틀(legacy/frame.js)이 그린다 — 이 모듈은 틀 안의 구역(도급사·협력사)을 그리는 함수만 내보내고 modules/index.js 가 hostNative 로 연결한다. */
@@ -811,8 +811,8 @@ export async function mountMonthlyMgmt(root, route, ctx) {
 /** 모듈 규약상의 기본 진입점 — 실제 화면은 옛 화면 틀(legacy/frame.js)이 사이드바와 함께 위 구역 함수를 직접 부른다. 주소가 #/plan/partners 면 협력사, 그 밖에는 도급사 */
 export const mount = (root, route, ctx) => ((route && route.segs && route.segs[0]) === 'partners' ? mountPartners(root, route, ctx) : mountCompanies(root, route, ctx));   // 기본 진입점 — 프로젝트 화면은 mountProjects(구역 'projects')
 
-import { salesRows, salesView, overviewView } from './sales.js?v=20261224t';
-import { pickableEstimates } from './issue.js?v=20261224t';
+import { salesRows, salesView, overviewView } from './sales.js?v=20261224u';
+import { pickableEstimates } from './issue.js?v=20261224u';
 
 export async function mountSales(root, route, ctx) {
   root.onclick = root.oninput = root.onchange = root.oncompositionend = null;

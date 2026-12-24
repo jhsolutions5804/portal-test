@@ -1,5 +1,5 @@
-import { esc } from '../../core/ui.js?v=20261224t';
-import { FIELDS } from './settings.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { FIELDS } from './settings.js?v=20261224u';
 /** 세 회사 칸의 안내(비어 있을 때 보인다): 설정 탭과 신규 프로젝트 폼이 같이 쓴다 */
 export const PARTY = { client: 'placeholder="공사를 발주한 회사"', contractor: 'placeholder="현장을 시공하는 건설사"', partner: 'placeholder="시공사에게서 공사를 받은 회사"' };
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';

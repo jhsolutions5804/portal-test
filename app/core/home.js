@@ -1,5 +1,5 @@
-import { widgetsFor } from './registry.js?v=20261224t';
-import { esc } from './ui.js?v=20261224t';
+import { widgetsFor } from './registry.js?v=20261224u';
+import { esc } from './ui.js?v=20261224u';
 
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 /** 플랫폼 홈 — 모듈이 등록한 위젯을 순서대로 모아 보여 준다(모듈이 늘어도 이 파일은 그대로) */

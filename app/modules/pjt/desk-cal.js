@@ -1,7 +1,7 @@
 /* PJT 화면(PC)의 일정 달력 — 프로젝트 홈과 전체 일정이 같이 쓴다(표시만). 월간·2주 보기는 메인 홈의 달력과 같은 이름·같은 규칙이고 모양도 공용 달력(calendar.css .jh-cal)을 쓴다. */
-import { esc } from '../../core/ui.js?v=20261224t';
-import { holidayName } from '../../shared/holidays.js?v=20261224t';
-import { itemsForKey, monthGrid, twoWeeks, dowOf, addDays } from './schedule.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { holidayName } from '../../shared/holidays.js?v=20261224u';
+import { itemsForKey, monthGrid, twoWeeks, dowOf, addDays } from './schedule.js?v=20261224u';
 export const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const pad = (n) => String(n).padStart(2, '0');
 const monthOf = (k) => ({ y: Number(k.slice(0, 4)), m: Number(k.slice(5, 7)) - 1 });

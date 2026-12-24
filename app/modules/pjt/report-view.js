@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261224t';
-import { holidayName } from '../../shared/holidays.js?v=20261224t';
-import { monthGrid, dowOf } from './schedule.js?v=20261224t';
-import { WORK_SHIFTS, shiftOf, EQUIPS, docHtml, dateText, attDiffers, sumOf, fmtAt, docTitle } from './report.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { holidayName } from '../../shared/holidays.js?v=20261224u';
+import { monthGrid, dowOf } from './schedule.js?v=20261224u';
+import { WORK_SHIFTS, shiftOf, EQUIPS, docHtml, dateText, attDiffers, withAtt, sumOf, fmtAt, docTitle } from './report.js?v=20261224u';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const hrs = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')), mins = ['00', '10', '20', '30', '40', '50'];
 const split = (t) => { const [h, m] = String(t || '').split(':'); return t ? { h: (h || '00').padStart(2, '0'), m: String(Math.floor((parseInt(m, 10) || 0) / 10) * 10).padStart(2, '0') } : { h: '', m: '' }; };
@@ -16,8 +16,11 @@ function calHtml(st) {
 }
 /** 저장된 일보의 인원·공수가 출역·공수 기록과 다르면 알린다(일보는 저절로 바꾸지 않는다 — 눌러서 불러오고 저장해야 바뀐다) */
 const attHint = (st) => (st.manage && attDiffers(st.form, st.att) ? '<div class="jh-alert jh-pjt__attdiff" data-tone="warn" role="status"><span>출역·공수 기록은 <strong>' + st.att.headcount + '명, 합계 ' + Number(st.att.mandayTotal).toFixed(1) + '공수</strong>로 이 일보와 다릅니다.</span><button type="button" class="jh-btn" data-variant="secondary" data-rp-act="attfix">불러와서 고치기</button></div>' : '');
+/** 보여 주고 인쇄할 문서의 값과, 공수를 출역·공수 기록에서 가져왔다는 안내 */
+export const shownForm = (st) => (st.exists && !st.editing ? withAtt(st.form, st.att) : st.form);
+const attNote = (st) => (shownForm(st).attFilled ? '<div class="jh-field__hint jh-pjt__attnote">공수는 그날 출역·공수 기록에서 가져왔습니다.</div>' : '');
 function legacyView(st) {
-  const f = st.form; return '<section class="jh-card jh-pjt__rpt"><div class="jh-panel__head"><h3>' + esc(dateText(st.date)) + ' 공사일보 <span class="jh-pjt__chip" data-tone="gray">옛 양식</span></h3></div><div class="jh-pjt__pad">' + attHint(st) + '<div class="jh-pjt__doc">' + docHtml(f, st.ctx) + '</div><div class="jh-field__hint">구포털 양식으로 작성된 일보입니다. 조회·인쇄는 그대로 되고, 고치려면 새 양식으로 편집하세요(내용은 이어지고, 저장하면 새 양식으로 바뀝니다).</div><div class="jh-pjt__bar"><span></span><span class="jh-plan__line">' + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="print">PDF·인쇄</button>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-rp-act="upgrade">새 양식으로 편집</button>' : '') + '</span></div></div></section>';
+  const f = st.form; return '<section class="jh-card jh-pjt__rpt"><div class="jh-panel__head"><h3>' + esc(dateText(st.date)) + ' 공사일보 <span class="jh-pjt__chip" data-tone="gray">옛 양식</span></h3></div><div class="jh-pjt__pad">' + attHint(st) + '<div class="jh-pjt__doc">' + docHtml(shownForm(st), st.ctx) + '</div>' + attNote(st) + '<div class="jh-field__hint">구포털 양식으로 작성된 일보입니다. 조회·인쇄는 그대로 되고, 고치려면 새 양식으로 편집하세요(내용은 이어지고, 저장하면 새 양식으로 바뀝니다).</div><div class="jh-pjt__bar"><span></span><span class="jh-plan__line">' + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="print">PDF·인쇄</button>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-rp-act="upgrade">새 양식으로 편집</button>' : '') + '</span></div></div></section>';
 }
 function formHtml(st) {
   const f = st.form; const ro = !st.manage; const dis = ro ? ' disabled' : ''; const ci = split(f.checkIn), co = split(f.checkOut);
@@ -37,7 +40,7 @@ function formHtml(st) {
 }
 /** 작성 완료된 일보: 인쇄(PDF) 미리보기처럼 문서 모양으로 보여 주고, [수정]을 눌러야 수정 화면으로 간다 */
 function viewHtml(st) {
-  return '<section class="jh-card jh-pjt__rpt"><div class="jh-panel__head"><h3>' + esc(dateText(st.date)) + ' 공사일보 <span class="jh-pjt__chip" data-tone="blue">작성됨</span></h3><span class="jh-plan__line">' + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="print">PDF·인쇄</button>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-rp-act="edit">✏️ 수정</button>' : '') + '</span></div><div class="jh-pjt__pad">' + attHint(st) + '<div class="jh-pjt__paper jh-pjt__doc" aria-label="공사일보 미리보기">' + docHtml(st.form, st.ctx) + '</div>' + (st.readonly ? '' : '<div class="jh-field__hint">인쇄 미리보기와 같은 모양입니다. 고치려면 [수정]을 누르세요.</div>') + '</div></section>';
+  return '<section class="jh-card jh-pjt__rpt"><div class="jh-panel__head"><h3>' + esc(dateText(st.date)) + ' 공사일보 <span class="jh-pjt__chip" data-tone="blue">작성됨</span></h3><span class="jh-plan__line">' + '<button type="button" class="jh-btn" data-variant="secondary" data-rp-act="print">PDF·인쇄</button>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-rp-act="edit">✏️ 수정</button>' : '') + '</span></div><div class="jh-pjt__pad">' + attHint(st) + '<div class="jh-pjt__paper jh-pjt__doc" aria-label="공사일보 미리보기">' + docHtml(shownForm(st), st.ctx) + '</div>' + attNote(st) + (st.readonly ? '' : '<div class="jh-field__hint">인쇄 미리보기와 같은 모양입니다. 고치려면 [수정]을 누르세요.</div>') + '</div></section>';
 }
 /** 공사일보 탭: 왼쪽 작은 달력(작성한 날은 초록 칸, 스크롤해도 고정), 오른쪽 그날의 일보가 주인공(작성 폼 / 옛 양식 조회). 모든 프로젝트 같은 화면 */
 export function reportHtml(st) {

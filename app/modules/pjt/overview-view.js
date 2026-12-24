@@ -1,11 +1,11 @@
 /* PJT 전체 홈·종료 PJT 화면(표시만). 규칙은 overview.js, 불러오기·저장·이벤트는 overview-index.js. */
-import { esc } from '../../core/ui.js?v=20261224t';
-import { holidayName } from '../../shared/holidays.js?v=20261224t';
-import { monthGrid, itemsForKey, dowOf } from './schedule.js?v=20261224t';
-import { overviewDeskHtml, projectsInner } from './overview-desk-view.js?v=20261224t';
-import { PARTY } from './settings-view.js?v=20261224t';
-import { FIELDS } from './settings.js?v=20261224t';
-import { colorOf, monthLabel, groupByDay, legendOf } from './overview.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { holidayName } from '../../shared/holidays.js?v=20261224u';
+import { monthGrid, itemsForKey, dowOf } from './schedule.js?v=20261224u';
+import { overviewDeskHtml, projectsInner } from './overview-desk-view.js?v=20261224u';
+import { PARTY } from './settings-view.js?v=20261224u';
+import { FIELDS } from './settings.js?v=20261224u';
+import { colorOf, monthLabel, groupByDay, legendOf } from './overview.js?v=20261224u';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const dayHead = (k) => { const [, m, d] = k.split('-').map(Number); return m + '/' + d; };
 const offKind = (k) => (holidayName(k) || dowOf(k) === 0 ? 'red' : dowOf(k) === 6 ? 'sat' : '');

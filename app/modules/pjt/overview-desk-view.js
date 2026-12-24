@@ -1,10 +1,10 @@
 /* 전체 일정(PC) — 왼쪽 진행 중 프로젝트 목록 | 가운데 일정 달력(월간·2주) | 오른쪽 고른 날짜의 일정(좁게). 화면 높이를 다 쓴다(대표님 2026-12-24).
  * 목록의 색 = 달력 일정의 색. 불러오기·이벤트는 overview-index.js, 폰은 overview-view.js 의 세로 배치. */
-import { esc } from '../../core/ui.js?v=20261224t';
-import { holidayName } from '../../shared/holidays.js?v=20261224t';
-import { rangeText, dowOf, itemsForKey } from './schedule.js?v=20261224t';
-import { DOW, deskCal } from './desk-cal.js?v=20261224t';
-import { colorOf, cardOf } from './overview.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { holidayName } from '../../shared/holidays.js?v=20261224u';
+import { rangeText, dowOf, itemsForKey } from './schedule.js?v=20261224u';
+import { DOW, deskCal } from './desk-cal.js?v=20261224u';
+import { colorOf, cardOf } from './overview.js?v=20261224u';
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const keysOf = (st) => st.projects.map((p) => p.key);
 /** 진행 중 프로젝트 목록. 누르면 그 프로젝트의 홈. stats[key] = { pct, items, headcount } — 읽는 중이면 "…", 읽지 못했으면 "–"(0 으로 보이지 않게) */

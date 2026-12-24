@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261224t';
-import { FORM, LINKAGE_DAYS, LINKAGE_AMOUNT, contractTotals, periodDays, worksOf, workAmount, worksTotal } from './contracts.js?v=20261224t';
-import { docFileName } from '../../shared/doc-filename.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { FORM, LINKAGE_DAYS, LINKAGE_AMOUNT, contractTotals, periodDays, worksOf, workAmount, worksTotal } from './contracts.js?v=20261224u';
+import { docFileName } from '../../shared/doc-filename.js?v=20261224u';
 const w = (n) => Math.round(Number(n) || 0).toLocaleString('ko-KR');
 const nl = (s) => esc(s).replace(/\n/g, '<br>');
 const dot = (d) => (d ? esc(d).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1년 $2월 $3일') : '____년 __월 __일');

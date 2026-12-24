@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261224t';
-import { itemsForKey, TAG_COLOR, dowOf } from './schedule.js?v=20261224t';
-import { DOW, deskCal } from './desk-cal.js?v=20261224t';
-import { dday, infoRows, statusLabel, missingReports } from './home.js?v=20261224t';
+import { esc } from '../../core/ui.js?v=20261224u';
+import { itemsForKey, TAG_COLOR, dowOf } from './schedule.js?v=20261224u';
+import { DOW, deskCal } from './desk-cal.js?v=20261224u';
+import { dday, infoRows, statusLabel, missingReports } from './home.js?v=20261224u';
 /* 프로젝트 홈(PC) — 영업기획 홈과 같은 구성(대표님 2026-12-24): 제목·보기 전환 → 요약 카드 4칸(누르면 목록) → 일정 달력 + 그날 목록 → 맨 아래 기본정보 한 줄.
  * 모양도 영업기획 홈·공용 달력의 스타일(plan.css .ph-home, calendar.css .jh-cal)을 그대로 쓴다. 폰은 home-view.js 의 세로 배치. 모든 프로젝트 같은 형식이고, 화면 안에서 프로젝트를 고르지 않는다. */
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
