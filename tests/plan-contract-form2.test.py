@@ -38,11 +38,11 @@ with sync_playwright() as p:
     ok(pg.locator('[data-cw-amt]').count() == 2 and pg.input_value(F('works.0.name')) == '설치' and pg.input_value(F('scope')) == '설치', '줄을 더하고 지워도 적은 내용이 남는다')
     pg.click('[data-ct-act="work-fill"]'); ok(pg.input_value(F('supply')) == '10,000,000' and '다릅니다' not in pg.inner_text('#ct-works-sum'), '★ 내역 합계가 하도급대금에 들어간다')
     pg.fill(F('delayRate'), '200'); pg.click('[data-ct-act="save"]'); pg.wait_for_timeout(100); ok(pg.evaluate('window.__saved.length') == 0, '비율이 100을 넘으면 저장하지 않는다'); pg.fill(F('delayRate'), '0.1')
-    pg.select_option(F('nightCost'), 'incl'); pg.fill(F('foreman'), '이가짜')
+    pg.select_option(F('nightCost'), 'incl'); pg.fill(F('foreman'), '이가짜'); pg.select_option(F('tier'), 'sub'); pg.select_option(F('mainSupply'), 'client'); pg.select_option(F('payBond'), 'give')
     if SHOT: pg.screenshot(path=os.path.join(SHOT, 'contract-form.png'), full_page=True)
     pg.click('[data-ct-act="save"]'); pg.wait_for_timeout(250); sv = pg.evaluate('window.__saved'); k = [x for x in sv[-1]['data']['contracts'] if x['title'] == '하도급 계약'][0]
     ok(k['form'] == 2 and k['supply'] == 10000000 and len(k['works']) == 2 and k['nightCost'] == 'incl' and k['partner']['ceo'] == '을' and len(sv[-1]['data']['contracts']) == 3, '★ 새 칸까지 저장되고 다른 계약서는 그대로 남는다')
-    ok('실무 점검' in pg.inner_text('#root'), '상세에 실무 점검이 보인다'); pg.click('[data-ct-act="print"]'); h = pg.evaluate('window.__printed[0]'); ok('제19조 (기타)' in h and '별첨 1. 공사내역서' in h and '10,000,000' in h and '이가짜' in h, '★ 인쇄하면 19개 조와 별첨이 나온다'); ok(not errs, '화면 오류 없음 ' + str(errs[:2])); pg.close()
+    tx = pg.inner_text('#root'); ok('실무 점검' in tx and '재하도급은 원칙적으로 금지' in tx and '무등록 업체 하도급' in tx, '★ 상세에 재하도급과 무등록 경고가 보인다'); pg.click('[data-ct-act="print"]'); h = pg.evaluate('window.__printed[0]'); ok('제19조 (기타)' in h and '별첨 1. 공사내역서' in h and '10,000,000' in h and '이가짜' in h and '하도급받음 (법령에' in h and '발주처 또는 원도급사가 공급' in h, '★ 인쇄하면 19개 조와 별첨이 나온다'); ok(not errs, '화면 오류 없음 ' + str(errs[:2])); pg.close()
     pg, errs = fresh(['ct_old']); pg.click('[data-ct-act="print"]'); h = pg.evaluate('window.__printed[0]'); ok('제9조 (계약의 변경)' in h and '제19조' not in h, '★ 이미 발급한 예전 계약서는 예전 모양으로 인쇄된다')
     pg.click('[data-ct-act="change"]'); pg.wait_for_timeout(100); ok(pg.locator(F('works.0.name')).count() == 0, '예전 계약의 변경 계약은 예전 양식을 따른다'); ok(not errs, '화면 오류 없음 ' + str(errs[:2])); pg.close()
     pg, errs = fresh(['ct_draft', 'edit']); ok(pg.input_value(F('scope')) == '예전 내용' and pg.locator(F('works.0.name')).count() == 1 and pg.evaluate('window.__saved.length') == 0, '작성 중인 예전 계약을 수정하면 내용은 그대로, 새 칸이 생기고 저장 전에는 바뀌지 않는다'); pg.close()

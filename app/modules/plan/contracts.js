@@ -22,9 +22,9 @@ export function nextContractNo(contracts, date) {
 }
 /* ── 새 양식(form 2, 대표님 2026-12-24): 19개 조 + 별첨 3종. form 이 없는 계약서는 예전 9개 조 양식 그대로 인쇄한다(이미 발급한 서면이 바뀌지 않게) ── */
 export const FORM = 2;
-export const SAFETY_DEFAULT = ['작업 전 안전점검회의(TBM)와 위험성평가에 참여하고, 확인한 위험 요인과 대책을 작업자에게 알린다.', '안전모, 안전화, 안전대 등 작업에 맞는 보호구를 착용한다.', '높은 곳에서 작업할 때는 작업발판과 안전난간을 확인하고 안전대를 건다. 사다리와 이동식 비계는 점검한 것만 쓴다.', '양중·운반 작업은 신호수를 두고, 매단 물건 아래에 사람이 들어가지 않게 한다.', '전동공구와 전선은 쓰기 전에 점검하고, 전기 작업은 전원을 끊고 잠금·표지를 한 뒤 시작한다.', '용접·절단 등 불을 쓰는 작업은 허가를 받고, 소화기와 불꽃 막이를 갖추고 감시자를 둔다.', '밀폐된 공간은 산소와 유해가스 농도를 재고 허가를 받은 뒤 들어간다.', '법에서 정한 안전보건교육, 건강진단, 자격을 갖춘 사람만 투입한다.', '술을 마신 상태로 작업하지 않으며, 정해진 곳에서만 담배를 피운다.', '사고나 위험을 발견하면 작업을 멈추고 대피한 뒤 바로 갑의 현장 담당자에게 알린다.', '작업이 끝나면 자재와 폐기물을 정리하고 통로를 비워 둔다.'].join('\n');
+export const SAFETY_DEFAULT = ['갑이 주관하는 작업 전 안전점검회의(TBM)와 위험성평가에 현장 대리인과 근로자가 참여하고, 확인한 위험 요인과 대책을 작업자에게 알린다.', '안전모, 안전화, 안전대 등 작업에 맞는 보호구를 착용한다.', '높은 곳에서 작업할 때는 작업발판과 안전난간을 확인하고 안전대를 건다. 사다리와 이동식 비계는 점검한 것만 쓴다.', '양중·운반 작업은 신호수를 두고, 매단 물건 아래에 사람이 들어가지 않게 한다.', '전동공구와 전선은 쓰기 전에 점검하고, 전기 작업은 전원을 끊고 잠금·표지를 한 뒤 시작한다.', '용접·절단 등 불을 쓰는 작업은 허가를 받고, 소화기와 불꽃 막이를 갖추고 감시자를 둔다.', '밀폐된 공간은 산소와 유해가스 농도를 재고 허가를 받은 뒤 들어간다.', '법에서 정한 안전보건교육, 건강진단, 자격을 갖춘 사람만 투입한다.', '술을 마신 상태로 작업하지 않으며, 정해진 곳에서만 담배를 피운다.', '사고나 위험을 발견하면 작업을 멈추고 대피한 뒤 바로 갑의 현장 담당자에게 알린다.', '작업이 끝나면 자재와 폐기물을 정리하고 통로를 비워 둔다.'].join('\n');
 export const blankWork = () => ({ name: '', spec: '', qty: '', unit: '', price: '' });
-const formDefaults = () => ({ form: FORM, issuerLicense: '', partnerLicense: '', upstream: '', priceType: 'fixed', nightCost: 'extra', equipment: '', foreman: '', delayRate: '0.1', delayCap: '10', defectYears: '', defectBondRate: '', performBondRate: '', insurance: '', secretYears: '3', court: '', works: [blankWork()], schedule: '', safety: SAFETY_DEFAULT });
+const formDefaults = () => ({ form: FORM, issuerLicense: '', partnerLicense: '', tier: '', upstream: '', mainSupply: '', lateRate: '', wage: '', payBond: '', payBondNote: '', priceType: 'fixed', nightCost: 'extra', equipment: '', foreman: '', delayRate: '0.1', delayCap: '10', defectYears: '2', defectBondRate: '', performBondRate: '', insurance: '', secretYears: '3', court: '', works: [blankWork()], schedule: '', safety: SAFETY_DEFAULT });
 /** 작성 중인 예전 양식의 기본 계약을 수정할 때 새 양식의 칸을 채운다(적어 둔 값은 그대로). 발급·폐기한 계약과 예전 계약의 변경 계약은 바꾸지 않는다 */
 export function upgradeContract(c) { return !c || c.form || c.status !== 'draft' || c.kind === 'change' ? c : Object.assign(formDefaults(), c, { form: FORM }); }
 const dec = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
@@ -38,10 +38,21 @@ export function practiceChecklist(c) {
   add('별첨 1 공사내역서', n > 0 && sum === T(c.supply), !n ? '공종·수량·단가를 적어 주세요' : '내역 합계 ' + sum.toLocaleString('ko-KR') + '원이 하도급대금 공급가액 ' + T(c.supply).toLocaleString('ko-KR') + '원과 다릅니다');
   add('별첨 2 공정표', has(c.schedule), '작업 순서와 기간을 적어 주세요'); add('별첨 3 안전보건 준수사항', has(c.safety), '준수사항이 비어 있습니다');
   add('을의 현장 대리인', has(c.foreman), '현장에서 지시와 보고를 맡을 사람을 적어 주세요');
-  add('하자담보 기간', has(c.defectYears), '비워 두면 "관계 법령이 정한 기간"으로 인쇄됩니다');
+  add('하자담보 기간', has(c.defectYears) && Number(c.defectYears) <= 2, has(c.defectYears) ? '냉난방·공조 설비의 법정 기간은 2년으로 조사됐습니다. 더 길게 정하면 부당특약이 될 수 있으니 원도급 계약과 법정 기간을 확인하세요' : '비워 두면 "관계 법령이 정한 기간"으로 인쇄됩니다');
+  add('갑의 건설업 등록', has(c.issuerLicense), '등록이 없으면 전문공사 1,500만원 미만의 경미한 공사만 맡을 수 있고(제공받은 자재값 포함, 난방공사 등은 금액과 관계없이 제외), 이 공사를 맡아도 되는지 전문가 확인이 필요합니다');
+  add('을의 건설업 등록', has(c.partnerLicense), '등록이 없는 업체에 맡겨도 되는 공사인지 계약 전에 확인하세요. 무등록 업체 하도급은 작은 공사라도 위반이 될 수 있습니다');
+  add('갑의 도급 지위(재하도급 여부)', c.tier === 'direct', c.tier === 'sub' ? '하도급받은 공사를 다시 맡기는 재하도급은 원칙적으로 금지됩니다. 예외에 해당하는지와 발주자·원도급사의 서면 승낙을 확인하세요' : '발주자에게서 직접 받은 공사인지, 원도급사에게서 하도급받은 공사인지 선택하세요');
+  add('주요 장비(FCU 본체 등) 공급자', has(c.mainSupply) && (c.mainSupply !== 'gap' || !!(c.materials && c.materials.provided && has(c.materials.detail))), has(c.mainSupply) ? '갑이 공급하면 "원재료 등을 제공한다"에 품명·수량·제공일·대가를 적어야 합니다' : '누가 공급하는지 선택하세요');
+  add('대금지급보증', has(c.payBond) && (c.payBond !== 'exempt' || has(c.payBondNote)) || contractTotals(c).total <= PAYBOND_FREE, c.payBond === 'exempt' ? '보증하지 않는 사유를 적어 주세요' : '1천만원을 넘는 공사는 하도급법이 적용되면 직불합의가 있어도 30일 안에 지급보증서를 주어야 합니다. 교부 여부를 선택하세요');
+  if (c.payBond === 'exempt' && contractTotals(c).total > PAYBOND_FREE) add('대금지급보증 면제 사유', false, '1천만원을 넘는 공사입니다. 하도급법 적용 대상이 아닌지 법무 확인이 필요합니다');
+  if (Number(c.performBondRate) > 10) add('계약이행보증 비율', false, '법정 비율 10%를 넘습니다. 부당특약이 될 수 있습니다');
+  if (Number(c.defectBondRate) > 5) add('하자보수보증금 비율', false, '통상 비율(2~5%)을 넘습니다. 원도급 계약의 비율을 확인하세요');
+  if (c.nightCost === 'incl') add('야간·휴일 비용 포함', worksOf(c).some((w) => /야간|휴일/.test(w.name + ' ' + w.spec)), '별첨 1에 야간·휴일 작업의 수량과 금액을 따로 적어야 포함한 것으로 볼 수 있습니다');
+  if (has(c.special) || has(c.insurance)) add('특약사항·추가 보험', false, '산재 비용 전가, 추가 공사비 불인정, 대금 유보처럼 을에게 일방적으로 불리한 내용은 무효이거나 제재 대상이 될 수 있습니다. 서명 전에 확인하세요');
   add('사업자 정보(대표자·사업자등록번호·주소)', ['issuer', 'partner'].every((k) => c[k] && has(c[k].ceo) && has(c[k].bizno) && has(c[k].address)), '업체 정보에서 빈 칸을 채운 뒤 계약서를 다시 저장하면 반영됩니다');
   return out;
 }
+const PAYBOND_FREE = 10000000;   // 하도급대금 지급보증 예외(1건 공사금액 1천만원 이하, 2026-08-11 시행 개정). 부가세 포함 여부가 확인되지 않아 포함한 금액으로 넓게 알린다
 const snap = (c) => (c ? { company: c.company || '', ceo: c.ceo || '', bizno: c.bizno || '', address: c.address || '', tel: c.tel || '' } : { company: '', ceo: '', bizno: '', address: '', tel: '' });
 /** 새 계약서 초안: 원사업자(발행처)·수급사업자(협력사)·프로젝트를 정하면 거래처 정보를 그대로 박제한다 */
 export function newContract(o) {
@@ -58,8 +69,9 @@ export function validateContract(c) {
   if (c.startDate && c.endDate && DATE.test(c.startDate) && DATE.test(c.endDate) && c.endDate < c.startDate) errors.push('준공일이 착공일보다 빠릅니다.');
   if (!(T(c.supply) >= 0)) errors.push('하도급대금(공급가액)은 0 이상의 숫자여야 합니다.'); if (c.vatOverride != null && !(T(c.vatOverride) >= 0)) errors.push('부가세는 0 이상의 숫자여야 합니다.');
   if (c.form === FORM) {
-    [['delayRate', '지연배상금 비율'], ['delayCap', '지연배상금 한도'], ['defectBondRate', '하자보수보증금 비율'], ['performBondRate', '계약이행보증 비율']].forEach(([k, l]) => { const v = String(c[k] == null ? '' : c[k]).trim(); if (v && !(/^\d+(\.\d+)?$/.test(v) && Number(v) <= 100)) errors.push(l + '은 0~100 사이 숫자로 입력하세요.'); });
+    [['delayRate', '지연배상금 비율'], ['delayCap', '지연배상금 한도'], ['defectBondRate', '하자보수보증금 비율'], ['lateRate', '지연이자율'], ['performBondRate', '계약이행보증 비율']].forEach(([k, l]) => { const v = String(c[k] == null ? '' : c[k]).trim(); if (v && !(/^\d+(\.\d+)?$/.test(v) && Number(v) <= 100)) errors.push(l + '은 0~100 사이 숫자로 입력하세요.'); });
     [['defectYears', '하자담보 기간'], ['secretYears', '비밀유지 기간']].forEach(([k, l]) => { const v = String(c[k] == null ? '' : c[k]).trim(); if (v && !(/^\d+(\.\d+)?$/.test(v) && Number(v) > 0 && Number(v) <= 30)) errors.push(l + '은 30년 이하의 숫자로 입력하세요.'); });
+    if (Number(c.delayRate) > 0 && !(Number(c.delayCap) > 0)) errors.push('지연배상금 한도를 입력하세요. 한도가 없으면 배상금이 끝없이 늘어납니다.');
     worksOf(c).forEach((w, i) => { if (!String(w.name || '').trim()) errors.push('공사내역서 ' + (i + 1) + '번째 줄의 공종을 입력하세요.'); });
   }
   return { ok: !errors.length, errors };
@@ -74,7 +86,7 @@ export function contractChecklist(c, today) {
   add('price', '하도급대금(선급금·기성금 포함)과 지급방법·지급기일', '제4호', tot.total > 0 && filled(c.payMethod) && filled(c.payDue) ? 'ok' : 'missing', tot.total > 0 ? (filled(c.payMethod) && filled(c.payDue) ? '' : '지급방법과 지급기일을 모두 적어 주세요') : '하도급대금을 입력하세요');
   add('materials', '원재료 등을 제공하는 경우 품명·수량·제공일·대가·대가의 지급방법과 기일', '제5호', !c.materials || !c.materials.provided ? 'ok' : (filled(c.materials.detail) ? 'ok' : 'missing'), !c.materials || !c.materials.provided ? '제공 없음' : (filled(c.materials.detail) ? '' : '제공하는 원재료 내용을 적어 주세요'));
   const linked = days != null && days <= LINKAGE_DAYS ? 'ok' : (tot.total <= LINKAGE_AMOUNT ? 'ok' : (filled(c.adjustment) ? 'ok' : 'check'));
-  add('linkage', '하도급대금 연동에 관한 사항(대상 목적물·원재료·조정요건·기준 지표·산식 등)', '법 제3조 제2항 제3호, 시행령 제3조 제2항', linked, days != null && days <= LINKAGE_DAYS ? '하도급거래 기간 ' + LINKAGE_DAYS + '일 이내 — 해당 없음으로 보임(법무 확인)' : tot.total <= LINKAGE_AMOUNT ? '하도급대금 1억원 이하 — 해당 없음으로 보임(법무 확인)' : (filled(c.adjustment) ? '대금 조정·연동 약정이 적혀 있음(7개 사항 충족 여부는 법무 확인)' : '기간 ' + LINKAGE_DAYS + '일 초과·1억원 초과 — 연동 약정이 필요한지 확인하고 설계변경·대금조정란에 적어 주세요'));
+  add('linkage', '하도급대금 연동에 관한 사항(대상 목적물·원재료·에너지·조정요건·기준 지표·산식 등)', '법 제3조 제2항 제3호, 시행령 제3조 제2항', linked, days != null && days <= LINKAGE_DAYS ? '하도급거래 기간 ' + LINKAGE_DAYS + '일 이내 — 해당 없음으로 보임(법무 확인)' : tot.total <= LINKAGE_AMOUNT ? '하도급대금 1억원 이하 — 해당 없음으로 보임(법무 확인)' : (filled(c.adjustment) ? '대금 조정·연동 약정이 적혀 있음(7개 사항 충족 여부는 법무 확인)' : '기간 ' + LINKAGE_DAYS + '일 초과·1억원 초과 — 연동 약정이 필요한지 확인하고 설계변경·대금조정란에 적어 주세요'));
   const sign = c.issuerSignedDate && c.partnerSignedDate; add('sign', '원사업자·수급사업자의 서명 또는 기명날인', '법 제3조 제2항', sign ? 'ok' : 'missing', sign ? '' : '양쪽 서명(기명날인)일을 기록하세요 — 한쪽이라도 없으면 서면 미발급으로 봅니다');
   let ts = 'check', tn = '착공 전에 서면을 발급해야 합니다(건설위탁).';
   if (c.issuedDate && DATE.test(c.startDate || '')) { if (c.issuedDate <= c.startDate) { ts = 'ok'; tn = '착공 전 발급'; } else { ts = 'missing'; tn = '착공 후 발급(' + dayDiff(c.issuedDate, c.startDate) + '일 늦음) — 서면 발급 시기를 지키지 못함'; } }
