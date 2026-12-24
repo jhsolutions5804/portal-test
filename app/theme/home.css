@@ -251,6 +251,7 @@
 
 /* PC test portal navigation comparison */
 .jh-trial {display:flex; padding:3px; gap:2px; background:var(--c-bg); border:1px solid var(--c-line);border-radius:9px}
+.jh-trial[hidden] {display:none} /* 위 display:flex 가 숨김을 덮어써 폰에서 제목을 밀어내던 것을 막는다 */
 .jh-trial button,.jh-trial-toggle {font:600 13px Pretendard,sans-serif;color:var(--c-ink-2);border:0;background:transparent;cursor:pointer;padding:7px 10px;border-radius:6px}
 .jh-trial button:hover,.jh-trial-toggle:hover {background:var(--c-primary-weak)}
 .jh-trial button[aria-pressed=true] {background:#2164be;color:white}

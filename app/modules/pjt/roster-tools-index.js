@@ -1,15 +1,15 @@
 /* 근로자 연명부 도구 — 주소 #/pjt/roster/_manday(월간 공수 보기) · #/pjt/roster/_migrate(기존 인원 마이그레이션). 연명부 진입(roster-index.js)이 넘겨준다.
  * 모든 프로젝트(종료된 것 포함)의 명단·공수는 pjt_registry/<id>/… 에서 읽는다. 마이그레이션 쓰기 순서: 마스터·새 명단 문서 → 공수·출역 기록의 id 이전 → 옛 명단 문서 삭제(맨 마지막, 중간에 멈춰도 다시 실행할 수 있게). */
-import { db, collection, doc, getDocs, writeBatch, deleteField } from '../../core/firebase.js?v=20261224d';
-import { toast } from '../../core/ui.js?v=20261224d';
-import { confirmDialog } from '../../core/dialog.js?v=20261224d';
-import { loadBase, loadRows } from './month-data.js?v=20261224d';
-import { pathsFor } from './adapter.js?v=20261224d';
-import { appToday } from './attendance.js?v=20261224d';
-import { aggregateMonth, migrationGroups, planMigration, planMerge, planLink, unknownGroups, rekeyMd, rekeyChecks, visibleInMonth } from './roster-tools.js?v=20261224d';
-import { loadProgressPct } from './progress-stat.js?v=20261224d';
-import { shiftMonth } from './overview.js?v=20261224d';
-import { mandayHtml, migrateHtml } from './roster-tools-view.js?v=20261224d';
+import { db, collection, doc, getDocs, writeBatch, deleteField } from '../../core/firebase.js?v=20261224e';
+import { toast } from '../../core/ui.js?v=20261224e';
+import { confirmDialog } from '../../core/dialog.js?v=20261224e';
+import { loadBase, loadRows } from './month-data.js?v=20261224e';
+import { pathsFor } from './adapter.js?v=20261224e';
+import { appToday } from './attendance.js?v=20261224e';
+import { aggregateMonth, migrationGroups, planMigration, planMerge, planLink, unknownGroups, rekeyMd, rekeyChecks, visibleInMonth } from './roster-tools.js?v=20261224e';
+import { loadProgressPct } from './progress-stat.js?v=20261224e';
+import { shiftMonth } from './overview.js?v=20261224e';
+import { mandayHtml, migrateHtml } from './roster-tools-view.js?v=20261224e';
 export async function mountRosterTools(root, route, ctx, mode) {
   root.onclick = null; root.oninput = null; root.onchange = null;
   const me = (ctx && ctx.me) || {}; const t0 = appToday().split('-').map(Number);
@@ -49,7 +49,7 @@ export async function mountRosterTools(root, route, ctx, mode) {
     if (plan.error) { st.msg = plan.error; paint(); return; }
     if (plan.warnBirths.length) { const ok = await confirmDialog({ title: '확인', body: '생년월일이 서로 다른 항목이 있습니다 (' + plan.warnBirths.join(', ') + ').\n같은 사람으로 묶어 등록할까요?', confirmLabel: '같은 사람으로 등록' }); if (!ok.ok) return; }
     st.busy = true; st.msg = ''; paint();
-    try { const moved = await apply(plan, true); st.form = null; await loadBaseSt().then((f) => { st.baseFailed = f; }); st.groups = migrationGroups(st.projects, st.masters); toast(g.name + '님을 마스터로 등록했습니다.' + (moved ? ' (공수·출역 기록 ' + moved + '건의 ID를 바꿨습니다)' : '')); } catch (err) { st.msg = '마이그레이션 실패: ' + ((err && (err.code || err.message)) || '') + ' — 다시 눌러 이어서 진행할 수 있습니다.'; }
+    try { const moved = await apply(plan, true); st.form = null; await loadBaseSt().then((f) => { st.baseFailed = f; }); st.groups = migrationGroups(st.projects, st.masters); toast(g.name + '님을 마스터로 등록했습니다.' + (moved ? ' (공수·출역 기록 ' + moved + '건의 ID를 바꿨습니다)' : '')); } catch (err) { st.msg = '등록 실패: ' + ((err && (err.code || err.message)) || '') + ' — 다시 눌러 이어서 진행할 수 있습니다.'; }
     st.busy = false; paint();
   };
   const merge = async (name, masterId) => {

@@ -1,10 +1,10 @@
-import { LEGACY_BASE } from '../../core/config.js?v=20261224d';
-import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224d';
-import { esc } from '../../core/ui.js?v=20261224d';
-import { attachActivity } from '../../core/idle.js?v=20261224d';
-import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261224d';
-import { workTabs } from '../../core/worktabs.js?v=20261224d';
-import { setSideCurrent } from '../../shared/sidenav.js?v=20261224d';
+import { LEGACY_BASE } from '../../core/config.js?v=20261224e';
+import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224e';
+import { esc } from '../../core/ui.js?v=20261224e';
+import { attachActivity } from '../../core/idle.js?v=20261224e';
+import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261224e';
+import { workTabs } from '../../core/worktabs.js?v=20261224e';
+import { setSideCurrent } from '../../shared/sidenav.js?v=20261224e';
 
 const base = () => new URL(LEGACY_BASE, location.href).href;
 const NATIVE = new Map();   // '모듈id/구역' → 그 구역을 새 모듈이 그리는 함수(modules/index.js 가 hostNative 로 등록)
@@ -13,7 +13,7 @@ const isNativeKey = (def, key) => !!((def.sections && def.sections.some((s) => s
 const states = new Map();   // 모듈 id → { def, wrap, frame, key, tab, me, dyn }  — 작업탭 유지: 떠나도 지우지 않고 숨긴다
 let keepRoot = null; let listening = false;
 
-/** 프로젝트 목록(종료되지 않은 것, 등록 순) — 모든 프로젝트가 pjt_registry 문서 하나씩이다. 읽기에 실패하면 프로젝트 칩 없이 PJT 홈·종료 PJT 만 보인다 */
+/** 프로젝트 목록(종료되지 않은 것, 등록 순) — 모든 프로젝트가 pjt_registry 문서 하나씩이다. 읽기에 실패하면 프로젝트 칩 없이 전체 일정·종료 프로젝트만 보인다 */
 async function loadPjtDyn() {
   const dyn = { registry: [], loaded: true };
   try {
@@ -26,8 +26,13 @@ async function loadPjtDyn() {
 /** 회사: 규정 문서 목록을 읽으면(회사 화면이 알려 준다) 사이드바의 "규정" 묶음을 문서마다 한 항목으로 다시 그린다 */
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('jh:company-policies', (ev) => { const st = states.get('company'); if (!st || !st.def) return; const list = (ev.detail && ev.detail.policies) || []; if (JSON.stringify(list) === JSON.stringify((st.dyn && st.dyn.policies) || [])) return; st.dyn = { policies: list, loaded: true }; if (st.wrap) paintNav(st); });
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('jh:pjt-changed', (ev) => { const st = states.get('pjt'); if (!st || !st.def || !st.def.dynamicNav) return; const p = loadPjtDyn().then((dyn) => { if (states.get('pjt') === st) { st.dyn = dyn; if (st.wrap) paintNav(st); } }); if (ev && ev.detail && Array.isArray(ev.detail.waits)) ev.detail.waits.push(p); });
+/** 작업 탭 이름: 모듈 › 프로젝트(있으면) › 현재 메뉴. 프로젝트 아래 화면은 이름이 서로 같아 프로젝트 이름을 함께 적는다 */
+function tabLabel(st, fallback) {
+  const text = (q) => st.wrap.querySelector(q)?.textContent?.trim(); const menu = text('.jh-sidenav [aria-current="page"]') || fallback;
+  return menu && menu !== st.def.title ? [st.def.title, text('.jh-sidenav__head[data-kind="project"]'), menu].filter(Boolean).join(' › ') : st.def.title;
+}
 function highlight(st) {
-  const q = st.wrap.querySelector('.jh-legacy__quick'); if (q) q.setAttribute('data-show', String(st.key === 'home'));   // 폰 바로가기는 PJT 홈에서만
+  const q = st.wrap.querySelector('.jh-legacy__quick'); if (q) q.setAttribute('data-show', String(st.key === 'home'));   // 폰 바로가기는 전체 일정에서만
   if (st.def.dynamicNav) { st.wrap.setAttribute('data-side', ''); paintNav(st); const cu = st.wrap.querySelector('.jh-legacy__nav [aria-current="page"]'); if (cu && cu.scrollIntoView) cu.scrollIntoView({ block: 'nearest', inline: 'center' }); }   // PJT 관리: 사이드 내비게이션 — 프로젝트·화면에 따라 내용이 달라져 현재 상태로 다시 그린다
   else if (st.def.groups) { st.wrap.setAttribute('data-side', ''); const nv = st.wrap.querySelector('.jh-legacy__nav'); setSideCurrent(nv, sideCurrentKey(st.def, st.key, st.sub)); const cu = nv && nv.querySelector('[aria-current="page"]'); if (cu && cu.scrollIntoView) cu.scrollIntoView({ block: 'nearest', inline: 'center' }); }   // 인사총무: 왼쪽 사이드바 — 다시 그리지 않고 현재 표시만 옮겨 긴 메뉴의 스크롤 위치를 유지
   else st.wrap.querySelectorAll('.jh-legacy__chip').forEach((a) => { const cur = a.hasAttribute('data-home') ? !isNativeKey(st.def, st.key) : a.getAttribute('data-key') === st.key; if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -87,7 +92,7 @@ export async function mountLegacy(def, keep, route, ctx) {
   const fresh = !st; if (!st) { st = { def, wrap: null, frame: null, key: null, tab: '', me, dyn: null }; states.set(def.id, st); }
   if (def.dynamicNav && !st.dyn) {
     st.dyn = { ended: {}, settings: {}, registry: [], loaded: false };   // 프로젝트 정보를 읽는 동안은 프로젝트 칩을 숨기고(참여자 지정 확인 전), 읽은 뒤에 채운다
-    loadPjtDyn().then((dyn) => { if (states.get(def.id) === st) { st.dyn = dyn; if (st.wrap) { paintNav(st); st.wrap.setAttribute('data-dyn', 'ready'); } } });   // data-dyn=ready: 프로젝트 정보(참여자 지정 포함)를 읽어 칩을 다 그렸다는 표시(시험이 기다리는 기준)
+    loadPjtDyn().then((dyn) => { if (states.get(def.id) === st) { st.dyn = dyn; if (st.wrap) { paintNav(st); st.wrap.setAttribute('data-dyn', 'ready'); if (st.nv) workTabs.relabel(st.nv.key, tabLabel(st)); } } });   // 주소로 바로 들어오면 읽기 전 이름(전체 일정)으로 적혀 있으므로 바로잡는다. data-dyn=ready: 프로젝트 정보(참여자 지정 포함)를 읽어 칩을 다 그렸다는 표시(시험이 기다리는 기준)
   }
   // 주소에 칸이 없으면(#/hr) 마지막으로 보던 칸을 그대로 이어서 보여 준다 — 사이드바·하단 메뉴로 돌아왔을 때 보던 자리
   const item = (want ? resolveItem(def, want, me, st.dyn) : null) || (!want && st.key ? resolveItem(def, st.key, me, st.dyn) : null) || resolveItem(def, firstKey(def, me, st.dyn), me, st.dyn);
@@ -119,8 +124,7 @@ export async function mountLegacy(def, keep, route, ctx) {
       const full = '#/' + def.id + '/' + (nativeSub ? [item.key, sub] : [item.key]).concat(restSegs).map((x) => encodeURIComponent(x)).join('/') + qs;
       if (typeof location !== 'undefined' && location.hash.indexOf('#/' + def.id) === 0 && location.hash !== full) { try { history.replaceState(history.state, '', full); } catch (e) { /* 주소 표시만 못 고친다 */ } }   // 주소창도 실제 화면을 가리키게
       nv.el.hidden = false; st.natives.forEach((v) => { if (v !== nv) v.el.hidden = true; });
-      const currentMenu = st.wrap.querySelector('.jh-sidenav [aria-current="page"]')?.textContent?.trim() || item.label;
-      const label = currentMenu && currentMenu !== def.title ? def.title + ' › ' + currentMenu : def.title;
+      const label = tabLabel(st, item.label);
       workTabs.note({ key: nv.key, hash: full, label, mod: def.id }, {
         drop: () => { const cur = st.nv === nv; if (nv.el.parentNode) { if (nv.el === st.native0) { nv.el.innerHTML = ''; nv.el.hidden = true; } else nv.el.remove(); } st.natives.delete(nv.key); if (cur) st.nv = null; },   // 첫 영역은 비워 두고 나머지는 지운다
         reload: () => { nv.hash = null; if (workTabs.currentKey() === nv.key && nv.route) mountLegacy(def, keep, nv.route, ctx); }   // 처음 상태로 다시 불러오기(보는 중이면 지금, 아니면 다음에 열 때)

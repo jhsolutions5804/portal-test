@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261224d';
-import { won, card, chip } from './ui.js?v=20261224d';
-import { buildTeams, monthLabel } from './teamlabor.js?v=20261224d';
+import { esc } from '../../core/ui.js?v=20261224e';
+import { won, card, chip } from './ui.js?v=20261224e';
+import { buildTeams, monthLabel } from './teamlabor.js?v=20261224e';
 const sumCell = (label, v) => '<div class="jh-plan__sumcell"><span class="jh-field__hint">' + esc(label) + '</span><strong>' + v + '</strong></div>';
 /** 팀별 노무비: 월 이동, 합계 카드, 팀마다 공수·팀 단가·노무비·프로젝트별 공수·구성원 공수 */
 export function teamLaborHtml(st) {
@@ -10,7 +10,7 @@ export function teamLaborHtml(st) {
   if (!st.data) return wrap('<div class="jh-empty">불러오는 중...</div>');
   const { masters, rate, pmap, failed } = st.data; const T = buildTeams(masters, rate, pmap);
   const warn = (failed.length ? '<div class="jh-alert" data-tone="warn" role="status">⚠️ 일부 데이터를 불러오지 못해 집계에서 빠졌을 수 있습니다: ' + esc(failed.join(', ')) + '</div>' : '')
-    + (T.unassigned.length ? '<div class="jh-alert" data-tone="warn" role="status">ℹ️ 팀(마스터 근로자)에 속하지 않은 인원의 공수 ' + T.unMd.toFixed(1) + '공수는 팀별 합계에 포함되지 않았습니다: ' + esc(T.unassigned.map((p) => p.name + (p.birth ? '' : '(생년월일 없음)')).join(', ')) + '. [PJT관리 > 근로자 연명부 > 기존 인원 마이그레이션]에서 등록하면 팀에 포함됩니다.</div>' : '');
+    + (T.unassigned.length ? '<div class="jh-alert" data-tone="warn" role="status">ℹ️ 팀(마스터 근로자)에 속하지 않은 인원의 공수 ' + T.unMd.toFixed(1) + '공수는 팀별 합계에 포함되지 않았습니다: ' + esc(T.unassigned.map((p) => p.name + (p.birth ? '' : '(생년월일 없음)')).join(', ')) + '. [PJT 관리 > 근로자 연명부 > 미등록 인원 정리]에서 등록하면 팀에 포함됩니다.</div>' : '');
   const teams = T.teams.length ? T.teams.map((t) => {
     const chips = Object.keys(t.byPjt).map((pn) => chip(pn + ' ' + t.byPjt[pn].toFixed(1) + '공수 · ' + won(t.byPjt[pn] * t.r) + '원', 'blue')).join(' ');
     const rows = t.people.map((x, i) => '<div class="jh-plan__bar"><span>' + (i === 0 ? '<strong>' : '') + esc(x.m.name) + (i === 0 ? ' (팀장 본인)' : '') + (x.m.resigned ? ' <span class="jh-field__hint">퇴사</span>' : '') + (i === 0 ? '</strong>' : '') + '</span><span>' + x.md.toFixed(1) + '공수</span></div>').join('');

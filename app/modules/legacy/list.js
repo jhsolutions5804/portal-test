@@ -1,11 +1,11 @@
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261224d';
-import { canAccessProject } from '../../shared/pjt-access.js?v=20261224d';
-import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261224d';
-import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261224d';
-import { companyPerm } from '../../shared/company-perm.js?v=20261224d';
-import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261224d';
-import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261224d';
-import { isProjectKey } from '../../shared/pjt-key.js?v=20261224d';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261224e';
+import { canAccessProject } from '../../shared/pjt-access.js?v=20261224e';
+import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261224e';
+import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261224e';
+import { companyPerm } from '../../shared/company-perm.js?v=20261224e';
+import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261224e';
+import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261224e';
+import { isProjectKey } from '../../shared/pjt-key.js?v=20261224e';
 export { isProjectKey };
 /* 옛 모듈 어댑터의 목록과 규칙 — 화면(DOM)·네트워크 없이 시험할 수 있는 순수 함수만 둔다.
  * 옛 모듈이 새 모듈로 바뀌면 여기서 항목을 지우고 modules/index.js 의 새 모듈 목록으로 옮긴다. */
@@ -29,21 +29,21 @@ export const LEGACY_DEFS = [
   { id: 'eval', order: 47, title: '평가', icon: '📝', tabbed: true, ownNav: true, perm: isEvalUser, nav: [{ key: 'mine', label: '내 평가' }], homeLabel: '평가',
     groups: [{ key: 'eval', label: '평가', home: { key: 'mine', label: '내 평가', hint: '나에게 배정된 평가를 폰에서도 작성합니다' }, clusters: [{ label: '평가 운영', perm: isEvalOps, keys: ['cycle', 'adhoc', 'result'] }, { label: '면담', perm: isInterviewUser, keys: ['interview'] }] }],
     sections: [{ key: 'mine', label: '내 평가', native: true }, { key: 'cycle', label: '정기평가', native: true }, { key: 'adhoc', label: '수시평가', native: true }, { key: 'result', label: '평가 결과 통보', native: true }, { key: 'interview', label: '면담 준비·기록', native: true }] },
-  { id: 'pjt', order: 40, mobileTab: { order: 2, label: 'PJT', icon: '🏗️' }, title: 'PJT 관리', icon: '🏗️', tabbed: false, dynamicNav: true, defaultSub: 'home', nativeKeys: ['roster', 'home', 'ended'], nativeSubs: ['home', 'schedule', 'progress', 'attend', 'report', 'monthly', 'settings'], perm: (me) => !!(me && (me.admin || (me.perms && me.perms.pjt) || (Array.isArray(me.pjtKeys) && me.pjtKeys.length > 0))) },   // PJT 권한자·관리자, 또는 어느 프로젝트든 참여자로 지정된 사람
+  { id: 'pjt', order: 40, mobileTab: { order: 2, label: 'PJT', icon: '🏗️' }, title: 'PJT 관리', icon: '🏗️', tabbed: false, dynamicNav: true, defaultSub: 'home', nativeKeys: ['roster', 'home', 'ended'], nativeSubs: ['home', 'schedule', 'attend', 'progress', 'report', 'monthly', 'settings'], perm: (me) => !!(me && (me.admin || (me.perms && me.perms.pjt) || (Array.isArray(me.pjtKeys) && me.pjtKeys.length > 0))) },   // PJT 권한자·관리자, 또는 어느 프로젝트든 참여자로 지정된 사람
   { id: 'myteam', order: 90, title: '내 팀 공수표', icon: '👷', tabbed: false, url: 'team/', nativeKeys: ['main'],
     perm: (me) => !!(me && (me.admin || (Array.isArray(me.teamLeaderIds) && me.teamLeaderIds.length > 0))), nav: [{ key: 'main', label: '내 팀 공수표' }] }
 ];
 export const defById = (id) => LEGACY_DEFS.find((d) => d.id === id) || null;
 
-/** PJT 세부 메뉴: PJT 홈 → 프로젝트(종료되지 않은 것, 등록 순 — 모든 프로젝트가 같은 규칙) → 연명부(관리자) → 종료 PJT.
- *  프로젝트는 위 메뉴에서 고르면 새 화면(프로젝트 홈·일정·공정·출역·공수·공사일보·설정)이 열린다. dyn = { loaded, registry: [{ id, name, … 프로젝트 문서 }] } */
+/** PJT 세부 메뉴: 전체 일정 → 프로젝트(종료되지 않은 것, 등록 순 — 모든 프로젝트가 같은 규칙) → 연명부 → 종료 프로젝트.
+ *  프로젝트는 위 메뉴에서 고르면 새 화면(홈·일정·출역·공수·공정·공사일보·현장 월간 보고서·설정)이 열린다. dyn = { loaded, registry: [{ id, name, … 프로젝트 문서 }] } */
 export function pjtNav(me, dyn) {
   const d = dyn || { registry: [] }; const loading = dyn && dyn.loaded === false;   // 프로젝트 정보를 아직 못 읽었으면 프로젝트 칩은 읽은 뒤에 보여 준다(참여자 지정 확인 전에는 숨김)
-  const items = [{ key: 'home', label: 'PJT 홈', url: '' }];
+  const items = [{ key: 'home', label: '전체 일정', url: '' }];
   const can = (proj) => !dyn || dyn.loaded === undefined ? true : canAccessProject(me, proj);   // dyn 이 없던 옛 호출(시험)은 지금까지처럼 모두 보임
   if (!loading) (d.registry || []).forEach((r) => { if (can(r)) items.push({ key: r.id, label: r.name || 'PJT', url: '' }); });
   if (me && (me.admin || (me.perms && me.perms.pjt)) || !me) items.push({ key: 'roster', label: '근로자 연명부', url: '' });   // 연명부는 PJT 권한자·관리자(프로젝트 참여자 지정만으로는 열리지 않음 — 모든 근로자 정보를 다룬다)
-  items.push({ key: 'ended', label: '종료 PJT', url: '' });
+  items.push({ key: 'ended', label: '종료 프로젝트', url: '' });
   return items;
 }
 export function itemsFor(def, me, dyn) { return def.dynamicNav ? pjtNav(me, dyn) : def.nav; }
@@ -59,18 +59,17 @@ export function resolveItem(def, key, me, dyn) {
 }
 /** 옛 페이지 주소: 기본 폴더 + 항목 주소 + via=portal(임베드 모드) + tab(탭형만) + admin=1(관리자). base 는 LEGACY_BASE 를 해석한 절대 주소 */
 /** 프로젝트 아래의 새 화면 탭(순서대로) — 프로젝트 키는 shared/pjt-key.js 의 규칙(등록 id) */
-export const PJT_SUB_LABELS = { home: '🏠 프로젝트 홈', schedule: '📅 일정 (새)', progress: '📊 공정 (새)', attend: '👷 출역·공수 (새)', report: '📝 공사일보 (새)', monthly: '📄 월간 보고서 (새)', settings: '⚙️ 설정' };
-/** PJT 관리 사이드 내비게이션 구성(순수): PJT 홈 → 프로젝트 목록 → 보는 프로젝트의 화면들 → 근로자 연명부 → 종료 PJT.
+export const PJT_SUB_LABELS = { home: '홈', schedule: '일정', attend: '출역·공수', progress: '공정', report: '공사일보', monthly: '현장 월간 보고서', settings: '설정' };
+/** PJT 관리 사이드 내비게이션 구성(순수): 전체 일정 → 보는 프로젝트의 화면들 → 나머지 프로젝트·종료 프로젝트 → 근로자.
+ *  보는 프로젝트를 위에 두어 프로젝트가 늘어도 자주 쓰는 화면이 밀리지 않는다. "미등록 인원 정리"(roster/_migrate)는 연명부 화면의 버튼·탭으로 열고, 메뉴에는 그 화면을 보는 동안에만 나온다(작업 탭 이름이 연명부와 겹치지 않게).
  *  items = pjtNav 결과, activeKey = 'home' | 프로젝트 id | 'roster' | 'ended', sub = 프로젝트 화면(home·schedule·…) 또는 연명부의 _manday·_migrate. 모든 프로젝트가 같은 모양이다. */
 export function pjtSideConfig(def, items, activeKey, sub, me) {
-  const list = items || []; const enc = encodeURIComponent; const projects = list.filter((i) => isProjectKey(i.key)); const act = projects.find((p) => p.key === activeKey);
-  const plain = (l) => String(l || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/ \(새\)$/, '');   // 재무회계·인사총무처럼 메뉴 항목은 글자만(앞의 이모지·"(새)" 표기 없음)
-  const sections = [{ title: '현황', items: [{ key: 'home', label: 'PJT 홈', href: '#/pjt/home', hint: '프로젝트 카드·통합 일정' }] }];
-  if (projects.length) sections.push({ title: '프로젝트', items: projects.map((p) => ({ key: 'p/' + p.key, label: p.label, href: '#/pjt/' + enc(p.key) + '/home', active: p.key === activeKey })) });
+  const list = items || []; const enc = encodeURIComponent; const projects = list.filter((i) => isProjectKey(i.key)); const act = projects.find((p) => p.key === activeKey); const others = projects.filter((p) => p !== act);
+  const sections = [{ title: '전체', items: [{ key: 'home', label: '전체 일정', href: '#/pjt/home', hint: '모든 프로젝트의 일정' }] }];
   const subKey = (act && ((def.nativeSubs || []).indexOf(sub) !== -1 ? sub : def.defaultSub || 'home')) || '';
-  if (act) sections.push({ title: act.label, kind: 'project', items: (def.nativeSubs || []).filter((s) => s !== 'settings' || (me && me.admin)).map((s) => ({ key: 's/' + s, label: plain(PJT_SUB_LABELS[s] || s), href: '#/pjt/' + enc(act.key) + '/' + s })) });   // 보는 프로젝트의 화면들(머리글 = 프로젝트 이름)
-  if (list.some((i) => i.key === 'roster')) sections.push({ title: '근로자 연명부', items: [{ key: 'roster', label: '명부', href: '#/pjt/roster' }, { key: 'roster/_manday', label: '월간 공수', href: '#/pjt/roster/_manday' }, { key: 'roster/_migrate', label: '기존 인원 마이그레이션', href: '#/pjt/roster/_migrate' }] });
-  sections.push({ title: '보관', items: [{ key: 'ended', label: '종료 PJT', href: '#/pjt/ended' }] });
+  if (act) sections.push({ title: act.label, kind: 'project', items: (def.nativeSubs || []).filter((s) => s !== 'settings' || (me && me.admin)).map((s) => ({ key: 's/' + s, label: PJT_SUB_LABELS[s] || s, href: '#/pjt/' + enc(act.key) + '/' + s })) });   // 보는 프로젝트의 화면들(머리글 = 프로젝트 이름)
+  sections.push({ title: act && others.length ? '다른 프로젝트' : '프로젝트', items: others.map((p) => ({ key: 'p/' + p.key, label: p.label, href: '#/pjt/' + enc(p.key) + '/home' })).concat([{ key: 'ended', label: '종료 프로젝트', href: '#/pjt/ended' }]) });
+  if (list.some((i) => i.key === 'roster')) sections.push({ title: '근로자', items: [{ key: 'roster', label: '근로자 연명부', href: '#/pjt/roster' }, { key: 'roster/_manday', label: '전체 공수 집계', href: '#/pjt/roster/_manday' }].concat(activeKey === 'roster' && sub === '_migrate' ? [{ key: 'roster/_migrate', label: '미등록 인원 정리', href: '#/pjt/roster/_migrate' }] : []) });
   const current = act ? 's/' + subKey : activeKey === 'roster' ? (sub === '_manday' || sub === '_migrate' ? 'roster/' + sub : 'roster') : activeKey === 'ended' ? 'ended' : 'home';
   return { label: def.title + ' 메뉴', title: (def.icon ? def.icon + ' ' : '') + def.title, current, sections };
 }

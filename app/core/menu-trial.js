@@ -1,4 +1,4 @@
-import { groupPlanItems } from '../shared/plan-menu.js?v=20261224d';
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261224e';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');
@@ -71,7 +71,10 @@ export function menuTrial(app) {
     toggle.setAttribute('aria-expanded',String(!panel.hidden));
     const current = source?.querySelector('[aria-current="page"]');
     const group = source && planMenu()?.find(g => g.items.some(([,a])=>a===current));
-    const caption = group && group.label !== current.textContent
+    // PJT 는 프로젝트마다 화면 이름이 같으므로 어느 프로젝트인지 함께 보여 준다(다른 프로젝트에 입력하는 실수 방지).
+    const project = current?.closest('.jh-sidenav__sec')?.querySelector('.jh-sidenav__head[data-kind=project]')?.textContent;
+    const caption = project ? project + ' › ' + current.textContent
+      : group && group.label !== current.textContent
       ? group.label + ' › ' + current.textContent
       : current?.textContent;
     toggle.textContent = (caption || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');

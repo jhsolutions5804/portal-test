@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261224d';
-import { docFileName } from '../../shared/doc-filename.js?v=20261224d';
-import { hasMoney, hasPersonal } from '../../shared/text-guard.js?v=20261224d';
-import { ckRowsFrom, ckCheck, ckDirty, CK_MAX } from './closeout.js?v=20261224d';
+import { esc } from '../../core/ui.js?v=20261224e';
+import { docFileName } from '../../shared/doc-filename.js?v=20261224e';
+import { hasMoney, hasPersonal } from '../../shared/text-guard.js?v=20261224e';
+import { ckRowsFrom, ckCheck, ckDirty, CK_MAX } from './closeout.js?v=20261224e';
 /* PJT 월간 보고서 탭 화면(문자열) — 설계 docs/monthly-report-design.md r1. 현장 층(금액 없음). 계산은 서버(monthlyReportAct)가 했고, 이 파일은 **받은 결과를 그리기만** 한다.
  * st = { proj, label, loading, error, months:[{ym,version,partial,yieldStatus,…}], ym, report|null, canEdit, busy, msg, notesDraft:{remarks,nextPlan}, today } */
 const n = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -35,7 +35,7 @@ const card = (title, body, note) => '<section class="jh-card"><div class="jh-pan
 export function closeoutHtml(c) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return '<div class="jh-empty">이 보고서는 마감 체크리스트가 생기기 전에 만들어졌습니다. "다시 만들기"를 누르면 포함됩니다.</div>';
   const items = (Array.isArray(c.items) ? c.items : []).filter((x) => x && typeof x === 'object' && !Array.isArray(x) && typeof x.name === 'string' && x.name.trim()); const total = Number.isInteger(c.total) && c.total > 0 ? c.total : 0;
-  if (!total || !items.length) return '<div class="jh-empty">이 프로젝트에는 마감 체크리스트가 없습니다(PJT 권한자·관리자가 월간 보고서 탭에서 항목을 만듭니다).</div>';
+  if (!total || !items.length) return '<div class="jh-empty">이 프로젝트에는 마감 체크리스트가 없습니다(PJT 권한자·관리자가 현장 월간 보고서 탭에서 항목을 만듭니다).</div>';
   const done = n(c.done), rate = typeof c.rate === 'number' && isFinite(c.rate) ? pct(c.rate) : '—'; const li = items.map((x) => { const d = x.done === true; return '<li data-done="' + (d ? 'true' : 'false') + '">' + (d ? '✓ ' : '☐ ') + '<strong>' + esc(x.name) + '</strong> <span class="jh-field__hint">' + (d ? '완료' + (x.doneDate ? ' ' + esc(md(x.doneDate)) : '') : '미완료') + (x.assignee ? ' · ' + esc(x.assignee) : '') + '</span>' + (x.memo ? ' <span class="jh-field__hint">— ' + esc(x.memo) + '</span>' : '') + '</li>'; }).join('');
   return '<div class="jh-pjt__mrgrid">' + tile('마감 완성도', fmt(done) + ' / ' + fmt(total) + '항목', rate + ' (완료 ÷ 전체, 그 달 말 기준)', '') + tile('이번 달 완료', signed(c.doneThisMonth) + '항목', '그 달에 완료일이 있는 항목', n(c.doneThisMonth) > 0 ? 'ok' : '') + '</div><ul class="jh-pjt__mrlist jh-pjt__cklist">' + li + '</ul>';
 }
@@ -93,8 +93,8 @@ function closeoutEditHtml(st) {
 }
 /** 탭 전체 */
 export function monthlyHtml(st) {
-  if (!st.proj) return '<div class="jh-pjt"><div class="jh-alert" data-tone="warn" role="status">이 프로젝트를 열 수 없습니다. 위 메뉴에서 프로젝트를 고른 뒤 "월간 보고서" 탭을 여세요(참여자로 지정된 프로젝트만 열립니다).</div></div>';
-  const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label || '') + '</span><span class="jh-field__hint">월간 보고서</span></div>';
+  if (!st.proj) return '<div class="jh-pjt"><div class="jh-alert" data-tone="warn" role="status">이 프로젝트를 열 수 없습니다. 위 메뉴에서 프로젝트를 고른 뒤 "현장 월간 보고서" 탭을 여세요(참여자로 지정된 프로젝트만 열립니다).</div></div>';
+  const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label || '') + '</span><span class="jh-field__hint">현장 월간 보고서</span></div>';
   if (st.error && !st.months) return '<div class="jh-pjt">' + head + '<div class="jh-alert" data-tone="danger" role="alert">' + esc(st.error) + '</div></div>';
   if (st.loading && !st.months) return '<div class="jh-pjt" aria-busy="true">' + head + '<div class="jh-skeleton" style="height:var(--u-220)"></div></div>';
   const made = st.months || [], opts = monthOptions(st.today, made), cur = made.find((x) => x.ym === st.ym), rep = st.report;

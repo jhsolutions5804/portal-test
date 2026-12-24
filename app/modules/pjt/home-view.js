@@ -1,8 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261224d';
-import { holidayName } from '../../shared/holidays.js?v=20261224d';
-import { itemsForKey, rangeText, TAG_COLOR, TAG_LABEL, dowOf, dotsFor, monthGrid } from './schedule.js?v=20261224d';
-import { dday, infoRows, statusLabel } from './home.js?v=20261224d';
-import { dateText } from './report.js?v=20261224d';
+import { esc } from '../../core/ui.js?v=20261224e';
+import { holidayName } from '../../shared/holidays.js?v=20261224e';
+import { itemsForKey, rangeText, TAG_COLOR, TAG_LABEL, dowOf, dotsFor, monthGrid } from './schedule.js?v=20261224e';
+import { dday, infoRows, statusLabel } from './home.js?v=20261224e';
+import { dateText } from './report.js?v=20261224e';
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
 const link = (st, sub, label, cls) => '<a class="' + (cls || 'jh-btn') + '" ' + (cls ? '' : 'data-variant="secondary" ') + 'href="#/pjt/' + encodeURIComponent(st.proj) + '/' + sub + '">' + label + '</a>';
@@ -11,7 +11,7 @@ const offKind = (k) => (holidayName(k) || dowOf(k) === 0 ? 'red' : dowOf(k) === 
 /** 프로젝트 홈: 왼쪽 월 캘린더, 오른쪽에 캘린더에서 고른 날짜의 일정(그 아래 공사일보·기본정보). 요약 카드·바로가기는 없다 — 화면 이동은 사이드 메뉴. 모든 프로젝트 같은 형식 */
 export function homeHtml(st) {
   if (!st.proj) return '<div class="jh-pjt"><div class="jh-alert" data-tone="warn" role="status">이 프로젝트를 열 수 없습니다. 위 메뉴에서 프로젝트를 고르세요(참여자로 지정된 프로젝트만 열립니다).</div></div>';
-  const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label) + '</span><span class="jh-pjt__chip" data-tone="' + (st.doc && st.doc.status === 'ended' ? 'gray' : 'blue') + '">' + statusLabel(st.doc) + '</span><span class="jh-field__hint">프로젝트 홈</span></div>';
+  const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label) + '</span><span class="jh-pjt__chip" data-tone="' + (st.doc && st.doc.status === 'ended' ? 'gray' : 'blue') + '">' + statusLabel(st.doc) + '</span><span class="jh-field__hint">홈</span></div>';
   if (!st.ready) return '<div class="jh-pjt">' + head + '<div class="jh-empty">불러오는 중...</div></div>';
   const unit = st.unit || '대'; const { y, m } = st.month;
   const nav = '<div class="jh-pjt__bar"><span class="jh-pjt__datenav"><button type="button" class="jh-btn" data-variant="ghost" data-hm-nav="-1" aria-label="이전 달">‹</button><strong>' + y + '년 ' + (m + 1) + '월</strong><button type="button" class="jh-btn" data-variant="ghost" data-hm-nav="1" aria-label="다음 달">›</button><button type="button" class="jh-btn" data-variant="secondary" data-hm-nav="today">오늘</button></span></div>';
