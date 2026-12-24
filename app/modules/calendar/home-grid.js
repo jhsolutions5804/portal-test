@@ -1,4 +1,4 @@
-import { addDays, dateKey } from './logic.js?v=20261224m';
+import { addDays, dateKey } from './logic.js?v=20261224n';
 
 // Keep the displayed Sunday independent of the selected day in week two.
 export function fortnight(key) {

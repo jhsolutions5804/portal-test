@@ -1,7 +1,7 @@
 /* PJT 공사일보 — 순수 규칙(화면·네트워크 없이 시험 가능). 모든 프로젝트 같은 양식: 작성자·근무시간·금일 작업·명일 예정·투입 인원·1인당 공수·사용 장비·특이사항.
  * 저장(동결): 날짜 키 문서 하나(어댑터 P.reports/<날짜>), 모든 프로젝트 같은 형식(fmt 2).
  * 옛 형식 문서(구포털 일보의 today·count·remarks 필드)는 읽을 때 새 양식으로 환산해 보여 주고(옛 양식 표시), 고쳐 저장하면 새 형식으로 바뀐다 — 문서의 나이에 따른 처리이며 프로젝트 종류와 무관하다. */
-import { halfwidthDeep } from '../../shared/text-fix.js?v=20261224m';
+import { halfwidthDeep } from '../../shared/text-fix.js?v=20261224n';
 export const REPORT_FMT = 2;
 /** 근무시간 구분(대표님 지정 2026-10-14): 고르면 시작·종료 시간이 채워지고, 그 뒤 시·분을 직접 고칠 수 있다. 시간이 구분과 정확히 맞으면 구분 이름이 표시되고, 고쳐서 맞지 않으면 시간만 남는다 */
 export const WORK_SHIFTS = [{ name: '주간', from: '07:00', to: '17:00' }, { name: '조출', from: '05:00', to: '07:00' }, { name: '연장', from: '17:00', to: '19:00' }, { name: '야간', from: '19:00', to: '21:00' }, { name: '조출주간', from: '05:00', to: '17:00' }, { name: '주간연장', from: '07:00', to: '19:00' }, { name: '철야', from: '19:00', to: '05:00' }, { name: '주간OT', from: '07:00', to: '17:00', extra: '점심 근무' }];   // 주간OT = 주간과 같은 07~17시지만 점심시간(11~13시)에도 일함(15:00까지 1공수·17:00까지 1.5공수) — 시간이 같아 이름은 저장해 둔 구분(shift)으로 가림
@@ -88,13 +88,20 @@ export function autoContent(structure, newByGroup) {
   return lines.join('\n');
 }
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** 인쇄·미리보기용 문서(A4 표): 현장명·작성일자·작성자·(근무시간)·금일 작업·명일 예정·투입 인원·공수·사용 장비·특이사항 */
+const LOGO = new URL('../../theme/assets/jh-brand.svg', import.meta.url).href;   // 회사 로고(글자도 도형이라 크게 인쇄해도 또렷하다)
+/** 보기·미리보기·인쇄가 함께 쓰는 문서(A4 한 장, 대표님 2026-12-24 "회사 로고·보기 좋은 양식"): 로고 | 제목·날짜 → 기본 사항 두 칸씩 → 금일 작업 → 명일 예정 | 특이사항 → 수정자.
+ *  모양은 pjt.css 의 .jh-rdoc. 현장명·발주처·근무시간·수정자는 값이 있을 때만 나온다 */
 export function docHtml(m, ctx) {
-  const c = ctx || {}; const td = 'style="border:1px solid #ccc;padding:8px 12px;white-space:pre-wrap"', th = 'style="border:1px solid #ccc;padding:8px 12px;background:#f5f5f5;width:110px;text-align:left"'; const row = (k, v) => '<tr><th ' + th + '>' + k + '</th><td ' + td + '>' + (esc(v) || '—') + '</td></tr>';
-  const people = m.headcount || m.headcount === 0 ? m.headcount + '명' + (m.manday ? ' × ' + r1(m.manday).toFixed(1) + '공수 = 합계 ' + r1((parseInt(m.headcount, 10) || 0) * m.manday).toFixed(1) : '') : '—';   // 합계는 항상 인원 × 1인당 공수(저장하는 값과 같음)
-  return '<div style="text-align:center;margin-bottom:20px"><h2 style="font-size:22px;font-weight:700;letter-spacing:4px">공 사 일 보</h2><p style="font-size:12px;color:#555;margin-top:4px">' + esc(c.site || '') + (c.client ? ' · ' + esc(c.client) : '') + '</p></div>'
-    + '<table style="width:100%;border-collapse:collapse;font-size:13px">' + row('현장명', c.site) + row('작성일자', c.dateKey ? dateText(c.dateKey) : '') + row('작성자', m.author) + (m.checkIn || m.checkOut ? row('근무시간', (shiftOf(m.checkIn, m.checkOut, m.shift) ? shiftOf(m.checkIn, m.checkOut, m.shift) + ' (' : '') + (m.checkIn || '—') + ' ~ ' + (m.checkOut || '—') + (shiftOf(m.checkIn, m.checkOut, m.shift) ? ')' : '')) : '')
-    + row('금일 작업', m.content) + row('명일 예정', m.tomorrow) + '<tr><th ' + th + '>투입 인원 · 공수</th><td ' + td + '>' + esc(people) + '</td></tr>' + row('사용 장비', m.equipText || equipList(m).join(', ')) + row('특이사항', m.note) + ((m.editors || []).length ? row('수정자', m.editors.map((e) => e.by + (e.at ? ' (' + fmtAt(e.at) + ')' : '')).join(', ')) : '') + '</table>';
+  const c = ctx || {}; const val = (v) => esc(String(v == null ? '' : v).trim()) || '—';
+  const people = m.headcount || m.headcount === 0 ? m.headcount + '명' + (m.manday ? ' × ' + r1(m.manday).toFixed(1) + '공수 = 합계 ' + r1((parseInt(m.headcount, 10) || 0) * m.manday).toFixed(1) : '') : '';   // 합계는 항상 인원 × 1인당 공수(저장하는 값과 같음)
+  const sh = shiftOf(m.checkIn, m.checkOut, m.shift); const time = m.checkIn || m.checkOut ? (sh ? sh + ' (' : '') + (m.checkIn || '—') + ' ~ ' + (m.checkOut || '—') + (sh ? ')' : '') : '';
+  const facts = [['프로젝트', c.site, 1], ['현장명', c.place], ['발주처', c.client], ['작성자', m.author, 1], ['근무시간', time], ['투입 인원 · 공수', people, 1], ['사용 장비', m.equipText || equipList(m).join(', '), 1]].filter((x) => x[2] || String(x[1] || '').trim());
+  const text = (t) => (String(t || '').trim() ? String(t).trim().split('\n').map((l) => { const h = l.match(/^\s*(\[[^\]]+\])(.*)$/); return h ? '<b>' + esc(h[1]) + '</b>' + esc(h[2]) : esc(l); }).join('\n') : '—');   // "[3F …]" 처럼 섹터로 시작하는 줄은 섹터 이름을 굵게
+  const box = (k, title, t) => '<section class="jh-rdoc__box" data-k="' + k + '"><h3>' + title + '</h3><div class="jh-rdoc__text">' + text(t) + '</div></section>';
+  return '<article class="jh-rdoc"><div class="jh-rdoc__sheet"><header class="jh-rdoc__head"><img class="jh-rdoc__logo" src="' + esc(LOGO) + '" alt="JH SOLUTIONS"><div><h2>공 사 일 보</h2><p>' + (c.dateKey ? esc(dateText(c.dateKey)) : '—') + '</p></div></header>'
+    + '<div class="jh-rdoc__facts">' + facts.map(([k, v]) => '<div><span>' + k + '</span><strong>' + val(v) + '</strong></div>').join('') + '</div>'
+    + box('work', '금일 작업', m.content) + '<div class="jh-rdoc__pair">' + box('next', '명일 예정', m.tomorrow) + box('note', '특이사항', m.note) + '</div>'
+    + ((m.editors || []).length ? '<p class="jh-rdoc__foot">수정자 ' + esc(m.editors.map((e) => e.by + (e.at ? ' (' + fmtAt(e.at) + ')' : '')).join(', ')) + '</p>' : '') + '</div></article>';
 }
 /** 일보 파일 이름(인쇄 제목): 20260902_<프로젝트>_공사일보 */
 export const docTitle = (dateKey, site) => dateKey.replace(/-/g, '') + (site ? '_' + String(site).replace(/\s+/g, '') : '') + '_공사일보';

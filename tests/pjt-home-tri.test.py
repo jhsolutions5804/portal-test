@@ -36,6 +36,7 @@ def run():
         # 일보를 쓰는 중에 일정도 등록
         pg.locator('[data-sc-new]').click(); pg.locator('[data-sc-f=text]').fill('가상 회의'); g = pg.evaluate('() => { const p = document.querySelector(".pp-day:not(.pp-side) .jh-pjt__sform .jh-pjt__pad"); return [p.scrollHeight - p.clientHeight, p.scrollWidth - p.clientWidth]; }'); shot(pg, 'tri-form'); pg.locator('[data-sc-act=save]').click(); pg.wait_for_timeout(350); ok(g[0] <= 1 and g[1] <= 0 and '가상 회의' in sch(pg) and pg.locator(W).input_value() == '가상 작업 기록', '★ 일보를 쓰는 중에 일정을 등록해도 둘 다 남는다(등록 칸은 스크롤 없이)', g)
         n = pg.locator('.pp-mark').count(); pg.locator('[data-rp-shiftsel]').select_option(index=1); pg.locator('.pp-side [data-rp-equip]').first.click(); pg.locator('[data-rp-act=save]').click(); pg.wait_for_timeout(500); sv = pg.evaluate('window.__saved.filter((x) => /\\/reports$/.test(x.col))'); ok(len(sv) == 1 and sv[0]['id'] == TODAY and sv[0]['v']['content'] == '가상 작업 기록' and pg.locator('.pp-mark').count() == n + 1 and pg.locator('.pp-side .jh-pjt__paper').is_visible(), '★ 저장: 그날 문서 하나만 저장되고 달력에 표시가 생긴다', [len(sv), n])
+        pg.evaluate('() => { window.print = () => { const i = document.querySelector("#pjt-print-area .jh-rdoc__logo"); window.__logo = [i.complete, i.naturalWidth > 0, document.querySelectorAll("#pjt-print-area .jh-rdoc__box").length]; }; }'); pg.locator('[data-rp-act=print]').click(); pg.wait_for_function('window.__logo'); g = [pg.evaluate('window.__logo'), pg.evaluate('(() => { const i = document.querySelector(".pp-side .jh-rdoc__logo"), d = document.querySelector(".pp-side .jh-pjt__paper"); return [i.naturalWidth > 0, d.scrollWidth - d.clientWidth]; })()')]; ok(g == [[True, True, 3], [True, 0]], '★ 공사일보에 회사 로고가 보이고, 로고가 다 읽힌 뒤에 인쇄된다', g)
         # 다른 날짜의 일정으로 등록하면 세 칸이 그 날짜로
         pg.locator('[data-sc-new]').click(); pg.locator('[data-sc-f=text]').fill('가상 점검'); pg.locator('[data-sc-f=sdate]').fill(D(1)); pg.locator('[data-sc-f=edate]').fill(D(1)); pg.locator('[data-sc-act=save]').click(); pg.wait_for_timeout(600); ok(both(pg, D(1)) and '가상 점검' in sch(pg), '★ 다른 날짜로 일정을 등록하면 세 칸이 함께 그 날짜로 간다', [sel(pg), rep(pg), sch(pg)[:60]])
         # 일보 목록: 오른쪽 일보 칸만 목록으로 바뀌고 달력·일정은 그대로
@@ -48,6 +49,6 @@ def run():
         pg = fresh(HOME, me=GUEST); day(pg, D(-2)); ok(pg.locator('.pp-side .jh-pjt__paper').is_visible() and pg.locator('.pp-home :is([data-sc-new], [data-sc-edit], [data-rp-act=edit], [data-rp-act=save])').count() == 0, '★ 조회만 하는 사람은 일정·일보를 볼 수만 있다'); day(pg, D(1)); shot(pg, 'tri-guest'); ok(pg.locator('.pp-side [data-rp-act=save]').count() == 0, '일보가 없는 날에도 저장 버튼이 없다', pg.locator('.pp-side').text_content()[:200]); pg.close()
         ok(not errs, '화면 오류 없음', errs); b.close()
 run()
-pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 28
+pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 29
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건 < ' + str(FLOOR) + ')')
 print('\n' + ('실패 ' + str(fail_n) + '건 / 통과 ' + str(pass_n) if fail_n else '전부 통과 (' + str(pass_n) + '건)')); sys.exit(1 if fail_n else 0)

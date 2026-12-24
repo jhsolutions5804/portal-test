@@ -837,3 +837,36 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
   & .pp-open { padding: 0; min-height: 0; display: flex; flex-direction: column; }
   & .pp-open > .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } & .pp-open .jh-panel__head { display: flex; flex: none; padding: var(--sp-3); } & .pp-open .jh-panel__head .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; } & .pp-open .jh-plan__pad { flex: 1 1 0; min-height: 0; align-content: start; padding: var(--sp-3); overflow: auto; scrollbar-width: thin; }
 }
+/* 공사일보 문서(보기·미리보기·인쇄 공통). 종이이므로 어느 테마에서도 흰 바탕에 로고의 파란색을 쓴다 */
+.jh-rdoc { container: rdoc / inline-size; color: #1a2433; font-size: .875rem; line-height: 1.55; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  & h2, & h3, & p { margin: 0; }
+  & .jh-rdoc__sheet { display: grid; gap: .9rem; }
+  & .jh-rdoc__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: .15rem solid #1b5ea4; }
+  & .jh-rdoc__logo { display: block; height: 3.4rem; width: auto; flex: none; }
+  & .jh-rdoc__head > div { text-align: right; white-space: nowrap; }
+  & .jh-rdoc__head h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; color: #12315c; }
+  & .jh-rdoc__head p { font-size: .9rem; font-weight: 600; color: #4a5a70; }
+  & .jh-rdoc__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #c9d4e3; border-left: 1px solid #c9d4e3; }
+  & .jh-rdoc__facts > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); border-right: 1px solid #c9d4e3; border-bottom: 1px solid #c9d4e3; }
+  & .jh-rdoc__facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  & .jh-rdoc__facts span { padding: .45rem .6rem; background: #eef3fa; color: #38506f; font-size: .8rem; font-weight: 700; white-space: nowrap; display: flex; align-items: center; }
+  & .jh-rdoc__facts strong { padding: .45rem .6rem; font-weight: 600; overflow-wrap: anywhere; align-self: center; }
+  & .jh-rdoc__box { border: 1px solid #c9d4e3; min-width: 0; }
+  & .jh-rdoc__box h3 { padding: .4rem .7rem; background: #eef3fa; border-bottom: 1px solid #c9d4e3; border-left: .25rem solid #1b5ea4; color: #12315c; font-size: .875rem; font-weight: 700; break-after: avoid; }
+  & .jh-rdoc__text { padding: .7rem .8rem; min-height: 5rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+  & [data-k="work"] .jh-rdoc__text { min-height: 9rem; }
+  & .jh-rdoc__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  & .jh-rdoc__foot { font-size: .78rem; color: #5a6a80; text-align: right; }
+  @container rdoc (max-width: 40rem) { & .jh-rdoc__facts > div { grid-template-columns: 5.2rem minmax(0, 1fr); } & .jh-rdoc__facts span { padding-inline: .45rem; font-size: .75rem; white-space: normal; word-break: keep-all; line-height: 1.3; } & .jh-rdoc__facts strong { padding-inline: .5rem; font-size: .8125rem; letter-spacing: -.02em; } & .jh-rdoc__logo { height: 2.7rem; } & .jh-rdoc__head h2 { font-size: 1.2rem; } }
+  @container rdoc (max-width: 26rem) { & .jh-rdoc__facts, & .jh-rdoc__pair { grid-template-columns: minmax(0, 1fr); } & .jh-rdoc__logo { height: 2.1rem; } & .jh-rdoc__head h2 { font-size: 1.05rem; } }
+}
+@media print {
+  .jh-rdoc { font-size: 10.5pt;
+    & .jh-rdoc__sheet { gap: 5mm; } & .jh-rdoc__logo { height: 17mm; } & .jh-rdoc__head { padding-bottom: 4mm; } & .jh-rdoc__head h2 { font-size: 21pt; } & .jh-rdoc__head p { font-size: 11.5pt; }
+    & .jh-rdoc__facts > div { grid-template-columns: 30mm minmax(0, 1fr); break-inside: avoid; } & .jh-rdoc__facts span { font-size: 9.5pt; padding: 2.2mm 3mm; } & .jh-rdoc__facts strong { padding: 2.2mm 3mm; }
+    & .jh-rdoc__box h3 { font-size: 11pt; padding: 2mm 3mm; } & .jh-rdoc__text { padding: 3mm 4mm; min-height: 54mm; } & [data-k="work"] .jh-rdoc__text { min-height: 100mm; }
+  }
+}
+/* 프로젝트 홈 오른쪽 칸(PC)에서는 문서가 한눈에 들어오게 조금 촘촘히 */
+.pp-side { & .jh-pjt__paper { padding: var(--sp-2) 0 0; } & .jh-pjt__paper + .jh-field__hint { display: none; } & .jh-rdoc__sheet { gap: .7rem; } & .jh-rdoc__text { min-height: 4.5rem; } & [data-k="work"] .jh-rdoc__text { min-height: 7rem; } }
+@media (max-height: 800px) { .pp-side { & .jh-rdoc__sheet { gap: .45rem; } & .jh-rdoc__head { padding-bottom: .3rem; } & .jh-rdoc__logo { height: 2.2rem; } & .jh-rdoc__head h2 { font-size: 1.05rem; } & .jh-rdoc__facts :is(span, strong) { padding-block: .2rem; } & .jh-rdoc__box h3 { padding-block: .2rem; } & .jh-rdoc__text { min-height: 2.6rem; padding: .35rem .6rem; line-height: 1.5; } & [data-k="work"] .jh-rdoc__text { min-height: 4.5rem; } } }
