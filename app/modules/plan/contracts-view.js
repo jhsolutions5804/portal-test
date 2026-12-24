@@ -1,7 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261224a';
-import { pageTableHtml } from '../../shared/pager.js?v=20261224a';
-import { won, card, chip, fld, selectHtml } from './ui.js?v=20261224a';
-import { CONTRACT_STATUS, KIND_LABEL, contractTotals, periodDays, contractChecklist, checklistSummary, contractStatusTone } from './contracts.js?v=20261224a';
+import { esc } from '../../core/ui.js?v=20261224b';
+import { pageTableHtml } from '../../shared/pager.js?v=20261224b';
+import { won, card, chip, fld, selectHtml } from './ui.js?v=20261224b';
+import { isVendorCompany, isOwnCompany, keepSelected } from './logic.js?v=20261224b';
+import { CONTRACT_STATUS, KIND_LABEL, contractTotals, periodDays, contractChecklist, checklistSummary, contractStatusTone } from './contracts.js?v=20261224b';
 const NOTICE = '<div class="jh-alert" data-tone="warn" role="status">하도급 서면 발급을 돕는 <strong>초안 도구</strong>입니다. 점검표는 「하도급거래 공정화에 관한 법률」 제3조·시행령 제3조(2026-08 개정판)의 기재사항을 기준으로 입력 누락을 알려 줄 뿐이며, 이 계약에 하도급법·건설산업기본법이 적용되는지(업종·원사업자와 수급사업자의 규모)와 최종 문안은 <strong>법무 확인</strong>이 필요합니다.</div>';
 const ST = { ok: ['갖춤', 'green'], missing: ['누락', 'red'], check: ['확인', 'amber'], info: ['안내', 'gray'] };
 const money = (n) => Number(Math.round(n) || 0).toLocaleString('ko-KR');
@@ -9,7 +10,7 @@ const pcode = (st, id) => { const p = st.projects.find((x) => x.id === id); retu
 /** 목록: 협력사·상태 필터, 계약마다 번호·구분·협력사·프로젝트·대금·기간·상태·법정 항목 누락 수 */
 function contractsListHtml_list(st) {
   const all = st.contracts; const list = all.filter((k) => (!st.filter.partner || k.partnerId === st.filter.partner) && (!st.filter.status || k.status === st.filter.status));
-  const partners = st.companies.filter((c) => c.roleVendor);
+  const partners = st.companies.filter((c) => isVendorCompany(c) || all.some((k) => k.partnerId === c.id));
   const filters = '<div class="jh-plan__filters2">' + selectHtml('data-ct-filter="partner"', st.filter.partner, [['', '협력사 전체']].concat(partners.map((c) => [c.id, c.company]))) + selectHtml('data-ct-filter="status"', st.filter.status, [['', '상태 전체']].concat(Object.keys(CONTRACT_STATUS).map((k) => [k, CONTRACT_STATUS[k]]))) + '</div>';
   const rows = list.map((k) => { const t = contractTotals(k); const sm = checklistSummary(contractChecklist(k, st.today)); const d = periodDays(k);
     return '<tr data-ct-open="' + esc(k.id) + '" tabindex="0" role="button"><td>' + esc(k.no || '-') + '</td><td>' + chip(KIND_LABEL[k.kind] || '', k.kind === 'change' ? 'amber' : 'blue') + '</td><td>' + esc(k.partnerName || '') + '</td><td>' + esc(pcode(st, k.pjtId)) + '</td><td>' + esc(k.title || '') + '</td><td class="jh-plan__num">' + won(t.total) + '</td><td>' + esc(k.startDate ? k.startDate + ' ~ ' + (k.endDate || '') : '-') + (d ? ' <span class="jh-field__hint">(' + d + '일)</span>' : '') + '</td><td>' + chip(CONTRACT_STATUS[k.status] || k.status, contractStatusTone(k.status)) + '</td><td>' + (k.status === 'void' ? '' : (sm.missing ? chip('누락 ' + sm.missing, 'red') : chip('이상 없음', 'green'))) + '</td></tr>'; }).join('');
@@ -21,8 +22,8 @@ const ta = (key, v, rows, ph) => '<textarea class="jh-input" rows="' + (rows || 
 const inp = (key, v, type, ph) => '<input class="jh-input" type="' + (type || 'text') + '" data-cf="' + key + '" value="' + fv(v) + '" placeholder="' + esc(ph || '') + '">';
 /** 작성·수정 폼: 법정 기재사항 순서(위탁 내용 → 시기·장소 → 검사 → 대금 → 원재료 → 조정 → 하자 → 특약) */
 export function contractFormHtml(st) {
-  const f = st.form; const t = contractTotals(f); const partners = st.companies.filter((c) => c.roleVendor); const issuers = st.companies.filter((c) => c.roleSupplier);
-  const basic = '<div class="jh-plan__pad"><div class="jh-plan__grid">' + fld('수급사업자 (협력사)', selectHtml('data-cf="partnerId"', f.partnerId, [['', '— 협력사 선택 —']].concat(partners.map((c) => [c.id, c.company])))) + fld('원사업자 (우리 · 발행처)', selectHtml('data-cf="issuerId"', f.issuerId, [['', '— 발행처 선택 —']].concat(issuers.map((c) => [c.id, c.company])))) + '</div>'
+  const f = st.form; const t = contractTotals(f); const partners = keepSelected(st.companies.filter(isVendorCompany), f.partnerId, st.companies); const issuers = keepSelected(st.companies.filter(isOwnCompany), f.issuerId, st.companies);
+  const basic = '<div class="jh-plan__pad"><div class="jh-plan__grid">' + fld('수급사업자 (협력사)', selectHtml('data-cf="partnerId"', f.partnerId, [['', '— 협력사 선택 —']].concat(partners.map((c) => [c.id, c.company])))) + fld('원사업자 (우리 회사)', selectHtml('data-cf="issuerId"', f.issuerId, [['', '— 우리 회사 선택 —']].concat(issuers.map((c) => [c.id, c.company])))) + '</div>'
     + '<div class="jh-plan__grid">' + fld('계약명', inp('title', f.title)) + fld('프로젝트', selectHtml('data-cf="pjtId"', f.pjtId, [['', '— 선택 안 함 —']].concat(st.projects.map((p) => [p.id, p.code + ' ' + (p.name || '')])))) + '</div>'
     + '<div class="jh-plan__grid">' + fld('위탁일', inp('consignDate', f.consignDate, 'date')) + fld('공사 장소', inp('site', f.site)) + '</div>' + fld('위탁 내용 (공사 내용·범위)', ta('scope', f.scope, 4, '예: FAB동 3F FIZ FCU 39대 설치 및 배관 연결')) + '</div>';
   const when = '<div class="jh-plan__pad"><div class="jh-plan__grid">' + fld('착공일', inp('startDate', f.startDate, 'date')) + fld('준공일', inp('endDate', f.endDate, 'date')) + '</div>' + fld('납품·인도 시기·장소', ta('delivery', f.delivery, 2, '예: 준공일에 현장에서 인도')) + fld('검사의 방법 및 시기', ta('inspection', f.inspection, 2, '예: 설치 완료 후 7일 이내 갑이 검사')) + '</div>';

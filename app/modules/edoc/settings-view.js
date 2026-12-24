@@ -1,5 +1,5 @@
-import { esc } from '../../core/ui.js?v=20261224a';
-import { GUIDE_TYPES, LIMITS, canEditPolicy, candidates, personLabel, guideNotes, isDirty, TEAMLEAD_TYPES} from './settings-logic.js?v=20261224a';
+import { esc } from '../../core/ui.js?v=20261224b';
+import { GUIDE_TYPES, LIMITS, canEditPolicy, candidates, personLabel, guideNotes, isDirty, TEAMLEAD_TYPES} from './settings-logic.js?v=20261224b';
 
 const itemHtml = (state, scope, uid, idx, len, opts) => {
   const o = opts || {};

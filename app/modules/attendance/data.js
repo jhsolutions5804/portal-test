@@ -1,7 +1,7 @@
-import { db, collection, doc, getDocs, query, where, setDoc, updateDoc, serverTimestamp } from '../../core/firebase.js?v=20261224a';
-import { recordOf, sortRows } from './logic.js?v=20261224a';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261224a';
-import { breakFor } from '../../shared/worktime.js?v=20261224a';
+import { db, collection, doc, getDocs, query, where, setDoc, updateDoc, serverTimestamp } from '../../core/firebase.js?v=20261224b';
+import { recordOf, sortRows } from './logic.js?v=20261224b';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261224b';
+import { breakFor } from '../../shared/worktime.js?v=20261224b';
 
 const COL = 'worker_attendance_log';
 export const recId = (workerId, date) => workerId + '_' + date;

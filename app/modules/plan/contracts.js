@@ -31,7 +31,7 @@ export function periodDays(c) { return DATE.test(c.startDate || '') && DATE.test
 export function contractTotals(c) { const supply = T(c.supply); const vat = c.vatOverride != null ? T(c.vatOverride) : Math.round(supply * 0.1); return { supply, vat, total: supply + vat }; }
 /** 저장 전 입력 검사(작성 중 문서는 법정 사항이 비어 있어도 저장 가능) */
 export function validateContract(c) {
-  const errors = []; if (!c.partnerId) errors.push('수급사업자(협력사)를 선택하세요.'); if (!c.issuerId) errors.push('원사업자(발행처)를 선택하세요.'); if (!String(c.title || '').trim()) errors.push('계약명을 입력하세요.');
+  const errors = []; if (!c.partnerId) errors.push('수급사업자(협력사)를 선택하세요.'); if (!c.issuerId) errors.push('원사업자(우리 회사)를 선택하세요.'); if (!String(c.title || '').trim()) errors.push('계약명을 입력하세요.');
   ['consignDate', 'startDate', 'endDate', 'issuerSignedDate', 'partnerSignedDate', 'issuedDate'].forEach((k) => { if (c[k] && !DATE.test(c[k])) errors.push('날짜 형식이 올바르지 않습니다(' + k + ').'); });
   if (c.startDate && c.endDate && DATE.test(c.startDate) && DATE.test(c.endDate) && c.endDate < c.startDate) errors.push('준공일이 착공일보다 빠릅니다.');
   if (!(T(c.supply) >= 0)) errors.push('하도급대금(공급가액)은 0 이상의 숫자여야 합니다.'); if (c.vatOverride != null && !(T(c.vatOverride) >= 0)) errors.push('부가세는 0 이상의 숫자여야 합니다.');

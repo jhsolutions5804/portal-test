@@ -1,9 +1,9 @@
 /* 영업기획 정산서 발행 — 순수 규칙(화면·네트워크 없이 시험 가능). 구포털 기획(gihoek)의 발행 계산을 그대로 옮겼다.
  * 방식: 직접 입력(manual), 수량 정산(qty), 공수 연동(manday, 지급예정서), 공정 연동(progress, 청구서) — 구포털의 정산서 발행 4방식을 모두 옮겼다.
  * 번호: yymm + 세 자리, 청구서·지급예정서 따로 센다(구포털은 "개수 + 1" 이라 삭제 뒤 같은 번호가 다시 나올 수 있어 "가장 큰 번호 + 1" 로 한다 — 빈 번호가 없으면 결과는 같다). */
-import { itemAmt, getLinkPjt } from './projects.js?v=20261224a';
-import { setProgressOverrides, getProgProfile, isTrackable, zoneGuess, calcProgressRow, toggleProgressEst, setProgressZone, toggleProgressDeposit, setProgressBill, applyProgress, progressLine, accumulateDays } from './progress.js?v=20261224a';
-import { num, blankItem, itemSetQty, itemSetPrice, itemSetAmount, partySnap, suppliers, clients, DEFAULT_ISSUER } from './estimates.js?v=20261224a';
+import { itemAmt, getLinkPjt } from './projects.js?v=20261224b';
+import { setProgressOverrides, getProgProfile, isTrackable, zoneGuess, calcProgressRow, toggleProgressEst, setProgressZone, toggleProgressDeposit, setProgressBill, applyProgress, progressLine, accumulateDays } from './progress.js?v=20261224b';
+import { num, blankItem, itemSetQty, itemSetPrice, itemSetAmount, partySnap, suppliers, clients, defaultIssuerId, SALES_ISSUER, DEFAULT_ISSUER } from './estimates.js?v=20261224b';
 export { num, blankItem, itemSetQty, itemSetPrice, itemSetAmount, suppliers, clients, setProgressOverrides, getProgProfile, isTrackable, zoneGuess, calcProgressRow, toggleProgressEst, setProgressZone, toggleProgressDeposit, setProgressBill, applyProgress };
 export const SUPPORTED = { invoice: ['progress', 'manual', 'qty'], payment: ['manday', 'manual', 'qty'] };   // 새 화면에서 계산하는 방식
 export const METHOD_OPTIONS = { invoice: [['progress', '공정 연동 (반입·설치 자동)'], ['qty', '수량 정산 (견적 품목별)'], ['manual', '직접 입력']], payment: [['manday', '공수 연동'], ['qty', '수량 정산 (견적 품목별)'], ['manual', '직접 입력']] };
@@ -18,11 +18,11 @@ export function defaultPayDate(baseMonth) {
   if (dow === 6) d.setDate(d.getDate() - 1); else if (dow === 0) d.setDate(d.getDate() - 2);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
-/** 새 발행 초안(구포털 newSettle): 기준월·발행일은 오늘(한국 시간), 발신자는 제이에이치솔루션(없으면 첫 발행처), 수신자는 비어 있음 */
+/** 새 발행 초안(구포털 newSettle): 기준월·발행일은 오늘(한국 시간), 발신자는 청구서면 제이에이치이엔지·지급예정서면 제이에이치솔루션(없으면 솔루션, 그다음 첫 우리 회사), 수신자는 비어 있음 */
 export function newIssueDraft(o) {
-  const x = o || {}; const sup = suppliers(x.companies); const today = x.today || ''; const kind = x.docType === 'payment' ? 'payment' : 'invoice';
+  const x = o || {}; const today = x.today || ''; const kind = x.docType === 'payment' ? 'payment' : 'invoice';
   return { docType: kind, pjtId: x.pjtId || '', pjtIds: x.pjtId ? [x.pjtId] : [], method: kind === 'payment' && x.pjtId ? 'manday' : 'manual', baseMonth: today.slice(0, 7), issueDate: today, payDate: '',
-    senderId: ((sup.find((c) => c.company === DEFAULT_ISSUER) || sup[0]) || {}).id || '', recipientId: '', senderContact: '', recipientContact: '', estIds: [], qtyInput: {}, qtyAmt: {}, supplyOverride: null, vatOverride: null, manualItems: [Object.assign(blankItem(), { pjtId: '' }), Object.assign(blankItem(), { pjtId: '' })], notes: '', mandayRate: null, mandayInput: null, mandayAuto: null, mandayBreakdown: {}, mandayOverride: {}, mandayRateOverride: {}, mandayMonth: '', estZone: {}, prog: {}, eqs: {}, deposit: {}, billOverride: {} };
+    senderId: defaultIssuerId(x.companies, kind === 'invoice' ? SALES_ISSUER : DEFAULT_ISSUER), recipientId: '', senderContact: '', recipientContact: '', estIds: [], qtyInput: {}, qtyAmt: {}, supplyOverride: null, vatOverride: null, manualItems: [Object.assign(blankItem(), { pjtId: '' }), Object.assign(blankItem(), { pjtId: '' })], notes: '', mandayRate: null, mandayInput: null, mandayAuto: null, mandayBreakdown: {}, mandayOverride: {}, mandayRateOverride: {}, mandayMonth: '', estZone: {}, prog: {}, eqs: {}, deposit: {}, billOverride: {} };
 }
 /** 프로젝트 다중 선택(구포털 toggleSettlePjt): 최소 1개, 바뀌면 선택된 견적 중 빠진 프로젝트의 것은 해제. 반환: 오류 문구 또는 '' */
 export function togglePjt(d, pid, estimates) {
@@ -99,7 +99,7 @@ export function syncQtyPjts(d, estimates) {
 export function toggleEst(d, id, projects, estimates) {
   const e = asList(estimates).find((x) => x && x.id === id); const adding = !((d.estIds || []).includes(id));
   if (adding && e && clientRuleOn(d) && estClient(e)) {
-    if (d.recipientId && estClient(e) !== d.recipientId) return '이 견적은 수신자와 다른 거래처의 것입니다. 정산서 하나에는 거래처 하나만 담을 수 있어요(견적 거래처로 정산서를 따로 만들어 주세요).';
+    if (d.recipientId && estClient(e) !== d.recipientId) return '이 견적은 수신자와 다른 도급사의 것입니다. 정산서 하나에는 도급사 하나만 담을 수 있어요(견적의 도급사로 정산서를 따로 만들어 주세요).';
     if (!d.recipientId) { d.recipientId = estClient(e); d.recipientContact = ''; }
   }
   if (d.method === 'progress') { const zs = progressZonesOf(d, e, projects); toggleProgressEst(d, id, zoneGuess(e && e.title, zs), zs); return ''; }
@@ -228,7 +228,7 @@ export function buildSettlement(d, o) {
   const pjtIds = mp ? mp.pjtIds : (Array.isArray(d.pjtIds) ? d.pjtIds.filter(Boolean) : (d.pjtId ? [d.pjtId] : []));   // 프로젝트 없이 발행하는 정산서는 빈 목록
   const notes = String(d.notes || '').trim(); if (notes.length > NOTES_MAX) errors.push('특이사항은 ' + NOTES_MAX.toLocaleString('ko-KR') + '자 이내로 입력해 주세요.');
   if (errors.length) return { ok: false, errors, warnings };
-  if (!d.recipientId) warnings.push('수신자(거래처)가 선택되지 않았습니다. 그래도 발행할까요?');
+  if (!d.recipientId) warnings.push('수신자(' + (d.docType === 'payment' ? '협력사' : '도급사') + ')가 선택되지 않았습니다. 그래도 발행할까요?');
   if (d.method === 'manday' && d.mandayMonth && d.mandayMonth !== d.baseMonth) warnings.push('불러온 공수의 기준월(' + d.mandayMonth + ')과 정산서 기준월(' + d.baseMonth + ')이 다릅니다. 그래도 발행할까요?');
   const no = nextSettleNo(x.settlements, d.docType, d.issueDate); const comp = (id) => (x.companies || []).find((c) => c.id === id) || null;
   const perEst = Object.assign({}, mel.perEst), perItem = {}; const perEstLines = mel.perEstLines;

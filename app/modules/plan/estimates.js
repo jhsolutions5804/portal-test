@@ -1,9 +1,9 @@
 /* 영업기획 견적 — 순수 규칙(화면·네트워크 없이 시험 가능). 구포털 기획(gihoek)의 견적 규칙을 그대로 옮기고, 개정 이력 비교를 새로 더했다.
  * 번호: 새 견적 EST-<연도>-<세 자리>, 개정은 <기준 번호>-r<N>. 개정본을 발행하면 원본은 자동으로 폐기(void)되고 replacedBy 에 개정본 번호가 남는다.
  * 종결(closed)은 정산이 끝난 견적으로 유효 견적 집계에서 빠진다. 거래처·담당자 정보는 견적서에 그대로 복사(스냅샷)해 저장한다. */
-import { itemAmt, estSupply, estTotal, isEstActive, estTag, sortProjects } from './projects.js?v=20261224a';
-import { matchesQuery } from './logic.js?v=20261224a';
-import { sanitizeCalc } from './estimate-calc.js?v=20261224a'; // 순환 import: estimate-calc.js 도 itemSetAmount 를 가져온다. 둘 다 function 선언이라 호이스팅되어 안전하며, 로드 순서를 뒤집어도 같은 결과임을 tests/estimate-calc-save.test.mjs 가 확인한다
+import { itemAmt, estSupply, estTotal, isEstActive, estTag, sortProjects } from './projects.js?v=20261224b';
+import { matchesQuery, isOwnCompany, isClientCompany } from './logic.js?v=20261224b';
+import { sanitizeCalc } from './estimate-calc.js?v=20261224b'; // 순환 import: estimate-calc.js 도 itemSetAmount 를 가져온다. 둘 다 function 선언이라 호이스팅되어 안전하며, 로드 순서를 뒤집어도 같은 결과임을 tests/estimate-calc-save.test.mjs 가 확인한다
 export { estSupply, estTotal, isEstActive, estTag, itemAmt };
 export const EST_PAGE_SIZE = 10;
 export const VAT_RATE = 0.1;
@@ -27,12 +27,15 @@ export function draftTotals(items) { const supply = (items || []).reduce((s, it)
 export const ctSnap = (c, name) => { const ct = ((c && c.contacts) || []).find((x) => x.name === name) || {}; return { contact: name || '', contactTel: ct.tel || '', contactEmail: ct.email || '' }; };
 export const partySnap = (c, contactName) => (c ? Object.assign({ company: c.company, ceo: c.ceo || '', bizno: c.bizno || '', tel: c.tel || '', email: c.email || '', address: c.address || '' }, ctSnap(c, contactName)) : null);
 const byKo = (a, b) => String(a.company || '').localeCompare(String(b.company || ''), 'ko');
-export const suppliers = (companies) => (companies || []).filter((c) => c.roleSupplier).sort(byKo);
-export const clients = (companies) => (companies || []).filter((c) => c.roleClient).sort(byKo);
+export const suppliers = (companies) => (companies || []).filter(isOwnCompany).sort(byKo);
+export const clients = (companies) => (companies || []).filter(isClientCompany).sort(byKo);
+/* 기본으로 고르는 보내는 회사(대표님 2026-12-24): 도급사에 보내는 견적서·청구서는 이엔지, 협력사에 보내는 지급예정서·위탁 계약서는 솔루션 */
+export const SALES_ISSUER = '제이에이치이엔지';
 export const DEFAULT_ISSUER = '제이에이치솔루션';
-const defIssuer = (companies) => { const sup = suppliers(companies); return ((sup.find((c) => c.company === DEFAULT_ISSUER) || sup[0]) || {}).id || ''; };
+export const defaultIssuerId = (companies, name) => { const sup = suppliers(companies); return ((sup.find((c) => c.company === name) || sup.find((c) => c.company === DEFAULT_ISSUER) || sup[0]) || {}).id || ''; };
+const defIssuer = (companies) => defaultIssuerId(companies, SALES_ISSUER);
 
-/** 새 견적 초안(구포털 newEst): 프로젝트는 지정한 것(없으면 목록 첫 프로젝트), 수신처는 첫 수신처, 발행처는 제이에이치솔루션(없으면 첫 발행처), 작성자는 로그인한 사람 */
+/** 새 견적 초안(구포털 newEst): 프로젝트는 지정한 것(없으면 목록 첫 프로젝트), 수신처는 첫 도급사, 발행처는 제이에이치이엔지(없으면 솔루션, 그다음 첫 우리 회사), 작성자는 로그인한 사람 */
 export function newDraft(o) {
   const x = o || {}; const me = x.me || {}; const projects = sortProjects(x.projects || []);
   return { editId: null, no: null, pjtId: x.pjtId || (projects[0] && projects[0].id) || '', title: '', date: x.today || '', clientId: ((clients(x.companies)[0]) || {}).id || '', issuerId: defIssuer(x.companies), issuerContact: '', clientContact: '', notes: '',

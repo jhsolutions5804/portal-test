@@ -1,6 +1,6 @@
 /* PJT 설정 — 순수 규칙(화면·네트워크 없이 시험 가능): 기본정보 폼 ↔ 프로젝트 문서, 검증, 변경 요약.
  * 저장 위치(동결): pjt_registry/<id> — 모든 프로젝트 같은 필드(code·name·site·client·contractor·partner·content·item·qty·startDate). 관리자 전용. */
-export const FIELDS = [['code', 'PJT 코드'], ['name', '프로젝트명'], ['site', '현장명'], ['client', '거래처(발주처)'], ['contractor', '시공사'], ['partner', '협력사'], ['content', 'PJT 내용'], ['item', '품목'], ['qty', '물량'], ['startDate', '공사 시작일']];
+export const FIELDS = [['code', 'PJT 코드'], ['name', '프로젝트명'], ['site', '현장명'], ['client', '발주처'], ['contractor', '시공사'], ['partner', '도급사'], ['content', 'PJT 내용'], ['item', '품목'], ['qty', '물량'], ['startDate', '공사 시작일']];
 const isKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(String(k || ''));
 const str = (v) => String(v == null ? '' : v).trim();
 /** 프로젝트 문서 → 폼 값(없으면 빈 문자열) */

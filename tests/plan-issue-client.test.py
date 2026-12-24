@@ -66,7 +66,7 @@ with sync_playwright() as p:
     ok('N' not in picks(pg) and sorted(picks(pg)) == ['A', 'C'], '★ 프로젝트 없는 견적 N(거래처 c1)은 후보에 없다 — 프로젝트를 정해야 정산할 수 있다("해당 없음" 삭제) — ' + str(picks(pg)))
     ok(len(labels) == 2 and any('A1' in x and '견적A' in x for x in labels) and any('A2' in x and '견적C' in x for x in labels), '★ 후보 라벨에 견적 이름과 프로젝트 코드가 함께 보인다(여러 프로젝트가 섞여 구분이 필요) — ' + str(labels))
     pg.select_option('[data-is-f="recipientId"]', 'c3'); pg.wait_for_timeout(400)
-    ok(picks(pg) == [] and '이 거래처의 유효 견적이 없습니다' in pg.inner_text('body'), '★ 견적이 없는 거래처를 고르면 "이 거래처의 유효 견적이 없습니다"(프로젝트 기준 문구가 아니다) — 후보 ' + str(picks(pg)))
+    ok(picks(pg) == [] and '이 도급사의 유효 견적이 없습니다' in pg.inner_text('body'), '★ 견적이 없는 거래처를 고르면 "이 거래처의 유효 견적이 없습니다"(프로젝트 기준 문구가 아니다) — 후보 ' + str(picks(pg)))
     ok(not errs, '화면 오류·콘솔 오류 없음 ' + str(errs[:2])); pg.close()
 
     print('── 수신자를 비우고 견적을 먼저 고르면 그 견적의 거래처가 수신자가 된다')
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     ok(recipient(pg) == 'c2' and checked(pg) == [], '★ 수신자를 원청이(c2)로 바꾸면 견적 A 가 자동 해제된다 — 선택 ' + str(checked(pg)))
     ok(picks(pg) == ['B'], '후보도 원청이의 견적 B 로 바뀐다 — ' + str(picks(pg)))
     body = pg.inner_text('body')
-    ok('해제했습니다' in body or '거래처 하나만' in body, '★ 알림에 "해제했습니다·거래처 하나만"이 보인다 — 화면 글자: ' + body[body.find('해제') - 30:body.find('해제') + 60].replace('\n', ' ') if '해제' in body else '알림 문구 없음')
+    ok('해제했습니다' in body or '도급사 하나만' in body, '★ 알림에 "해제했습니다·거래처 하나만"이 보인다 — 화면 글자: ' + body[body.find('해제') - 30:body.find('해제') + 60].replace('\n', ' ') if '해제' in body else '알림 문구 없음')
     ok(not errs, '화면 오류 없음 ' + str(errs[:2])); pg.close()
 
     print('── 후보 필터를 우회해 다른 거래처 견적을 고르려 해도 막는다(최후 방어)')
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     pg.click('#forceB'); pg.wait_for_timeout(400)  # check() 는 상태가 안 바뀌면 오류라서 click() 으로 누른다 — 앱이 체크를 되돌리는 것이 정상
     ok(pg.eval_on_selector('#forceB', 'e => e.checked') is False, '★ 다른 거래처 견적 B 의 체크가 되돌려진다(화면 상태와 선택 목록이 어긋나지 않게)')
     ok(checked(pg) == [], '★ 선택 목록에 B 가 들어가지 않는다 — ' + str(checked(pg)))
-    body = pg.inner_text('body'); ok('다른 거래처' in body and '거래처 하나만' in body, '★ 알림에 "다른 거래처…거래처 하나만"이 보인다')
+    body = pg.inner_text('body'); ok('다른 도급사' in body and '도급사 하나만' in body, '★ 알림에 "다른 거래처…거래처 하나만"이 보인다')
     ok(recipient(pg) == 'c1', '수신자는 그대로 c1')
     ok(not errs, '화면 오류 없음 ' + str(errs[:2])); pg.close()
 

@@ -3,7 +3,7 @@ export const planGroups = [
   ['홈', ['home']],
   ['영업관리', ['sales', 'projects', 'est', 'billing', 'payout']],
   ['마감·원가', ['closing', 'monthly', 'teamlabor', 'acct']],
-  ['거래처·계약', ['comp', 'partners', 'contracts']]
+  ['업체·계약', ['comp', 'partners', 'contracts']]
 ];
 
 export function groupPlanItems(entries) {

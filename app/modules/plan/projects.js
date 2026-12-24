@@ -1,10 +1,10 @@
 /* 영업기획 프로젝트 — 순수 규칙(화면·네트워크 없이 시험 가능). 구포털 기획(gihoek)의 금액 집계·저장 규칙을 그대로 옮겼다.
  * 청구·지급·손익: 청구 누계 = 청구서(invoice, 폐기 제외), 지급 누계 = 지급예정서(payment, 폐기 제외), 손익(구포털 "실현 손익") = 청구 − 지급, 미수금 = 청구 − 완결된 청구.
  * 여러 프로젝트를 합산한 정산서는 perPjtAmount(프로젝트별 몫)가 있으면 그 값, 없으면 pjtIds 가 둘 이상일 때 균등 분배. */
-import { pagerSizeGet } from '../../shared/pager.js?v=20261224a';
+import { pagerSizeGet } from '../../shared/pager.js?v=20261224b';
 export const TYPE_LABEL = { fcu: '자동정산', general: '일반(품목)' };
 export const PD_PAGE_SIZE = 10;
-import { itemAmt, estSupply, estTotal, isEstActive, setActive, settleAmountForPjt, settleBelongsToPjt, pjtSummary, pjtMargin } from '../../shared/pjt-summary.js?v=20261224a';
+import { itemAmt, estSupply, estTotal, isEstActive, setActive, settleAmountForPjt, settleBelongsToPjt, pjtSummary, pjtMargin } from '../../shared/pjt-summary.js?v=20261224b';
 export { itemAmt, estSupply, estTotal, isEstActive, setActive, settleAmountForPjt, settleBelongsToPjt, pjtSummary, pjtMargin };   // 영업기획 안에서는 예전 경로 그대로 쓴다(함수는 shared/pjt-summary.js 하나)
 /** 등록 순서(오래된 것부터): createdAt(Timestamp·ISO 문자열) → 없으면 문서 번호 pjt_<시각> */
 export function pjtCreatedKey(p) {
@@ -45,7 +45,7 @@ export const projToForm = (p) => { const x = p || {}; return { code: x.code || '
 export function projectBuild(form, opt) {
   const f = form || {}; const o = opt || {}; const errors = []; const T = (v, max, label) => { const s = String(v == null ? '' : v).trim(); if (s.length > max) errors.push(label + '은(는) ' + max + '자 이내로 입력해 주세요.'); return s; };
   const code = T(f.code, 80, 'PJT 코드'); if (!code) errors.push('PJT 코드를 입력하세요.');
-  const data = { code, name: T(f.name, 120, '내용'), site: T(f.site, 120, '현장명'), client: T(f.client, 80, '발주처'), contractor: T(f.contractor, 80, '시공사'), partner: T(f.partner, 80, '협력사'), type: f.type === 'fcu' ? 'fcu' : 'general', status: f.status === 'done' ? 'done' : 'run' };
+  const data = { code, name: T(f.name, 120, '내용'), site: T(f.site, 120, '현장명'), client: T(f.client, 80, '발주처'), contractor: T(f.contractor, 80, '시공사'), partner: T(f.partner, 80, '도급사'), type: f.type === 'fcu' ? 'fcu' : 'general', status: f.status === 'done' ? 'done' : 'run' };
   if (errors.length) return { ok: false, errors };
   // 목표 마진율(%): 프로젝트마다 입력(견적 시점의 목표). 비우면 저장하지 않는다(인사평가의 프로젝트 성과 점수에서 "목표 미입력")
   const tm = String(f.targetMargin == null ? '' : f.targetMargin).trim(); if (tm === '') data.clearTarget = true; else { const n = Number(tm); if (!isFinite(n) || n < -100 || n > 100) return { ok: false, errors: ['목표 마진율은 -100~100 사이의 숫자(%)로 입력해 주세요.'] }; data.targetMargin = Math.round(n * 10) / 10; }

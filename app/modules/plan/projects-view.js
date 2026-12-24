@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261224a';
-import { pageList, pagerSizeSelect, pageInfo, pagerSync, pagerHtml as sharedPagerHtml } from '../../shared/pager.js?v=20261224a';
-import { TYPE_LABEL, SETTLE_TYPE_LABEL, filterProjects, paginate, pjtSummary, pjtMargin, pjtEstimates, pjtSettlements, estTotal, estTag, settleState, settleAmountForPjt, linkOptions, sortProjects } from './projects.js?v=20261224a';
-import { marginExtra, marginNotes, linkedPjtId, evalSaveError, allocFor } from './margin-link.js?v=20261224a';
-import { budgetCardHtml } from './budget-view.js?v=20261224a';
-import { importFromEstimates } from './budget.js?v=20261224a';
+import { esc } from '../../core/ui.js?v=20261224b';
+import { pageList, pagerSizeSelect, pageInfo, pagerSync, pagerHtml as sharedPagerHtml } from '../../shared/pager.js?v=20261224b';
+import { TYPE_LABEL, SETTLE_TYPE_LABEL, filterProjects, paginate, pjtSummary, pjtMargin, pjtEstimates, pjtSettlements, estTotal, estTag, settleState, settleAmountForPjt, linkOptions, sortProjects } from './projects.js?v=20261224b';
+import { marginExtra, marginNotes, linkedPjtId, evalSaveError, allocFor } from './margin-link.js?v=20261224b';
+import { budgetCardHtml } from './budget-view.js?v=20261224b';
+import { importFromEstimates } from './budget.js?v=20261224b';
 const won = (n) => (Math.round(Number(n) || 0)).toLocaleString('ko-KR');
 const signed = (n) => (n >= 0 ? '+' : '') + won(n);
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -81,7 +81,7 @@ export function marginHtml(p, s, extra) {
 export function projectDetailHtml(st, desktop = null) {
   const p = st.projects.find((x) => x.id === st.sel); if (!p) return '<div class="jh-empty">프로젝트를 찾을 수 없습니다.</div>';
   const s = pjtSummary(p.id, st.estimates, st.settlements); const ests = paginate(pjtEstimates(st.estimates, p.id), st.page.est), inv = paginate(pjtSettlements(st.settlements, p.id, 'invoice'), st.page.inv), pay = paginate(pjtSettlements(st.settlements, p.id, 'payment'), st.page.pay);
-  const info = [['현장명', p.site], ['발주처', p.client], ['시공사', p.contractor], ['협력사', p.partner]].filter((x) => x[1]).map((x) => '<div class="jh-field__hint">' + esc(x[0]) + ': ' + esc(x[1]) + '</div>').join('');
+  const info = [['현장명', p.site], ['발주처', p.client], ['시공사', p.contractor], ['도급사', p.partner]].filter((x) => x[1]).map((x) => '<div class="jh-field__hint">' + esc(x[0]) + ': ' + esc(x[1]) + '</div>').join('');
   const head = '<div class="jh-plan__pad"><div class="jh-plan__line"><strong class="jh-plan__big">' + esc(p.code || '-') + '</strong>' + chip(TYPE_LABEL[p.type] || '일반(품목)', '') + statusChip(p) + '</div><div>' + esc(p.name || '') + '</div>' + info + '<div class="jh-plan__bar"><span class="jh-plan__line"><button type="button" class="jh-btn" data-variant="secondary" data-pj-act="edit">정보 수정</button><button type="button" class="jh-btn" data-variant="ghost" data-pj-act="del">삭제</button></span></div></div>';
   const mg = st.marginOk !== false;   // 프로젝트 마진(실현 손익·마진율·실행예산)은 관리자·영업기획팀 소속만(4-6-23) — 판정은 shared/plan-perm.js planMarginPerm
   const totals = '<div class="jh-plan__sum ' + (mg ? 'jh-plan__sum--5' : 'jh-plan__sum--4') + '">' + sumCell('견적 합계', won(s.est)) + sumCell('청구 누계', won(s.billed)) + sumCell('지급 누계', won(s.paid)) + sumCell('미수금', won(s.due), s.due > 0 ? 'neg' : '') + (mg ? sumCell(desktop ? '잠정 손익' : '실현 손익', signed(s.profit), s.profit >= 0 ? 'pos' : 'neg') : '') + '</div>';
@@ -126,7 +126,7 @@ export function projectFormHtml(st) {
   const f = st.form; const edit = !!st.sel;
   const opts = linkOptions(st.registry).map((o) => [o.value, o.label]);
   const body = '<div class="jh-plan__pad">' + fld('PJT 코드', inp('code', f.code, '예: P4 Ph5 (XXX)')) + fld('내용', inp('name', f.name, '예: FCU 183대 설치')) + fld('현장명', inp('site', f.site, '예: 화성 17L / 청주 M15X CUB동'))
-    + '<div class="jh-plan__grid3">' + fld('발주처', inp('client', f.client, '예: 삼성전자')) + fld('시공사', inp('contractor', f.contractor, '예: 삼성중공업')) + fld('협력사', inp('partner', f.partner, '예: 귀뚜라미범양냉방')) + '</div>'
+    + '<div class="jh-plan__grid3">' + fld('발주처', inp('client', f.client, '예: 삼성전자')) + fld('시공사', inp('contractor', f.contractor, '예: 삼성중공업')) + fld('도급사', inp('partner', f.partner, '예: 귀뚜라미범양냉방')) + '</div>'
     + '<div class="jh-plan__grid">' + fld('정산 방식', sel('type', f.type, [['general', '일반 (품목 직접 입력)'], ['fcu', '자동정산 (정산서·공수 연동)']])) + fld('상태', sel('status', f.status, [['run', '진행중'], ['done', '종료']])) + '</div>'
     + (st.marginOk === false ? '' : fld('목표 마진율(%) — 이 프로젝트의 견적 시점 목표', inp('targetMargin', f.targetMargin, '예: 12'), '프로젝트마다 따로 정합니다. 비워 두면 "목표 미입력"이고, 입력하면 프로젝트 요약에 실현 마진율·목표 대비가 나타나며 인사평가(수시평가)의 프로젝트 성과 점수에 참고됩니다.'))
     + fld('연동 PJT (공정·공수 통합, 견적·정산서 연동)', sel('link', f.link, opts), '선택한 PJT의 공정(섹터·진척)과 공수 데이터를 자동정산에 함께 연동합니다. "자동 생성"을 선택하면 저장 시 PJT관리에도 동일한 이름으로 새 항목이 만들어집니다.')
