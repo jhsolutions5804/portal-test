@@ -14,7 +14,8 @@ def one(a):
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.route('**/core/firebase.js*', lambda r: r.fulfill(status=200, content_type='text/javascript', body=FB)); pg.route('**/x.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=_ns['PAGE']))
         pg.goto(H['BASE'] + '/x.html?' + json.dumps(H['ADMIN']) + '#/pjt/home'); pg.wait_for_selector('.jh-legacy[data-dyn=ready]', state='attached', timeout=9000); pg.evaluate('(h) => { location.hash = h; }', tab)
-        pg.wait_for_selector('.jh-legacy__native:not([hidden]) :is(.pp-home .jh-cal__day, .jh-pa__calc, .po-home .jh-cal__day)', timeout=9000); pg.wait_for_timeout(500); g = pg.evaluate(M)
+        pg.wait_for_selector('.jh-legacy__native:not([hidden]) :is(.pp-home .jh-cal__day, .jh-pa__calc, .po-home .jh-cal__day)', timeout=9000); pg.wait_for_timeout(500); g = pg.evaluate(M); g['hover'] = None
+        if name == '홈': pg.mouse.move(w - 60, 40); pg.wait_for_timeout(600); off = pg.evaluate(M); pg.mouse.move(20, 300); pg.wait_for_timeout(600); on = pg.evaluate(M); g['hover'] = [off['tri'], on['tri'], off['cell'], on['cell'], on['wide'], on['over']]
         if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'narrow-' + name + str(w) + '.png'))
         b.close(); return a, g, errs
 def run():
@@ -23,8 +24,9 @@ def run():
     for (n, t, w, h), g, errs in R:
         ok(not g['trial'] and g['menu'] >= 180 and not errs and g['wide'] <= 0 and g['over'] <= 0 and g['cells'] >= 28 and g['cell'] >= 34 and g['high'] <= 130, '★ ' + n + ' ' + str(w) + '×' + str(h) + ': 메뉴가 두 줄이어도 달력이 눌리지 않고 한 화면에', [g, errs])
         if n == '홈': ok(g['tri'] == (w >= 1900), '홈 ' + str(w) + ': 본문이 넓을 때만 공사일보까지 세 칸', g)
+        if n == '홈': v = g['hover']; ok(v[0] == v[1] and min(v[2:4]) >= 30 and max(v[4:]) <= 0, '★ 홈 ' + str(w) + ': 왼쪽 메뉴에 마우스를 올려도 칸 수가 바뀌지 않는다', v)
         if n == '출역·공수': ok(g['cards'] == (w >= 1366) and g['tabs'] != g['cards'], '출역·공수 ' + str(w) + ': 좁으면 요약 카드 대신 탭', g)
 run()
-pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 25
+pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 30
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건)')
 print('\n전부 통과 (' + str(pass_n) + '건)' if not fail_n else '\n실패 ' + str(fail_n) + '건'); sys.exit(1 if fail_n else 0)
