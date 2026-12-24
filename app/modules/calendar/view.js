@@ -1,7 +1,7 @@
-import { fortnightCells } from './home-grid.js?v=20261224k';
-import { esc } from '../../core/ui.js?v=20261224k';
-import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261224k';
-import { holidayName as holName } from '../../shared/holidays.js?v=20261224k';
+import { fortnightCells } from './home-grid.js?v=20261224l';
+import { esc } from '../../core/ui.js?v=20261224l';
+import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261224l';
+import { holidayName as holName } from '../../shared/holidays.js?v=20261224l';
 
 export const SRC_LABEL = { pjt: 'PJT', leave: '연차·휴무', company: '회사', expiry: '만료', hr: '인사' };
 const srcLabel = (s) => SRC_LABEL[s] || s;

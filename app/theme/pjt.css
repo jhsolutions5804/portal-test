@@ -795,11 +795,11 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
 }
 /* 넓은 화면(1320px 이상): [요약 카드 / 달력 | 그날 일정 / 기본정보] | 공사일보 — 일보는 오른쪽 끝에 위아래로 길게, 날짜를 누르면 일정과 일보가 함께 바뀐다 */
 .ph-home.pp-home[data-tri] {
-  grid-template-columns: minmax(0, 1fr) clamp(33.5rem, 43%, 60rem);
+  grid-template-columns: minmax(0, 1fr) clamp(32rem, 34%, 48rem);
   & > .ph-head { grid-column: 1 / -1; } & > :is(.jh-plan__kpis, .ph-work, footer) { grid-column: 1; min-width: 0; }
   & > .pp-side { grid-column: 2; grid-row: 2 / -1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
-  & .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(14.5rem, 29%, 21rem); }
-  & .ph-calendar .jh-cal-embed__grid:has(.jh-pjt__sform) { grid-template-columns: minmax(0, 1fr) 20.5rem; }
+  & .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(14.5rem, 36%, 30rem); }
+  & .ph-calendar .jh-cal-embed__grid:has(.jh-pjt__sform) { grid-template-columns: minmax(0, 1fr) clamp(20.5rem, 36%, 30rem); }
   & .jh-plan__kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   & .ph-entry[aria-current] { background: var(--c-primary-weak); }
   & .pp-side .jh-panel__head { display: flex; }
