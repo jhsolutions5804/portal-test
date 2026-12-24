@@ -1,8 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261224h';
-import { dayTotals, mdSum, activeWorkersForDate, canWorkOn, hasManday, monthlyMatrix } from './attendance.js?v=20261224h';
-import { holidayName, isWeekend } from '../../shared/holidays.js?v=20261224h';
-import { monthGrid } from './schedule.js?v=20261224h';
-import { cleanRole, roleSuggestions } from '../../shared/career.js?v=20261224h';
+import { esc } from '../../core/ui.js?v=20261224i';
+import { dayTotals, mdSum, activeWorkersForDate, canWorkOn, hasManday, monthlyMatrix } from './attendance.js?v=20261224i';
+import { holidayName, isWeekend } from '../../shared/holidays.js?v=20261224i';
+import { monthGrid } from './schedule.js?v=20261224i';
+import { cleanRole, roleSuggestions } from '../../shared/career.js?v=20261224i';
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const chip = (t, tone) => '<span class="jh-pjt__chip" data-tone="' + esc(tone || '') + '">' + esc(t) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -29,7 +29,7 @@ export function attendHtml(st) {
   const projLabel = (st.projects.find((p) => p.key === st.proj) || {}).label || '';   // 프로젝트는 위 메뉴에서 이미 정해져 있다 — 여기서 다시 고르게 하지 않고(팀장 실수 방지) 이름만 크게 보여 준다
   // 위쪽 한 줄(전체 폭): 프로젝트 이름 | 날짜 이동 + 날짜·휴일 표시 | 출역·공수 합계 — 아래는 왼쪽 인원별 입력, 오른쪽 집계표
   const dateLbl = '<span class="jh-pjt__date" data-off="' + offKind(st.date) + '">' + esc(st.date) + ' (' + dow(st.date) + ')</span>' + (holidayName(st.date) ? ' ' + chip(holidayName(st.date), 'red') : isWeekend(st.date) ? ' ' + chip(dow(st.date) === '토' ? '토요일' : '일요일', dow(st.date) === '토' ? 'blue' : 'red') : '');
-  const top = '<div class="jh-pjt__wide jh-pa__top"><div class="jh-pa__id"><span class="jh-pjt__projlabel">🏗️ ' + esc(projLabel) + '</span><span class="jh-field__hint">출역·공수</span></div><span class="jh-pjt__datenav"><button type="button" class="jh-btn" data-variant="ghost" data-pa-act="prev" aria-label="전날">‹</button><input class="jh-input" type="date" data-pa-date value="' + esc(st.date) + '"><button type="button" class="jh-btn" data-variant="ghost" data-pa-act="next" aria-label="다음날">›</button><button type="button" class="jh-btn" data-variant="secondary" data-pa-act="today">오늘</button></span><span class="jh-pa__dl">' + dateLbl + '</span><div class="jh-pa__kpis"><div class="jh-pa__kpi"><span class="jh-field__hint">출역</span><strong>' + attended + '명</strong></div><div class="jh-pa__kpi"><span class="jh-field__hint">공수 합계</span><strong>' + f1(T.manday) + '</strong></div></div></div>';
+  const top = '<div class="jh-pjt__wide jh-pa__top"><div class="jh-pa__id"><span class="jh-pjt__projlabel"><span class="jh-pw__em">🏗️ </span>' + esc(projLabel) + '</span><span class="jh-field__hint">출역·공수</span></div><span class="jh-pjt__datenav"><button type="button" class="jh-btn" data-variant="ghost" data-pa-act="prev" aria-label="전날">‹</button><input class="jh-input" type="date" data-pa-date value="' + esc(st.date) + '"><button type="button" class="jh-btn" data-variant="ghost" data-pa-act="next" aria-label="다음날">›</button><button type="button" class="jh-btn" data-variant="secondary" data-pa-act="today">오늘</button></span><span class="jh-pa__dl">' + dateLbl + '</span><div class="jh-pa__kpis"><div class="jh-pa__kpi"><span class="jh-field__hint">출역</span><strong>' + attended + '명</strong></div><div class="jh-pa__kpi"><span class="jh-field__hint">공수 합계</span><strong>' + f1(T.manday) + '</strong></div></div></div>';
   const orphan = orphanIds.length ? '<div class="jh-alert" data-tone="warn" role="status">명부에 없는 근로자의 공수 ' + f1(orphanSum) + '이(가) 이 날짜에 기록돼 있습니다(' + esc(orphanIds.join(', ')) + '). 합계에는 포함되고, 월 집계표에 "(명부에 없음)"으로 나옵니다.</div>' : '';
   const canAny = !st.readonly && ws.some((w) => canWorkOn(st.me, w, st.teamMasterIds));
   const bulk = '<div class="jh-pjt__bulk"><button type="button" class="jh-btn" data-variant="secondary" data-pa-act="all"' + (canAny ? '' : ' disabled') + '>전체 출역 체크/해제</button><span class="jh-pjt__bulkmd"><input class="jh-input jh-pjt__mdin" inputmode="decimal" data-pa-bulk placeholder="공수"' + (canAny ? '' : ' disabled') + '><button type="button" class="jh-btn" data-variant="secondary" data-pa-act="bulk"' + (canAny ? '' : ' disabled') + '>전원 적용</button></span></div>';
@@ -39,8 +39,23 @@ export function attendHtml(st) {
   const tabBar = '<div class="jh-ro__ftabs" role="tablist" aria-label="공수 보기">' + tabs.map(([k, l]) => '<button type="button" role="tab" class="jh-ro__ftab" data-pa-tab="' + k + '" aria-selected="' + (st.panel === k) + '">' + esc(l) + '</button>').join('') + '</div>';
   const panel = st.panel === 'cum' ? cumHtml(st) : st.panel === 'recent' ? recentHtml(st) : st.panel === 'manage' && st.manage ? manageHtml(st) : sheetHtml(st);
   // 넓은 화면: 위쪽 한 줄 아래 왼쪽은 인원별 입력(좁게), 오른쪽은 공수 집계표·인원별 누적·최근 7일·명단 관리를 탭으로 항상 보여 준다(입력하면 바로 갱신). 폰은 한 열
-  return '<div class="jh-pjt jh-pa">' + top + '<div class="jh-pjt__main">' + card('인원별 출역·공수', '<div class="jh-pjt__pad">' + orphan + bulk + '<div class="jh-pjt__list">' + rows + '</div>' + note + '</div>') + '</div><div class="jh-pjt__side">' + tabBar + '<div id="pa-panel">' + panel + '</div></div></div>';
+  // PC(1200px 이상, 대표님 2026-12-24): 왼쪽 카드(이달 인원별·월별 누적·최근 7일·명단) | 달력 | 인원별 입력 — 화면은 내려가지 않고 긴 목록만 칸 안에서 내린다. 배치는 pjt.css, 폰은 입력이 맨 위
+  return '<div class="jh-pjt jh-pa">' + top + '<div class="jh-pjt__main">' + card('인원별 출역·공수', '<div class="jh-pjt__pad">' + orphan + bulk + '<div class="jh-pjt__list" data-keep="list">' + rows + '</div>' + note + '</div>') + '</div><div class="jh-pjt__side">' + tabBar + '<div id="pa-panel" data-keep="panel-' + st.panel + '">' + (st.panel === 'sheet' ? '' : '<button type="button" class="jh-btn jh-pa__back" data-variant="secondary" data-pa-tab="sheet">‹ 달력으로</button>') + panel + '</div></div><aside class="jh-pa__cards" data-keep="cards" aria-label="공수 요약">' + cardsHtml(st) + '</aside></div>';
 }
+/** 왼쪽 요약 카드(PC): 이달 인원별 공수 → 월별 누적 → 최근 7일 → 명단. 「자세히」를 누르면 가운데 달력 자리에 전체 표가 열린다 */
+export function cardsHtml(st) {
+  const box = (key, title, more, body) => '<section class="jh-card jh-pa__card" data-card="' + key + '"><header><h3>' + title + '</h3>' + (more ? '<button type="button" data-pa-tab="' + key + '" aria-pressed="' + (st.panel === key) + '" aria-label="' + title + ' ' + more + '">' + more + ' ›</button>' : '') + '</header>' + body + '</section>';
+  const wait = '<p class="jh-field__hint">불러오는 중...</p>'; const s = st.sheet;
+  const people = s ? '<div class="jh-pa__cardlist" data-keep="people">' + peopleTable(s) + '</div>' : wait;
+  const m = st.cumDocs ? monthlyMatrix(st.roster, st.cumDocs) : null; const line = (l, v, cur) => '<div' + (cur ? ' data-cur="true"' : '') + '><span>' + l + '</span><strong>' + f1(v) + '</strong></div>';
+  const cum = !m ? wait : !m.months.length ? '<p class="jh-field__hint">공수 기록이 없습니다.</p>' : '<div class="jh-pa__lines">' + m.months.map((k, i) => [k, m.monthTotals[i]]).slice(-3).reverse().map(([k, v]) => line(k.replace('-', '년 ').replace(/ 0?(\d+)$/, ' $1월'), v, k === st.date.slice(0, 7))).join('') + line('전체 합계', m.grand) + '</div>';
+  const recent = '<div class="jh-pa__week">' + st.recent.slice().reverse().map((r) => '<div data-off="' + offKind(r.date) + '"' + (r.date === st.date ? ' data-cur="true"' : '') + ' title="' + esc(r.date) + '"><span>' + Number(r.date.slice(8)) + ' ' + dow(r.date) + '</span><strong>' + (r.sum ? f1(r.sum) : '–') + '</strong></div>').join('') + '</div>';
+  const ended = st.roster.filter((w) => w.active === false).length;
+  return box('people', (st.month.m + 1) + '월 인원별 공수', '', people) + box('cum', '월별 누적 공수', '자세히', cum) + box('recent', '최근 7일', '', recent)
+    + (st.manage ? box('manage', '명단 관리', '열기', '<p>투입 중 <strong>' + (st.roster.length - ended) + '명</strong>' + (ended ? ' · 종료 ' + ended + '명' : '') + '</p>') : '');
+}
+/** 그 달의 인원별 출역일·공수와 합계 */
+const peopleTable = (s) => '<table class="jh-pjt__table jh-pa__people"><thead><tr><th>이름</th><th class="jh-pjt__num">출역</th><th class="jh-pjt__num">이달 공수</th></tr></thead><tbody>' + s.rows.map((r) => { const days = r.values.filter((v) => v > 0).length; return '<tr' + (r.orphan ? ' data-orphan="1"' : '') + '><td>' + esc(r.name) + '</td><td class="jh-pjt__num">' + days + '일</td><td class="jh-pjt__num"><strong>' + f1(r.total) + '</strong></td></tr>'; }).join('') + '<tr><td><strong>합계</strong></td><td></td><td class="jh-pjt__num"><strong>' + f1(s.grand) + '</strong></td></tr></tbody></table>';
 /** 최근 7일 공수 합계(선택한 날짜까지) */
 export function recentHtml(st) {
   const recent = st.recent.map((r) => '<div class="jh-pjt__rec"><span>' + esc(r.date.slice(5)) + ' (' + dow(r.date) + ')</span><strong>' + f1(r.sum) + '</strong></div>').join('');
@@ -54,10 +69,9 @@ export function sheetHtml(st) {
   const dowH = ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => '<div class="jh-pjt__calh" data-off="' + (i === 0 ? 'red' : i === 6 ? 'sat' : '') + '">' + d + '</div>').join('');
   const cells = monthGrid(st.month.y, st.month.m).flat().map((k) => { if (!k) return '<div class="jh-pjt__calc" data-empty="1"></div>'; const d = day(k); const hn = holidayName(k);
     return '<button type="button" class="jh-pjt__calc jh-pa__calc" data-pa-goday="' + k + '" data-sel="' + (k === st.date) + '" data-off="' + offKind(k) + '" title="' + esc(hn || '') + '"><span class="jh-pjt__calnum">' + Number(k.slice(8)) + '</span>' + (d.md > 0 ? '<strong class="jh-pa__md">' + f1(d.md) + '</strong><span class="jh-field__hint">' + d.n + '명</span>' : '') + '</button>'; }).join('');
-  const people = s.rows.map((r) => { const days = r.values.filter((v) => v > 0).length; return '<tr' + (r.orphan ? ' data-orphan="1"' : '') + '><td>' + esc(r.name) + '</td><td class="jh-pjt__num">' + days + '일</td><td class="jh-pjt__num"><strong>' + f1(r.total) + '</strong></td></tr>'; }).join('');
   const right = '<span class="jh-pjt__tools"><button type="button" class="jh-btn" data-variant="ghost" data-pa-act="mprev" aria-label="이전 달">‹</button><strong>' + st.month.y + '년 ' + (st.month.m + 1) + '월</strong><button type="button" class="jh-btn" data-variant="ghost" data-pa-act="mnext" aria-label="다음 달">›</button></span>';
-  return card('이달 공수', '<div class="jh-pjt__pad"><div class="jh-pjt__calgrid">' + dowH + cells + '</div><div class="jh-field__hint">칸의 숫자는 그날 공수 합계와 출역 인원입니다. 날짜를 누르면 그 날짜의 출역·공수 입력으로 이동합니다. 그 달 1일에 재직 중이던 인원(월 중 퇴사자 포함)과, 명부에서 빠졌어도 공수가 기록된 사람이 모두 나옵니다.</div>'
-    + '<div class="jh-pjt__scroll"><table class="jh-pjt__table jh-pa__people"><thead><tr><th>이름</th><th class="jh-pjt__num">출역</th><th class="jh-pjt__num">이달 공수</th></tr></thead><tbody>' + people + '<tr><td><strong>합계</strong></td><td></td><td class="jh-pjt__num"><strong>' + f1(s.grand) + '</strong></td></tr></tbody></table></div></div>', right);
+  return card('이달 공수', '<div class="jh-pjt__pad jh-pa__month"><div class="jh-pjt__calgrid">' + dowH + cells + '</div><div class="jh-field__hint jh-pa__below">칸의 숫자는 그날 공수 합계와 출역 인원입니다. 날짜를 누르면 그 날짜의 출역·공수 입력으로 이동합니다. 그 달 1일에 재직 중이던 인원(월 중 퇴사자 포함)과, 명부에서 빠졌어도 공수가 기록된 사람이 모두 나옵니다.</div>'
+    + '<div class="jh-pjt__scroll jh-pa__below">' + peopleTable(s) + '</div></div>', right);
 }
 /** 월별 누적 공수(프로젝트 전체 기간): 사람 × 달, 오른쪽 합계·아래 월 합계. 보고 있는 날짜의 달 열을 강조 */
 export function cumHtml(st) {
