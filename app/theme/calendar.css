@@ -137,3 +137,9 @@
 @container calembed (min-width: 56rem) { .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) 22rem; } }
 .jh-cal-embed .jh-cal[data-in-widget="true"] .jh-cal__split { grid-template-columns: minmax(0, 1fr); }
 .jh-cal-embed__grid .jh-cal-list__body { max-height: 42rem; }
+/* 월간·2주 전환의 2주 보기(모듈 홈·PJT): 칸이 높으므로 일정 이름을 줄이지 않고 다 보여 준다 */
+.jh-cal-embed .jh-cal__grid[data-rows="2"] .jh-cal__day { min-height: 14rem; }
+.jh-cal-embed .jh-cal__grid[data-rows="2"] .jh-cal__day > span { flex-shrink: 0; }
+.jh-cal-embed .jh-cal__grid[data-rows="2"] .jh-cal__ev { white-space: normal; overflow-wrap: anywhere; padding-block: var(--u-2); }
+.jh-cal-embed .jh-cal__ev time { margin-right: var(--u-4); font-weight: 700; color: var(--c-primary); }
+.jh-cal-embed .jh-cal__ev small { display: block; color: var(--c-ink-2); }

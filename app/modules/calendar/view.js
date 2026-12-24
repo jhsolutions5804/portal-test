@@ -1,7 +1,7 @@
-import { fortnightCells } from './home-grid.js?v=20261224g';
-import { esc } from '../../core/ui.js?v=20261224g';
-import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261224g';
-import { holidayName as holName } from '../../shared/holidays.js?v=20261224g';
+import { fortnightCells } from './home-grid.js?v=20261224h';
+import { esc } from '../../core/ui.js?v=20261224h';
+import { WEEKDAYS, ymd, dateKey, monthGrid, shiftMonth, fmtRange, expiryNote, expiryState, OWN_TAGS, TAG_LABEL, canWrite, canEditOwn, isHHMM, pad, VIEWS, dayLabel } from './logic.js?v=20261224h';
+import { holidayName as holName } from '../../shared/holidays.js?v=20261224h';
 
 export const SRC_LABEL = { pjt: 'PJT', leave: '연차·휴무', company: '회사', expiry: '만료', hr: '인사' };
 const srcLabel = (s) => SRC_LABEL[s] || s;
@@ -12,8 +12,8 @@ export function barHtml(S, providers, me) {
   const tg = providers.map((p) => '<button type="button" class="jh-cal__toggle" data-prov="' + esc(p.id) + '" aria-pressed="' + (S.off.indexOf(p.id) === -1) + '"><span class="jh-cal__dot" data-src="' + esc(p.id) + '" aria-hidden="true"></span>' + esc(p.label) + '</button>').join('');
   const views = '<div class="jh-segmented jh-cal__views" role="group" aria-label="보기 방식">' + VIEWS.map(([k, label]) => '<button type="button" class="jh-segmented__item" data-view="' + k + '" aria-pressed="' + (S.view === k) + '">' + label + '</button>').join('') + '</div>';
   return '<div class="jh-cal__bar"><div class="jh-cal__nav"><button type="button" class="jh-iconbtn" data-cal-nav="-1" aria-label="이전">‹</button><strong class="jh-cal__title" data-cal-title>' + esc(S.title || '') + '</strong><button type="button" class="jh-iconbtn" data-cal-nav="1" aria-label="다음">›</button>' +
-    '<button type="button" class="jh-btn" data-variant="secondary" data-cal-today>오늘</button></div>' + (S.widget ? (S.embedded ? '' :
-      '<div data-home-period hidden role="group" aria-label="홈 일정 보기"><button type="button" class="jh-segmented__item" data-period="month">월간</button><button type="button" class="jh-segmented__item" data-period="two">2주</button></div>') : views) +
+    '<button type="button" class="jh-btn" data-variant="secondary" data-cal-today>오늘</button></div>' + (S.widget ? (
+      '<div data-home-period hidden role="group" aria-label="일정 보기 기간"><button type="button" class="jh-segmented__item" data-period="month">월간</button><button type="button" class="jh-segmented__item" data-period="two">2주</button></div>') : views) +
     (canWrite(me) && !S.readOnly ? '<button type="button" class="jh-btn" data-variant="secondary" data-new data-bar-new aria-label="일정 등록">＋<span class="jh-cal__newtxt"> 등록</span></button>' : '') +
     '<details class="jh-cal__filter" data-cal-filter><summary class="jh-cal__filter-sum" title="표시할 일정">표시 <span data-cal-filter-n>' + on + '/' + providers.length + '</span></summary><div class="jh-cal__legend" role="group" aria-label="표시할 일정">' + tg + '</div></details></div>';
 }

@@ -401,11 +401,12 @@
 .jh-phome2__info dd { margin: var(--u-2) 0 0; font-weight: 700; overflow-wrap: anywhere; }
 /* 프로젝트 홈(PC): 틀·카드·달력은 영업기획 홈(.ph-home, plan.css)과 같고, 여기에는 다른 것만 둔다 */
 #hm-body .pp-home { min-height: 30rem; padding-right: 1.25rem; }   /* 오른쪽 여백: 화면 가장자리의 「최근」·「문의·건의」 버튼이 내용을 가리지 않게 */
-.pp-home {
+:is(.pp-home, .po-home) {
   & footer { gap: var(--sp-2) var(--sp-5); }
   & .pp-fact { margin-left: auto; }
   & .jh-pjt__chip { font-size: .75rem; }
   & .pp-bar { justify-content: flex-start; flex-wrap: nowrap; }
+  & .pp-bar .jh-segmented { margin-left: auto; flex: none; }
   & .jh-cal__day { position: relative; }
   & .jh-cal__day > span { flex-shrink: 0; }
   & .jh-cal__hol { font-size: var(--fs-xs); text-align: center; color: var(--c-danger); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -421,6 +422,32 @@
   & .pp-rep .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; margin-left: auto; font-size: var(--fs-xs); }
   & .pp-rep p { margin: var(--sp-1) 0 0; font-size: var(--fs-xs); color: var(--c-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+/* 전체 일정(PC): 진행 중 프로젝트 | 달력 | 고른 날짜의 일정(좁게) — 화면 높이를 다 쓴다. 자리가 좁으면 왼쪽 한 칸에 프로젝트와 그날 일정을 위아래로 */
+.jh-legacy__native:has(#ov-body .po-home) #ov-body { height: 100%; min-height: 30rem; }
+#ov-body .po-home { height: 100%; min-height: 30rem; padding-right: 1.25rem; grid-template-rows: auto minmax(0, 1fr); }
+.po-home {
+  & .ph-head .po-new { margin-left: auto; min-height: 2.25rem; padding-block: 0; color: var(--c-primary-ink); background: var(--c-primary); }
+  & .ph-calendar .po-grid { grid-template-columns: clamp(13rem, 18%, 20rem) minmax(0, 1fr) clamp(12rem, 15%, 17rem); }
+  & .po-cal { display: contents; }
+  & .po-list, & .po-day { padding: var(--sp-3); gap: var(--sp-2); overflow: hidden; }
+  & .po-rows { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  @container calembed (max-width: 80rem) { & .pp-count i { display: none; } }
+  @container calembed (max-width: 60rem) {
+    & .ph-calendar .po-grid { grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    & .po-cal > .jh-panel:first-child { grid-area: 1 / 2 / 3 / 3; }
+  }
+}
+.po-list h3 { margin: 0; font-size: var(--fs-md); }
+section.jh-card.po-list:not(.jh-panel) { padding: var(--sp-4); }
+.po-rows { display: grid; gap: var(--sp-2); align-content: start; }
+.po-proj, .po-it { display: grid; gap: var(--u-4); width: 100%; padding: var(--sp-2) var(--sp-3); border: var(--u-1) solid var(--c-line); border-left: var(--u-4) solid var(--pc, var(--c-primary)); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.po-proj:hover, .po-it:hover { background: var(--c-primary-weak); }
+.po-proj small, .po-it small, .po-it span { font-size: var(--fs-xs); color: var(--c-ink-2); }
+.po-it small { color: var(--pc); font-weight: 700; }
+.po-bar { display: block; height: var(--u-6); border-radius: var(--u-999); background: var(--c-line); overflow: hidden; }
+.po-bar i { display: block; height: 100%; background: var(--pc); }
+.po-facts { display: flex; flex-wrap: wrap; gap: var(--u-2) var(--sp-3); font-size: var(--fs-xs); color: var(--c-ink-2); }
+.po-facts strong { color: var(--c-ink); }
 @media (max-width: 1099px) { .jh-phome2 { grid-template: none / minmax(0, 1fr); } .jh-phome2 > * { grid-area: auto; } }
 
 /* 일정 2주 달력: 칸이 커서 그날 일정 제목을 보여 준다 */

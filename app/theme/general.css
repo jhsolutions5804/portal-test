@@ -71,5 +71,7 @@
 .jh-sch__tag { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 var(--sp-1); border-radius: var(--radius-sm); background: var(--c-primary-weak); font-size: var(--fs-xs); }
 .jh-sch__tag.is-done { text-decoration: line-through; opacity: .6; }
 .jh-sch__tag.is-auto { border: var(--u-1) dashed var(--c-primary); background: transparent; }
+.jh-sch__grid[data-two] .jh-sch__cell { min-height: 16rem; }   /* 2주 보기 */
+.jh-sch__grid[data-two] .jh-sch__tag { white-space: normal; overflow-wrap: anywhere; padding-block: var(--u-2); }
 .jh-sch__hint, .jh-sch__note { margin-top: var(--sp-3); }
 @media (max-width: 720px) { .jh-sch__cell { min-height: var(--u-64); } .jh-sch__tag { font-size: var(--fs-xs); } .jh-sch__acts { margin-left: 0; } }

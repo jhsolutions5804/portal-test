@@ -1,48 +1,49 @@
 /* PJT 관리(통합 새 모듈) — 설계서 docs/pjt-design.md. Ph2·Ph4·경량PJT를 한 모듈로 합친다.
  * 지금 새 화면은 "출역·공수"(근태·공수 탭) 하나다 — 구포털 PJT 메뉴에서 프로젝트를 고르면 그 아래 "👷 출역·공수 (새)" 탭으로 열린다(legacy/frame.js 의 nativeSubs, modules/index.js hostNative). 프로젝트는 화면 안에서 고르지 않는다. 나머지 탭은 만들면서 구포털 항목을 하나씩 교체한다.
  * 저장 형식은 구포털 그대로(출역 { checks }, 공수 { md }, 날짜별 문서) — 영업기획의 공수 연동·팀별 노무비가 읽는다. 경로는 adapter.js, 규칙은 attendance.js. */
-import { db, functions, httpsCallable, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, documentId, serverTimestamp } from '../../core/firebase.js?v=20261224g';
-import { esc, toast } from '../../core/ui.js?v=20261224g';
-import { confirmDialog } from '../../core/dialog.js?v=20261224g';
-import { pathsFor, featuresOf, defaultMandayOf, isDateKey } from './adapter.js?v=20261224g';
-import { applyManday, applyAdjust, applyAllManday, toggleCheck, toggleAll, canWorkOn, hasManday, cumulativeByWorker, recentTotals, monthSheet, appToday, shiftDate, clampManday } from './attendance.js?v=20261224g';
-import { visibleProjects } from './projects.js?v=20261224g';
-import { cleanRole, rolePatch } from '../../shared/career.js?v=20261224g';
-import { loadHolidays } from '../../shared/holidays.js?v=20261224g';
-import { attendHtml, dayWorkers } from './attend-view.js?v=20261224g';
-import { normalizeDay, stateAt, cellState, keyOf, stagesOf } from './progress.js?v=20261224g';
-import { structureFor, planSave } from './structure-store.js?v=20261224g';
-import { toRuntime, diffStructure, hasChanges, impactOf, validateStructure, setPpt, setFeature, addStage, removeStage, moveStage, toggleInstall, addGroup, renameGroup, removeGroup, addItems, removeItem, parseItemList } from './structure.js?v=20261224g';
-import { progressHtml } from './progress-view.js?v=20261224g';
-import { diffText } from './structure-view.js?v=20261224g';
-import { activeWorkersForDate } from './attendance.js?v=20261224g';
-import { buildDeck, loadPptxGen } from './progress-ppt.js?v=20261224g';
-import { buildWeekly } from './weekly-ppt.js?v=20261224g';
-import { boxFromGesture, normalizeSizes, cleanBox, withPoint, withoutPoint, remapByOrder, unmatchedKeys, snapToTuesday, weekNo, weekRange } from './layout.js?v=20261224g';
-import { fileToDataUrl, imageInfo } from './image-tools.js?v=20261224g';
-import { layoutEditorHtml } from './layout-view.js?v=20261224g';
-import { scheduleHtml } from './schedule-view.js?v=20261224g';
-import { reportHtml } from './report-view.js?v=20261224g';
-import { isDirty, openPopup, closePopup, createPopupHistory } from './report-popup.js?v=20261224g'; // 공사일보 폰 폭 팝업(대표님 2026-10-19)
-import { homeHtml } from './home-view.js?v=20261224g';
-import { settingsHtml } from './settings-view.js?v=20261224g';
-import { formOf as settingsFormOf, buildData as settingsBuild, changedFields, endText, parseDefaultManday } from './settings.js?v=20261224g';
-import { latestReports, monthWork } from './home.js?v=20261224g';
-import { loadProgress } from './progress-stat.js?v=20261224g';
-import { calcAll } from './progress.js?v=20261224g';
-import { fromStored, toStored, totalOf, attendanceSummary, autoContent, docHtml, docTitle, isLegacyDoc, dateText, WORK_SHIFTS, authorLabel, normalizeEquip, withEditor } from './report.js?v=20261224g';
-import { itemsForKey, buildDoc, formOf, detectCat, addDays, weekDays, isKey } from './schedule.js?v=20261224g';
+import { db, functions, httpsCallable, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, documentId, serverTimestamp } from '../../core/firebase.js?v=20261224h';
+import { esc, toast } from '../../core/ui.js?v=20261224h';
+import { confirmDialog } from '../../core/dialog.js?v=20261224h';
+import { pathsFor, featuresOf, defaultMandayOf, isDateKey } from './adapter.js?v=20261224h';
+import { applyManday, applyAdjust, applyAllManday, toggleCheck, toggleAll, canWorkOn, hasManday, cumulativeByWorker, recentTotals, monthSheet, appToday, shiftDate, clampManday } from './attendance.js?v=20261224h';
+import { visibleProjects } from './projects.js?v=20261224h';
+import { cleanRole, rolePatch } from '../../shared/career.js?v=20261224h';
+import { loadHolidays } from '../../shared/holidays.js?v=20261224h';
+import { attendHtml, dayWorkers } from './attend-view.js?v=20261224h';
+import { normalizeDay, stateAt, cellState, keyOf, stagesOf } from './progress.js?v=20261224h';
+import { structureFor, planSave } from './structure-store.js?v=20261224h';
+import { toRuntime, diffStructure, hasChanges, impactOf, validateStructure, setPpt, setFeature, addStage, removeStage, moveStage, toggleInstall, addGroup, renameGroup, removeGroup, addItems, removeItem, parseItemList } from './structure.js?v=20261224h';
+import { progressHtml } from './progress-view.js?v=20261224h';
+import { diffText } from './structure-view.js?v=20261224h';
+import { activeWorkersForDate } from './attendance.js?v=20261224h';
+import { buildDeck, loadPptxGen } from './progress-ppt.js?v=20261224h';
+import { buildWeekly } from './weekly-ppt.js?v=20261224h';
+import { boxFromGesture, normalizeSizes, cleanBox, withPoint, withoutPoint, remapByOrder, unmatchedKeys, snapToTuesday, weekNo, weekRange } from './layout.js?v=20261224h';
+import { fileToDataUrl, imageInfo } from './image-tools.js?v=20261224h';
+import { layoutEditorHtml } from './layout-view.js?v=20261224h';
+import { scheduleHtml } from './schedule-view.js?v=20261224h';
+import { reportHtml } from './report-view.js?v=20261224h';
+import { isDirty, openPopup, closePopup, createPopupHistory } from './report-popup.js?v=20261224h'; // 공사일보 폰 폭 팝업(대표님 2026-10-19)
+import { moveCal } from './desk-cal.js?v=20261224h';
+import { homeHtml } from './home-view.js?v=20261224h';
+import { settingsHtml } from './settings-view.js?v=20261224h';
+import { formOf as settingsFormOf, buildData as settingsBuild, changedFields, endText, parseDefaultManday } from './settings.js?v=20261224h';
+import { latestReports, monthWork } from './home.js?v=20261224h';
+import { loadProgress } from './progress-stat.js?v=20261224h';
+import { calcAll } from './progress.js?v=20261224h';
+import { fromStored, toStored, totalOf, attendanceSummary, autoContent, docHtml, docTitle, isLegacyDoc, dateText, WORK_SHIFTS, authorLabel, normalizeEquip, withEditor } from './report.js?v=20261224h';
+import { itemsForKey, buildDoc, formOf, detectCat, addDays, weekDays, isKey } from './schedule.js?v=20261224h';
 
-export { mountRoster } from './roster-index.js?v=20261224g';
-export { mountEnded } from './overview-index.js?v=20261224g';
-export { mountTeam } from './team-index.js?v=20261224g';
-import { mountOverview, notifyPjtChanged } from './overview-index.js?v=20261224g';
-import { installFilesDock as installDock } from './files-drawer.js?v=20261224g';
-import { syncWithNote } from './daily-note.js?v=20261224g';
-import { monthlyHtml, printHtml } from './monthly-view.js?v=20261224g';
-import { ckParseNames, ckRowsFrom, ckCheck, ckMove, ckPayload, ckDirty } from './closeout.js?v=20261224g';
-import { hasMoney as lgHasMoney, hasPersonal as lgHasPersonal, friendlyError as lgFriendlyError } from '../../shared/text-guard.js?v=20261224g';
-import { printWithTitle } from '../../shared/print-title.js?v=20261224g';
+export { mountRoster } from './roster-index.js?v=20261224h';
+export { mountEnded } from './overview-index.js?v=20261224h';
+export { mountTeam } from './team-index.js?v=20261224h';
+import { mountOverview, notifyPjtChanged } from './overview-index.js?v=20261224h';
+import { installFilesDock as installDock } from './files-drawer.js?v=20261224h';
+import { syncWithNote } from './daily-note.js?v=20261224h';
+import { monthlyHtml, printHtml } from './monthly-view.js?v=20261224h';
+import { ckParseNames, ckRowsFrom, ckCheck, ckMove, ckPayload, ckDirty } from './closeout.js?v=20261224h';
+import { hasMoney as lgHasMoney, hasPersonal as lgHasPersonal, friendlyError as lgFriendlyError } from '../../shared/text-guard.js?v=20261224h';
+import { printWithTitle } from '../../shared/print-title.js?v=20261224h';
 export const manifest = { id: 'pjt', order: 40, title: 'PJT 관리', icon: '🏗️', defaultHash: '#/pjt/attend', perm: (me) => !!me && me.admin === true };
 export async function mount(root) { root.innerHTML = '<div class="jh-empty">PJT 화면은 구포털 틀 안의 메뉴로 열립니다.</div>'; }
 const pushHash = (h) => { if (location.hash === h) return; try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } };
@@ -303,7 +304,7 @@ export async function mountSchedule(root, route, ctx) {
   root.onclick = null; root.onchange = null; root.onkeydown = null; root.oninput = null;
   const me = (ctx && ctx.me) || {}; const segs = (route && route.segs) || []; const guest = !(me.admin || (me.perms && me.perms.pjt));
   const today = appToday(); const date0 = isDateKey(segs[1]) ? segs[1] : today; const [y0, m0] = date0.split('-').map(Number);
-  const st = { projects: [], proj: '', label: '', items: [], date: date0, today, view: 'month', month: { y: y0, m: m0 - 1 }, form: null, ready: false, manage: !guest, readonly: guest, busy: false };
+  const st = { projects: [], proj: '', label: '', items: [], date: date0, anchor: date0, today, view: 'month', month: { y: y0, m: m0 - 1 }, form: null, ready: false, manage: !guest, readonly: guest, busy: false };
   root.innerHTML = '<div id="sc-body" aria-busy="true"><div class="jh-skeleton" style="height:var(--u-220)"></div></div>'; const body = root.querySelector('#sc-body');
   const paint = () => { const y = window.scrollY; body.innerHTML = scheduleHtml(st); window.scrollTo(0, y); };
   try { await Promise.race([loadHolidays(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* 공휴일 없이 주말만 표시 */ }
@@ -313,7 +314,7 @@ export async function mountSchedule(root, route, ctx) {
   const load = async () => { const snap = await getDocs(collection(db, P.schedules)); st.items = []; snap.forEach((d) => st.items.push(Object.assign({ id: d.id }, d.data()))); };
   try { await load(); st.ready = true; } catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">일정을 불러오지 못했습니다: ' + esc((e && (e.code || e.message)) || '') + '</div>'; return; }
   paint();
-  const go = (d) => { if (!isKey(d)) return; st.date = d; const [y, m] = d.split('-').map(Number); st.month = { y, m: m - 1 }; pushHash('#/pjt/' + st.proj + '/schedule/' + d); };
+  const go = (d) => { if (!isKey(d)) return; st.date = st.anchor = d; const [y, m] = d.split('-').map(Number); st.month = { y, m: m - 1 }; pushHash('#/pjt/' + st.proj + '/schedule/' + d); };
   const readForm = () => { if (!st.form) return; body.querySelectorAll('[data-sc-f]').forEach((el) => { st.form[el.getAttribute('data-sc-f')] = el.value; }); const td = body.querySelector('[data-sc-todo]'); if (td) st.form.isTodo = td.checked; };
   const openForm = (u, key) => { st.form = Object.assign(formOf(u, key || st.date), { catTouched: !!u }); if (!u) st.form.reg = me.name || ''; st.form.tag = u ? st.form.tag : 'admin'; paint(); };
   const save = async () => {
@@ -327,8 +328,8 @@ export async function mountSchedule(root, route, ctx) {
   };
   root.onclick = async (ev) => {
     const t = ev.target; if (!(t instanceof Element)) return; let el;
-    if ((el = t.closest('[data-sc-view]'))) { readForm(); st.view = el.getAttribute('data-sc-view') === 'two' ? 'two' : 'month'; paint(); return; }
-    if ((el = t.closest('[data-sc-nav]'))) { readForm(); const v = el.getAttribute('data-sc-nav'); if (v === 'today') go(st.today); else { const n = Number(v); if (st.view === 'month') { let { y, m } = st.month; m += n; if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } st.month = { y, m }; const dd = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); const cur = Number(st.date.slice(8)); st.date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(Math.min(cur, dd)).padStart(2, '0'); pushHash('#/pjt/' + st.proj + '/schedule/' + st.date); } else go(addDays(st.date, n * 14)); } paint(); return; }
+    if ((el = t.closest('[data-sc-view]'))) { readForm(); st.view = el.getAttribute('data-sc-view') === 'two' ? 'two' : 'month'; st.anchor = st.date; { const [y, m] = st.date.split('-').map(Number); st.month = { y, m: m - 1 }; } paint(); return; }
+    if ((el = t.closest('[data-sc-nav]'))) { readForm(); const v = el.getAttribute('data-sc-nav'); if (v === 'today') go(st.today); else { const n = Number(v); if (st.view === 'month') { let { y, m } = st.month; m += n; if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } st.month = { y, m }; const dd = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); const cur = Number(st.date.slice(8)); st.date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(Math.min(cur, dd)).padStart(2, '0'); pushHash('#/pjt/' + st.proj + '/schedule/' + st.date); } else go(addDays(st.anchor, n * 7)); } paint(); return; }
     if ((el = t.closest('[data-sc-day]'))) { readForm(); st.date = el.getAttribute('data-sc-day'); pushHash('#/pjt/' + st.proj + '/schedule/' + st.date); paint(); return; }
     if ((el = t.closest('[data-sc-new]')) && st.manage) { openForm(null, el.getAttribute('data-sc-new')); return; }
     if ((el = t.closest('[data-sc-edit]')) && st.manage) { const u = st.items.find((x) => x.id === el.getAttribute('data-sc-edit')); if (u) openForm(u); return; }
@@ -502,7 +503,7 @@ export async function mountHome(root, route, ctx) {
   if (!(((route && route.segs) || [])[0])) return mountOverview(root, route, ctx);   // 프로젝트를 고르지 않은 PJT 홈(#/pjt/home) = 전체 홈(통합 일정 달력·프로젝트 목록·신규 프로젝트)
   root.onclick = null; root.onchange = null;
   const me = (ctx && ctx.me) || {}; const segs = (route && route.segs) || []; const today = appToday(); const [ty, tm] = today.split('-').map(Number);
-  const st = { projects: [], proj: '', label: '', today, date: today, month: { y: ty, m: tm - 1 }, doc: null, unit: '대', ready: false, schedules: [], reports: [], reportDates: new Set(), features: {}, view: 'calendar', open: '', progress: undefined, work: undefined };   // progress·work: undefined = 읽는 중, null = 읽지 못함
+  const st = { projects: [], proj: '', label: '', today, date: today, month: { y: ty, m: tm - 1 }, doc: null, unit: '대', ready: false, schedules: [], reports: [], reportDates: new Set(), features: {}, view: 'calendar', two: false, anchor: today, open: '', progress: undefined, work: undefined };   // progress·work: undefined = 읽는 중, null = 읽지 못함
   root.innerHTML = '<div id="hm-body" aria-busy="true"><div class="jh-skeleton" style="height:var(--u-220)"></div></div>'; const body = root.querySelector('#hm-body'); const wide = () => window.matchMedia('(min-width: 900px)').matches;
   const paint = () => { const y = window.scrollY; st.desktop = wide(); body.innerHTML = homeHtml(st); window.scrollTo(0, y); };
   try { await Promise.race([loadHolidays(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* 공휴일 없이 표시 */ }
@@ -529,7 +530,8 @@ export async function mountHome(root, route, ctx) {
     if ((el = t.closest('[data-hm-kpi]'))) { const v = el.getAttribute('data-hm-kpi'), last = st.open; st.open = st.open === v ? '' : v; paint(); refocus('[data-hm-kpi="' + (v || last) + '"]'); return; }
     if ((el = t.closest('[data-hm-view]'))) { st.view = el.getAttribute('data-hm-view'); st.open = ''; paint(); refocus('[data-hm-view="' + st.view + '"]'); return; }
     if ((el = t.closest('[data-hm-day]'))) { st.date = el.getAttribute('data-hm-day'); const [dy, dm] = st.date.split('-').map(Number); st.month = { y: dy, m: dm - 1 }; paint(); refocus('[data-hm-day="' + st.date + '"]'); return; }
-    if ((el = t.closest('[data-hm-nav]'))) { const v = el.getAttribute('data-hm-nav'); if (v === 'today') { st.date = today; st.month = { y: ty, m: tm - 1 }; } else { let { y, m } = st.month; m += Number(v); if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } st.month = { y, m }; const dd = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); st.date = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(Math.min(Number(st.date.slice(8)), dd)).padStart(2, '0'); } paint(); refocus('[data-hm-nav="' + v + '"]'); }
+    if ((el = t.closest('[data-hm-period]'))) { const v = el.getAttribute('data-hm-period'); st.two = v === 'two'; st.anchor = st.date; paint(); refocus('[data-hm-period="' + v + '"]'); return; }
+    if ((el = t.closest('[data-hm-nav]'))) { const v = el.getAttribute('data-hm-nav'); Object.assign(st, moveCal({ two: st.two && st.desktop, month: st.month, date: st.date, anchor: st.anchor }, v, today)); paint(); refocus('[data-hm-nav="' + v + '"]'); }
   };
 }
 
@@ -544,7 +546,7 @@ export async function mountSettings(root, route, ctx) {
   const P = pathsFor(st.proj); st.label = st.projects.find((p) => p.key === st.proj).label; if (!st.admin) { paint(); return; }
   const ref = doc(db, P.settings.col, P.settings.id);
   const load = async () => { const s = await getDoc(ref); st.doc = s.exists() ? s.data() : {}; st.form = settingsFormOf(st.doc); st.ended = st.doc.status === 'ended'; st.mandayText = defaultMandayOf(st.doc) == null ? '' : String(defaultMandayOf(st.doc)); };
-  const mountPpt = (box) => { Promise.resolve().then(async () => { const mp = (ctx && ctx.mountParticipants) || (await import('../../shared/pjt-participants.js?v=20261224g')).mountParticipants; await mp(box, { db, id: P.settings.id, me: { uid: me.uid } }); }).catch((e) => { box.innerHTML = '<div class="jh-field__hint">참여자 지정 구역을 불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; }); };
+  const mountPpt = (box) => { Promise.resolve().then(async () => { const mp = (ctx && ctx.mountParticipants) || (await import('../../shared/pjt-participants.js?v=20261224h')).mountParticipants; await mp(box, { db, id: P.settings.id, me: { uid: me.uid } }); }).catch((e) => { box.innerHTML = '<div class="jh-field__hint">참여자 지정 구역을 불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; }); };
   try { await load(); st.ready = true; } catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">설정을 불러오지 못했습니다: ' + esc((e && (e.code || e.message)) || '') + '</div>'; return; }
   paint();
   const readForm = () => { body.querySelectorAll('[data-st-f]').forEach((el) => { st.form[el.getAttribute('data-st-f')] = el.value; }); };

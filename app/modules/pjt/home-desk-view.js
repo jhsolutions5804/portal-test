@@ -1,10 +1,10 @@
-import { esc } from '../../core/ui.js?v=20261224g';
-import { holidayName } from '../../shared/holidays.js?v=20261224g';
-import { itemsForKey, rangeText, TAG_COLOR, TAG_LABEL, dowOf, monthGrid, addDays } from './schedule.js?v=20261224g';
-import { dday, infoRows, statusLabel, missingReports } from './home.js?v=20261224g';
+import { esc } from '../../core/ui.js?v=20261224h';
+import { holidayName } from '../../shared/holidays.js?v=20261224h';
+import { itemsForKey, rangeText, TAG_COLOR, TAG_LABEL, dowOf } from './schedule.js?v=20261224h';
+import { DOW, deskCal } from './desk-cal.js?v=20261224h';
+import { dday, infoRows, statusLabel, missingReports } from './home.js?v=20261224h';
 /* 프로젝트 홈(PC) — 영업기획 홈과 같은 구성(대표님 2026-12-24): 제목·보기 전환 → 요약 카드 4칸(누르면 목록) → 일정 달력 + 그날 목록 → 맨 아래 기본정보 한 줄.
  * 모양도 영업기획 홈·공용 달력의 스타일(plan.css .ph-home, calendar.css .jh-cal)을 그대로 쓴다. 폰은 home-view.js 의 세로 배치. 모든 프로젝트 같은 형식이고, 화면 안에서 프로젝트를 고르지 않는다. */
-const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const md = (k) => k.slice(5).replace('-', '.'); const dayText = (k) => Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8)) + '일 (' + DOW[dowOf(k)] + ')';
 const url = (st, sub) => '#/pjt/' + encodeURIComponent(st.proj) + '/' + sub;
@@ -33,18 +33,6 @@ function panel(st) {
   if (unread) none = (st.open === 'progress' ? P : M) === undefined ? '불러오는 중...' : '불러오지 못했습니다';
   return '<section class="jh-card"><div class="jh-panel__head"><h3>' + title + (rows.length && st.open !== 'term' ? ' (' + rows.length + ')' : '') + '</h3><button type="button" class="jh-btn" data-variant="ghost" data-hm-kpi="">닫기</button></div><div class="jh-plan__pad">' + (rows.join('') || '<div class="jh-empty">' + none + '</div>') + '</div></section>';
 }
-/** 월 달력: 칸마다 일정 이름(색 = 구분), 두 건부터는 건수도 */
-function calendar(st) {
-  const { y, m } = st.month; const first = y + '-' + String(m + 1).padStart(2, '0') + '-01'; const from = addDays(first, -dowOf(first));
-  const days = Array.from({ length: monthGrid(y, m).length * 7 }, (_, i) => addDays(from, i));
-  const cells = days.map((k) => {
-    const list = itemsForKey(st.schedules, k); const hol = holidayName(k); const off = hol || list.some((x) => x.tag === 'off');
-    return '<button type="button" class="jh-cal__day" data-hm-day="' + k + '" data-dow="' + dowOf(k) + '"' + (k.slice(0, 7) === first.slice(0, 7) ? '' : ' data-out="true"') + (off ? ' data-hol="true"' : '') + (k === st.today ? ' data-today="true"' : '') + (k === st.date ? ' aria-current="date"' : '') + ' aria-label="' + esc(k.replace(/-/g, '.') + (hol ? ' ' + hol : '') + ' · 일정 ' + list.length + '건') + '"' + (list.length ? ' title="' + esc(list.map((x) => [x.time, x.text].filter(Boolean).join(' ')).join('\n')) + '"' : '') + '><span class="jh-cal__num">' + Number(k.slice(8)) + '</span>'
-      + (list.length > 1 ? '<span class="pp-count">' + list.length + '<i>건</i></span>' : '') + (hol ? '<span class="jh-cal__hol">' + esc(hol) + '</span>' : '') + list.slice(0, 3).map((x) => '<span class="jh-cal__ev" style="border-left-color:' + color(x.tag) + '">' + esc(x.text || '(내용 없음)') + '</span>').join('') + '</button>';
-  }).join('');
-  return '<section class="jh-panel jh-card" aria-label="일정 달력"><div class="jh-form"><div class="jh-cal" data-in-widget="true"><div class="jh-cal__gridwrap"><div class="jh-cal__bar pp-bar"><button type="button" class="jh-btn" data-variant="ghost" data-hm-nav="-1" aria-label="이전 달">‹</button><strong class="jh-cal__title">' + y + '년 ' + (m + 1) + '월</strong><button type="button" class="jh-btn" data-variant="ghost" data-hm-nav="1" aria-label="다음 달">›</button><button type="button" class="jh-btn" data-variant="secondary" data-hm-nav="today">오늘</button></div>'
-    + '<div class="jh-cal__grid">' + DOW.map((d, i) => '<div class="jh-cal__wd" data-dow="' + i + '">' + d + '</div>').join('') + cells + '</div></div></div></div></section>';
-}
 /** 달력 오른쪽: 고른 날짜의 일정, 그 아래 그날 공사일보 */
 function day(st) {
   const items = itemsForKey(st.schedules, st.date); const hol = holidayName(st.date); const rep = st.reports.find((r) => r.date === st.date);
@@ -63,7 +51,7 @@ function reports(st) {
 export function deskHtml(st) {
   const ended = !!(st.doc && st.doc.status === 'ended'); const view = st.open ? '' : st.view === 'reports' ? 'reports' : 'calendar';
   const tab = (k, l) => '<button type="button" data-hm-view="' + k + '" aria-pressed="' + (view === k) + '">' + l + '</button>';
-  const work = st.open ? panel(st) : view === 'reports' ? reports(st) : '<div class="ph-calendar"><div class="jh-cal-embed"><div class="jh-cal-embed__grid">' + calendar(st) + day(st) + '</div></div></div>';
+  const work = st.open ? panel(st) : view === 'reports' ? reports(st) : '<div class="ph-calendar"><div class="jh-cal-embed"><div class="jh-cal-embed__grid">' + deskCal({ two: st.two, month: st.month, date: st.date, anchor: st.anchor, today: st.today, items: st.schedules }, 'hm', (x) => color(x.tag)) + day(st) + '</div></div></div>';
   const facts = infoRows(st.doc, st.unit || '대').filter(([k]) => k !== '프로젝트명' && k !== '공사 시작일');   // 이름은 제목에, 시작일은 공사 기간 카드에 있다
   return '<div class="jh-plan jh-plan--wide ph-home pp-home"><header class="ph-head"><h2>' + esc(st.label) + '</h2>' + chip(statusLabel(st.doc), ended ? 'gray' : 'blue') + '<span>' + st.today.replaceAll('-', '.') + ' 기준</span><div>' + tab('calendar', '일정') + tab('reports', '공사일보') + '</div></header>'
     + cards(st) + '<div class="ph-work">' + work + '</div><footer><strong>기본정보</strong>' + facts.map(([k, v]) => '<div class="pp-fact"><small>' + esc(k) + '</small> <b>' + esc(v) + '</b></div>').join('') + '</footer></div>';

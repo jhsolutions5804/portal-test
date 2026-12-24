@@ -1,8 +1,8 @@
 /* 영업기획·재무회계 일정(plan_schedules·finance_schedules) — 순수 규칙(화면·네트워크 없이 시험 가능). 설계: portal-functions/app-docs/calendar-extension-design.md (2026-10-20 대표님 결정, 2026-10-31 구현)
  * 일정 문서 모양은 옛 일정과 같다: text·sdate·edate·stime·etime·tag·tagLabel·place·memo·isTodo·done + source('manual'|'settlement_auto')·srcId·recurId·createdBy·createdByName·savedAt.
  * 금액·계좌는 일정에 넣지 않는다(제목이 Outlook 공유 사서함으로도 나간다). 자동 일정(settlement_auto)은 서버가 정산서에서 만들므로 화면에서 고치거나 지울 수 없다. */
-import { toHalfwidth } from './text-fix.js?v=20261224g';
-import { addDays, isYmd, isHHMM, makeEvent, fromLegacyDoc, pad } from './calendar-event.js?v=20261224g';
+import { toHalfwidth } from './text-fix.js?v=20261224h';
+import { addDays, isYmd, isHHMM, makeEvent, fromLegacyDoc, pad } from './calendar-event.js?v=20261224h';
 
 export const SCHEDULE_CONFIG = {
   plan: { key: 'plan', title: '영업기획 일정', col: 'plan_schedules', source: 'plan', label: '영업기획 일정', order: 55, link: '#/plan/schedule', defaultTag: 'meeting',
@@ -68,8 +68,12 @@ export function daysBetween(a, b) { if (!isYmd(a) || !isYmd(b)) return 0; return
 /** 반복 묶음에서 날짜 이후(포함) 또는 전체에 해당하는 문서 id 목록 */
 export function seriesTargets(rows, recurId, scope, fromDate) { return (rows || []).filter((r) => r.d && r.d.recurId === recurId && (scope === 'all' || (r.d.sdate >= fromDate))).map((r) => r.id); }
 /** 그 달에 걸친 일정만(여러 날 일정이 앞 달에서 시작했을 수 있다), 날짜·시간 순 */
-export function monthItems(rows, ym) {
-  const r = monthRange(ym); if (!r) return [];
+export function monthItems(rows, ym) { return rangeItems(rows, monthRange(ym)); }
+/** 2주 보기의 기간: 고른 날이 속한 주(일요일 시작)와 다음 주 — 메인 홈의 2주와 같다 */
+export function twoWeekRange(day) { const from = addDays(day, -new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)).getDay()); return { from, to: addDays(from, 13) }; }
+/** 기간 r = { from, to } 에 걸친 일정, 날짜·시간 순 */
+export function rangeItems(rows, r) {
+  if (!r) return [];
   return (rows || []).filter((x) => x.d && x.d.sdate && (x.d.edate || x.d.sdate) >= r.from && x.d.sdate <= r.to)
     .sort((a, b) => (a.d.sdate < b.d.sdate ? -1 : a.d.sdate > b.d.sdate ? 1 : String(a.d.stime || '99').localeCompare(String(b.d.stime || '99')) || String(a.d.text).localeCompare(String(b.d.text))));
 }

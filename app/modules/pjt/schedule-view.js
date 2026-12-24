@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261224g';
-import { holidayName } from '../../shared/holidays.js?v=20261224g';
-import { CATS, TAG_LABEL, TAG_COLOR, itemsForKey, rangeText, dotsFor, monthGrid, twoWeeks, dowOf } from './schedule.js?v=20261224g';
+import { esc } from '../../core/ui.js?v=20261224h';
+import { holidayName } from '../../shared/holidays.js?v=20261224h';
+import { CATS, TAG_LABEL, TAG_COLOR, itemsForKey, rangeText, dotsFor, monthGrid, twoWeeks, dowOf } from './schedule.js?v=20261224h';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const hrs = Array.from({ length: 25 }, (_, i) => String(i).padStart(2, '0')), mins = ['00', '10', '20', '30', '40', '50'];
 const sel = (attr, val, opts, suffix) => '<select class="jh-select jh-pjt__tsel" ' + attr + '>' + opts.map((o) => '<option value="' + o + '"' + (o === val ? ' selected' : '') + '>' + o + (suffix || '') + '</option>').join('') + '</select>';
@@ -27,7 +27,7 @@ function monthHtml(st) {
 }
 /** 2주 달력: 주 단위 두 줄, 칸마다 그날 일정 제목을 보여 준다(달력 형태 — 날짜별 카드 목록 아님) */
 function twoHtml(st) {
-  const days = twoWeeks(st.date);
+  const days = twoWeeks(st.anchor || st.date);
   const head = DOW.map((d, i) => '<div class="jh-pjt__calh" data-off="' + (i === 0 ? 'red' : i === 6 ? 'sat' : '') + '">' + d + '</div>').join('');
   const cells = days.map((k, i) => { const its = itemsForKey(st.items, k); const hn = holidayName(k); const off = offKind(k) || (its.some((x) => x.tag === 'off') ? 'red' : ''); const md = Number(k.slice(5, 7)) + '/' + Number(k.slice(8));
     const shown = its.slice(0, 3).map((u) => '<span class="jh-pjt__calit" style="--tc:' + (TAG_COLOR[u.tag] || TAG_COLOR.admin) + '" title="' + esc((u.time ? u.time + ' ' : '') + (u.text || '')) + '">' + (u.time && u.time !== '00~24' ? '<b>' + esc(String(u.time).slice(0, 5)) + '</b> ' : '') + esc(u.text || '(내용 없음)') + '</span>').join('') + (its.length > 3 ? '<span class="jh-field__hint">+' + (its.length - 3) + '건</span>' : '');
@@ -52,7 +52,7 @@ export function scheduleHtml(st) {
   if (!st.proj) return '<div class="jh-pjt"><div class="jh-alert" data-tone="warn" role="status">이 프로젝트를 열 수 없습니다. 위 메뉴에서 프로젝트를 고른 뒤 "일정" 탭을 여세요.</div></div>';
   if (!st.ready) return '<div class="jh-pjt"><div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label) + '</span><span class="jh-field__hint">일정</span></div><div class="jh-empty">불러오는 중...</div></div>';
   const view = st.view === 'two' ? 'two' : 'month';   // 보기는 달력(월)·2주 달력 두 가지(주간 보기는 없앴다)
-  const views = [['month', '달력'], ['two', '2주']]; const title = view === 'month' ? st.month.y + '년 ' + (st.month.m + 1) + '월' : (() => { const d = twoWeeks(st.date); const md = (k) => Number(k.slice(5, 7)) + '/' + Number(k.slice(8)); return md(d[0]) + ' ~ ' + md(d[d.length - 1]); })();
+  const views = [['month', '월간'], ['two', '2주']]; const title = view === 'month' ? st.month.y + '년 ' + (st.month.m + 1) + '월' : (() => { const d = twoWeeks(st.anchor || st.date); const md = (k) => Number(k.slice(5, 7)) + '/' + Number(k.slice(8)); return md(d[0]) + ' ~ ' + md(d[d.length - 1]); })();
   const bar = '<div class="jh-pjt__bar"><span class="jh-pjt__tabs" role="tablist">' + views.map(([k, l]) => '<button type="button" role="tab" class="jh-pjt__tab" data-sc-view="' + k + '" aria-selected="' + (view === k) + '">' + l + '</button>').join('') + '</span><span class="jh-pjt__datenav"><button type="button" class="jh-btn" data-variant="ghost" data-sc-nav="-1" aria-label="이전">‹</button><strong>' + esc(title) + '</strong><button type="button" class="jh-btn" data-variant="ghost" data-sc-nav="1" aria-label="다음">›</button><button type="button" class="jh-btn" data-variant="secondary" data-sc-nav="today">오늘</button></span>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-sc-new="' + esc(st.date) + '">＋ 일정 등록</button>' : '') + '</div>';
   const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label) + '</span><span class="jh-field__hint">일정</span></div>';
   // 달력(월)·2주 달력 모두: 왼쪽 달력(스크롤해도 화면에 고정), 오른쪽은 그날 목록 — 등록·수정 창은 목록 자리에 나온다

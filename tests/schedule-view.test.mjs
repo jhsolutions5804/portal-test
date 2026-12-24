@@ -51,5 +51,8 @@ ok(formHtml(s1) === '' && boardHtml(s1).includes('class="jh-card jh-sch__form"')
 const xss = mk(P, [R('z', { text: '<img src=x onerror=alert(1)>', memo: '"><script>x</script>', place: '<b>회의실</b>' })]); const hx = boardHtml(xss);
 ok(!hx.includes('<img src=x') && !hx.includes('<script>x') && hx.includes('&lt;img src=x') && hx.includes('&lt;b&gt;회의실'), '제목·메모·장소의 HTML 은 글자로만 표시(주입 방어)');
 ok(boardHtml(Object.assign({}, s1, { err: '이 일정은 관리자만 볼 수 있습니다.', rows: [] })).includes('role="alert"') && boardHtml(Object.assign({}, s1, { loaded: false })).includes('jh-skeleton'), '권한 오류는 경고 박스, 불러오는 중에는 자리 표시');
-ok(boardHtml(Object.assign({}, s1, { view: 'grid' })).includes('jh-sch__grid') && boardHtml(s1).includes('aria-pressed="true">목록') && boardHtml(Object.assign({}, s1, { view: 'grid' })).includes('aria-pressed="true">달력'), '보기 전환(목록·달력) 단추의 눌림 상태');
+ok(boardHtml(Object.assign({}, s1, { view: 'grid' })).includes('jh-sch__grid') && boardHtml(s1).includes('aria-pressed="true">목록') && boardHtml(Object.assign({}, s1, { view: 'grid' })).includes('aria-pressed="true">월간'), '보기 전환(목록·월간·2주) 단추의 눌림 상태');
+const tw = mk(P, [R('p', { text: '지난주', sdate: '2026-11-07', edate: '2026-11-07' }), R('n', { text: '다음 주', sdate: '2026-11-21', edate: '2026-11-21', stime: '14:00' }), R('l', { text: '두 주 뒤', sdate: '2026-11-22', edate: '2026-11-22' })], { view: 'two' }); const th = boardHtml(tw);
+ok(cnt(th, /data-sch-day="/g) === 14 && th.includes('data-sch-day="2026-11-08"') && th.includes('data-sch-day="2026-11-21"') && th.includes('11.08 – 11.21') && th.includes('<b>14:00</b> 다음 주') && !th.includes('지난주') && !th.includes('두 주 뒤') && th.includes('aria-pressed="true">2주'), '★ 2주: 이번 주 일요일부터 14일, 그 기간의 일정만 시간과 함께');
+ok(gridHtml(mk(P, [], { view: 'two', day: '2026-12-31' })).includes('data-sch-day="2027-01-09"'), '2주: 해를 넘겨도 이어진다');
 console.log(fail ? '\n실패 ' + fail + '건 / 통과 ' + pass : '\n전부 통과 (' + pass + '건)'); process.exit(fail ? 1 : 0);

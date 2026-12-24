@@ -1,13 +1,13 @@
 /* 영업기획·재무회계 일정 보드 — 저장·이벤트 연결. 화면은 schedule-view.js, 규칙은 schedule-logic.js. 보안 규칙: 관리자만, 자동 일정은 서버만.
  * 일정은 저장되면 서버 함수가 Outlook 공유 사서함으로 보낸다(포털 → Outlook 한 방향) — 이 파일은 Outlook 을 직접 부르지 않는다. */
-import { db, collection, getDocs, query, where, addDoc, updateDoc, deleteDoc, doc, writeBatch, serverTimestamp } from '../core/firebase.js?v=20261224g';
-import { toast } from '../core/ui.js?v=20261224g';
-import { confirmDialog } from '../core/dialog.js?v=20261224g';
-import { pagerAction, pagerApply } from './pager.js?v=20261224g';
-import { addDays } from './calendar-event.js?v=20261224g';
-import { monthRange, shiftMonth, buildScheduleDoc, buildSeries, canEditDoc, seriesTargets, scheduleEnabledFor } from './schedule-logic.js?v=20261224g';
-import { kstToday, newState, emptyForm, boardHtml } from './schedule-view.js?v=20261224g';
-export { SCHEDULE_CONFIG } from './schedule-logic.js?v=20261224g';
+import { db, collection, getDocs, query, where, addDoc, updateDoc, deleteDoc, doc, writeBatch, serverTimestamp } from '../core/firebase.js?v=20261224h';
+import { toast } from '../core/ui.js?v=20261224h';
+import { confirmDialog } from '../core/dialog.js?v=20261224h';
+import { pagerAction, pagerApply } from './pager.js?v=20261224h';
+import { addDays } from './calendar-event.js?v=20261224h';
+import { monthRange, shiftMonth, buildScheduleDoc, buildSeries, canEditDoc, seriesTargets, scheduleEnabledFor } from './schedule-logic.js?v=20261224h';
+import { kstToday, newState, emptyForm, boardHtml, viewRange } from './schedule-view.js?v=20261224h';
+export { SCHEDULE_CONFIG } from './schedule-logic.js?v=20261224h';
 
 const friendly = (e) => (e && e.code === 'permission-denied') ? '이 일정은 관리자만 볼 수 있습니다.' : '일정을 불러오지 못했습니다: ' + ((e && e.message) || e);
 /** 마운트 — root 에 그리고 이벤트를 연결한다. cfg = SCHEDULE_CONFIG.plan | .finance */
@@ -17,8 +17,8 @@ export async function mountScheduleBoard(root, route, ctx, cfg) {
   const st = newState(cfg, ctx && ctx.me, kstToday()); root.innerHTML = '<div id="sch-body"></div>'; const body = root.querySelector('#sch-body');
   const paint = () => { body.innerHTML = boardHtml(st); };
   const load = async () => {
-    const r = monthRange(st.ym); st.err = '';
-    try { const s = await getDocs(query(collection(db, cfg.col), where('sdate', '>=', addDays(r.from, -45)), where('sdate', '<=', r.to))); const rows = []; s.forEach((d) => rows.push({ id: d.id, d: d.data() })); st.rows = rows; }   // 앞 달에서 시작한 여러 날 일정까지
+    const r = viewRange(st); const key = r.from + st.view; st.err = '';
+    try { const s = await getDocs(query(collection(db, cfg.col), where('sdate', '>=', addDays(r.from, -45)), where('sdate', '<=', r.to))); const rows = []; s.forEach((d) => rows.push({ id: d.id, d: d.data() })); if (key !== viewRange(st).from + st.view) return; st.rows = rows; }   // 앞 달에서 시작한 여러 날 일정까지
     catch (e) { st.err = friendly(e); st.rows = []; }
     st.loaded = true; paint();
   };
@@ -47,9 +47,9 @@ export async function mountScheduleBoard(root, route, ctx, cfg) {
   root.onclick = async (ev) => {
     const t = ev.target; if (!(t instanceof Element)) return;
     { const pa = pagerAction(ev); if (pa) { if (pagerApply(st.pg, pa)) paint(); return; } }
-    const mo = t.closest('[data-sch-month]'); if (mo) { const v = mo.getAttribute('data-sch-month'); st.ym = v === 'today' ? kstToday().slice(0, 7) : shiftMonth(st.ym, Number(v)); st.loaded = false; paint(); await load(); return; }
-    const vw = t.closest('[data-sch-view]'); if (vw) { st.view = vw.getAttribute('data-sch-view'); paint(); return; }
-    if (t.closest('[data-sch-add]')) { st.form = emptyForm(cfg, st.ym === st.today.slice(0, 7) ? st.today : monthRange(st.ym).from); paint(); return; }
+    const mo = t.closest('[data-sch-month]'); if (mo) { const v = mo.getAttribute('data-sch-month'); if (v === 'today') { st.day = kstToday(); st.ym = st.day.slice(0, 7); } else if (st.view === 'two') { st.day = addDays(st.day, Number(v) * 7); st.ym = st.day.slice(0, 7); } else { st.ym = shiftMonth(st.ym, Number(v)); st.day = st.ym === st.today.slice(0, 7) ? st.today : st.ym + '-01'; } st.loaded = false; paint(); await load(); return; }
+    const vw = t.closest('[data-sch-view]'); if (vw) { const v = vw.getAttribute('data-sch-view'); if (v === st.view) return; const reload = v === 'two' || st.view === 'two'; st.view = v; if (reload) st.loaded = false; paint(); if (reload) await load(); return; }
+    if (t.closest('[data-sch-add]')) { st.form = emptyForm(cfg, st.view === 'two' ? st.day : st.ym === st.today.slice(0, 7) ? st.today : monthRange(st.ym).from); paint(); return; }
     const dy = t.closest('[data-sch-day]'); if (dy) { st.form = emptyForm(cfg, dy.getAttribute('data-sch-day')); paint(); return; }
     const ed = t.closest('[data-sch-edit]'); if (ed) { const x = find(ed.getAttribute('data-sch-edit')); if (x && canEditDoc(x.d)) { st.form = { id: x.id, text: x.d.text || '', sdate: x.d.sdate || '', edate: x.d.edate && x.d.edate !== x.d.sdate ? x.d.edate : '', stime: x.d.stime || '', etime: x.d.etime || '', tag: x.d.tag || cfg.defaultTag, place: x.d.place || '', memo: x.d.memo || '', isTodo: x.d.isTodo === true, recur: 'none' }; paint(); } return; }
     const dl = t.closest('[data-sch-del]'); if (dl) { const x = find(dl.getAttribute('data-sch-del')); if (x && canEditDoc(x.d)) await remove([x.id], '"' + x.d.text + '" 일정을 삭제할까요?' + (x.d.recurId ? ' (반복 일정 중 이 날짜 하나만 삭제됩니다.)' : '')); return; }
