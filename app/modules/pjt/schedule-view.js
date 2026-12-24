@@ -25,12 +25,12 @@ function monthHtml(st) {
     const off = offKind(k) || (itemsForKey(st.items, k).some((x) => x.tag === 'off') ? 'red' : ''); return '<button type="button" class="jh-pjt__calc" data-sc-day="' + k + '" data-sel="' + (k === st.date) + '" data-today="' + (k === st.today) + '" data-off="' + off + '"><span class="jh-pjt__calnum">' + Number(k.slice(8)) + '</span>' + (hn ? '<span class="jh-pjt__calhol">' + esc(hn) + '</span>' : '') + '<span class="jh-pjt__dots">' + dots + '</span></button>'; }).join('');
   return '<section class="jh-card"><div class="jh-pjt__pad"><div class="jh-pjt__calgrid">' + head + cells + '</div></div></section>';
 }
-/** 2주 달력: 주 단위 두 줄, 칸마다 그날 일정 제목을 보여 준다(달력 형태 — 날짜별 카드 목록 아님) */
+/** 2주 달력: 주 단위 두 줄, 칸마다 그날 일정 제목을 보여 준다(폰 3건, 칸이 높은 PC 6건까지 — 나머지는 +N건)(달력 형태 — 날짜별 카드 목록 아님) */
 function twoHtml(st) {
   const days = twoWeeks(st.anchor || st.date);
   const head = DOW.map((d, i) => '<div class="jh-pjt__calh" data-off="' + (i === 0 ? 'red' : i === 6 ? 'sat' : '') + '">' + d + '</div>').join('');
   const cells = days.map((k, i) => { const its = itemsForKey(st.items, k); const hn = holidayName(k); const off = offKind(k) || (its.some((x) => x.tag === 'off') ? 'red' : ''); const md = Number(k.slice(5, 7)) + '/' + Number(k.slice(8));
-    const shown = its.slice(0, 3).map((u) => '<span class="jh-pjt__calit" style="--tc:' + (TAG_COLOR[u.tag] || TAG_COLOR.admin) + '" title="' + esc((u.time ? u.time + ' ' : '') + (u.text || '')) + '">' + (u.time && u.time !== '00~24' ? '<b>' + esc(String(u.time).slice(0, 5)) + '</b> ' : '') + esc(u.text || '(내용 없음)') + '</span>').join('') + (its.length > 3 ? '<span class="jh-field__hint">+' + (its.length - 3) + '건</span>' : '');
+    const shown = its.slice(0, 6).map((u, n) => '<span class="jh-pjt__calit"' + (n > 2 ? ' data-more' : '') + ' style="--tc:' + (TAG_COLOR[u.tag] || TAG_COLOR.admin) + '" title="' + esc((u.time ? u.time + ' ' : '') + (u.text || '')) + '">' + (u.time && u.time !== '00~24' ? '<b>' + esc(String(u.time).slice(0, 5)) + '</b> ' : '') + esc(u.text || '(내용 없음)') + '</span>').join('') + (its.length > 3 ? '<span class="jh-field__hint jh-pjt__caln3">+' + (its.length - 3) + '건</span>' : '') + (its.length > 6 ? '<span class="jh-field__hint jh-pjt__caln6">+' + (its.length - 6) + '건</span>' : '');
     return '<button type="button" class="jh-pjt__calc jh-pjt__calc--two" data-sc-day="' + k + '" data-sel="' + (k === st.date) + '" data-today="' + (k === st.today) + '" data-off="' + off + '"><span class="jh-pjt__calnum">' + (i === 0 || k.slice(8) === '01' ? md : Number(k.slice(8))) + '</span>' + (hn ? '<span class="jh-pjt__calhol">' + esc(hn) + '</span>' : '') + '<span class="jh-pjt__calits">' + shown + '</span></button>'; }).join('');
   return '<section class="jh-card"><div class="jh-pjt__pad"><div class="jh-pjt__calgrid">' + head + cells + '</div></div></section>';
 }

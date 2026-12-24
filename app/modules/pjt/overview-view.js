@@ -28,7 +28,7 @@ function monthly(st) {
 }
 /** 왼쪽 달력 영역 안쪽 — 월 이동·날짜 선택 때 이 부분과 오른쪽 일정 목록만 다시 그린다 */
 export function schedInner(st) {
-  return '<div class="jh-panel__head"><h3>프로젝트 통합 일정</h3><span class="jh-field__hint">날짜를 누르면 오른쪽에 그날 일정이 나옵니다</span></div><div class="jh-ov__sched">' + monthly(st) + '</div>';
+  return '<div class="jh-panel__head"><h3>프로젝트 통합 일정</h3><span class="jh-field__hint">날짜를 누르면 아래에 그날 일정이 나옵니다</span></div><div class="jh-ov__sched">' + monthly(st) + '</div>';
 }
 /** 오른쪽: 달력에서 고른 날짜의 일정 목록(프로젝트 색·이름 표시, 항목을 누르면 그 프로젝트의 일정 탭) */
 export function detailInner(st) {

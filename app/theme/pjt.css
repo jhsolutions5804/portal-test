@@ -140,7 +140,7 @@
 
 /* 일정: 큰 달력(스크롤해도 고정) + 구포털식 등록 창 */
 @media (min-width: 1000px) {
-  .jh-pjt__splitcal { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .jh-pjt__splitcal { grid-template-columns: minmax(0, 1fr) clamp(23rem, 27%, 30rem); }   /* 그날 일정은 좁게, 달력을 크게(대표님 2026-12-24) */
   .jh-pjt__calcol { position: sticky; top: var(--sp-3); align-self: start; }
 }
 .jh-pjt__calc { min-height: var(--u-96); padding: var(--sp-2); } .jh-pjt__calnum { font-size: var(--fs-md); } .jh-pjt__calh { font-size: var(--fs-md); padding: var(--sp-2) 0; }
@@ -456,6 +456,12 @@ section.jh-card.po-list:not(.jh-panel) { padding: var(--sp-4); }
 .jh-pjt__calits { display: grid; gap: var(--u-2); min-width: 0; width: 100%; }
 .jh-pjt__calit { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--u-4); border-left: var(--u-3) solid var(--tc, var(--c-primary)); border-radius: var(--u-2); background: var(--c-bg); font-size: var(--fs-xs); color: var(--c-ink); }
 .jh-pjt__calit b { font-weight: 800; color: var(--tc, var(--c-primary)); }
+.jh-pjt__calit[data-more], .jh-pjt__caln6 { display: none; }
+@media (min-width: 1000px) {   /* PC: 두 줄이 화면 아래까지 차게, 일정 이름은 줄이지 않는다 */
+  .jh-pjt__calc--two { min-height: max(var(--u-120), calc((100dvh - 22.5rem) / 2)); }
+  .jh-pjt__calit, .jh-pjt__calit[data-more] { display: block; white-space: normal; overflow-wrap: anywhere; padding-block: var(--u-2); }
+  .jh-pjt__caln6 { display: inline; } .jh-pjt__caln3 { display: none; }
+}
 /* 공정: 왼쪽 섹터 카드는 좁게(19rem), 오른쪽 체크표는 안쪽 스크롤바 없이 칸을 균등하게(가로 스크롤 없음, 길면 화면이 스크롤) */
 @media (min-width: 1000px) { .jh-pjt__splitprog { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); } .jh-pjt__splitprog .jh-pjt__pane { position: static; } }
 /* 섹터를 닫아 오른쪽 체크표가 없으면(대표님 2026-10-18: 열기만 되고 닫기가 안 됐음) 카드 목록이 19rem 으로 좁게 남아 오른쪽이 비어 보이므로, 카드를 한 줄에 여러 개 넓게 펼친다 */
