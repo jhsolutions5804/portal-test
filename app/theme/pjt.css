@@ -870,3 +870,7 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
 /* 프로젝트 홈 오른쪽 칸(PC)에서는 문서가 한눈에 들어오게 조금 촘촘히 */
 .pp-side { & .jh-pjt__paper { padding: var(--sp-2) 0 0; } & .jh-pjt__paper + .jh-field__hint { display: none; } & .jh-rdoc__sheet { gap: .7rem; } & .jh-rdoc__text { min-height: 4.5rem; } & [data-k="work"] .jh-rdoc__text { min-height: 7rem; } }
 @media (max-height: 800px) { .pp-side { & .jh-rdoc__sheet { gap: .45rem; } & .jh-rdoc__head { padding-bottom: .3rem; } & .jh-rdoc__logo { height: 2.2rem; } & .jh-rdoc__head h2 { font-size: 1.05rem; } & .jh-rdoc__facts :is(span, strong) { padding-block: .2rem; } & .jh-rdoc__box h3 { padding-block: .2rem; } & .jh-rdoc__text { min-height: 2.6rem; padding: .35rem .6rem; line-height: 1.5; } & [data-k="work"] .jh-rdoc__text { min-height: 4.5rem; } } }
+/* 출역·공수 기록과 다를 때의 알림: 문구와 버튼을 한 줄에, 좁으면 아래로 */
+.jh-pjt__attdiff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); & span { flex: 1 1 12rem; } }
+.pp-side .jh-pjt__attdiff { padding: .25rem .6rem; margin-bottom: 0; font-size: .8125rem; & .jh-btn { min-height: 0; padding: .2rem .7rem; font-size: .8125rem; } }
+.pp-side .jh-pjt__pad:has(> .jh-pjt__attdiff) { gap: var(--sp-1); }
