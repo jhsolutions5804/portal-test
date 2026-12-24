@@ -344,3 +344,4 @@
 .jh-trial-panel .plan-folder[open] summary::after {transform:rotate(90deg)}
 .jh-trial-panel .plan-folder summary:hover,.jh-trial-panel .plan-folder:has([aria-current]) summary {background:var(--c-primary-weak);color:var(--c-primary)}
 .jh-trial-panel .plan-folder a {margin:.15rem 0 .15rem .75rem}
+.jh-trial-panel > a + .plan-folder {margin-top:.3rem}

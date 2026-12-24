@@ -1,4 +1,4 @@
-import { groupPlanItems } from '../shared/plan-menu.js?v=20261222d';
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261224a';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');
@@ -47,7 +47,8 @@ export function menuTrial(app) {
   function renderPlan(groups) {
     const current = source.querySelector('[aria-current="page"]')?.dataset.key;
     for (const {label,items} of groups) {
-      if (items[0][0] === 'home') {
+      // 홈과 통합 영업 화면은 하위 항목이 하나뿐이라 폴더 없이 바로 연다.
+      if (items.length === 1 && ['home','sales'].includes(items[0][0])) {
         panel.append(copyItem(items[0][1]));
         continue;
       }
@@ -58,10 +59,8 @@ export function menuTrial(app) {
       const summary = document.createElement('summary');
       summary.textContent = label;
       group.append(summary);
-      for (const [key,node] of items) {
-        const copy = copyItem(node);
-        if (key === 'sales') copy.textContent = '영업 통합';
-        group.append(copy);
+      for (const [,node] of items) {
+        group.append(copyItem(node));
       }
       panel.append(group);
     }
@@ -72,8 +71,8 @@ export function menuTrial(app) {
     toggle.setAttribute('aria-expanded',String(!panel.hidden));
     const current = source?.querySelector('[aria-current="page"]');
     const group = source && planMenu()?.find(g => g.items.some(([,a])=>a===current));
-    const caption = group && current.dataset.key !== 'home'
-      ? group.label + ' › ' + (current.dataset.key === 'sales' ? '영업 통합' : current.textContent)
+    const caption = group && group.label !== current.textContent
+      ? group.label + ' › ' + current.textContent
       : current?.textContent;
     toggle.textContent = (caption || '하위 메뉴') + (panel.hidden ? ' ▾' : ' ▴');
   }

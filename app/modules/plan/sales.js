@@ -1,8 +1,8 @@
-import { groupPlanItems } from '../../shared/plan-menu.js?v=20261222d';
-import { esc } from '../../core/ui.js?v=20261222d';
-import { won } from './ui.js?v=20261222d';
-import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261222d';
-import { settleSummary } from './settlements.js?v=20261222d';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261224a';
+import { esc } from '../../core/ui.js?v=20261224a';
+import { won } from './ui.js?v=20261224a';
+import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261224a';
+import { settleSummary } from './settlements.js?v=20261224a';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false, history=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -245,7 +245,7 @@ export function salesView(root, model, state, open) {
   if(active && !state.side)reveal(left,active);
 }
 
-import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261222d';
+import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261224a';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');
@@ -258,7 +258,7 @@ export function projectBalances({projects,estimates,settlements}) {
 
 export function salesNav(state) {
   const tab=(key,name,on)=>`<button class="jh-btn" data-sales="${key}" aria-pressed="${on}" data-variant="${on?'primary':'secondary'}">${name}</button>`;
-  return '<strong>영업 통합</strong>'+tab('overview','종합현황',!!state.overview)+tab('in','견적·수금',!state.overview&&!state.pay)
+  return '<strong>영업관리</strong>'+tab('overview','종합현황',!!state.overview)+tab('in','견적·수금',!state.overview&&!state.pay)
     +(state.canPay?tab('out','지급·정산',!!state.pay):'');
 }
 

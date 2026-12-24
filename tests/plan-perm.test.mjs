@@ -24,7 +24,7 @@ const keysOf = (me) => sideConfig(def, 'home', '', me).sections.flatMap((s) => s
 ok(keysOf(sales).join() === 'home,projects,sales,comp,est,billing', '영업 칩 메뉴: ' + keysOf(sales).join());
 ok(keysOf(pl).join() === 'home,projects,payout,teamlabor,partners,contracts', '기획 칩 메뉴: ' + keysOf(pl).join());
 ok(keysOf(cl).join() === 'home,projects,closing,monthly,acct', '월말마감 칩 메뉴: ' + keysOf(cl).join());
-ok(keysOf(adm).length === 13, '관리자 영업 통합 포함');
+ok(keysOf(adm).length === 13, '관리자 영업관리 포함');
 const r = (me, key) => (resolveItem(def, key, me) || {}).key;
 ok(r(sales, 'payout') === 'home' && r(sales, 'closing') === 'home' && r(sales, 'comp') === 'comp' && r(adm, 'payout') === 'payout', '★ 못 여는 화면을 주소로 쳐도 홈으로');
 ok(resolveItem(def, 'comp', none) === null, '권한이 없으면 열 화면 없음(null)');
