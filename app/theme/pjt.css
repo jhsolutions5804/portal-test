@@ -835,5 +835,5 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
   & .pp-replist .ph-queues { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) fit-content(40%); }
   & .pp-replist .ph-box { overflow: hidden; min-height: 0; } & .pp-replist .ph-box header { flex: none; padding: var(--sp-3) var(--sp-4); } & .pp-replist .ph-list { flex: 1 1 auto; } & .pp-replist .jh-empty { margin: 0; padding: var(--sp-3); }
   & .pp-open { padding: 0; min-height: 0; display: flex; flex-direction: column; }
-  & .pp-open > .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } & .pp-open .jh-panel__head { display: flex; flex: none; padding: var(--sp-3); } & .pp-open .jh-plan__pad { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  & .pp-open > .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } & .pp-open .jh-panel__head { display: flex; flex: none; padding: var(--sp-3); } & .pp-open .jh-panel__head .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; } & .pp-open .jh-plan__pad { flex: 1 1 0; min-height: 0; align-content: start; padding: var(--sp-3); overflow: auto; scrollbar-width: thin; }
 }
