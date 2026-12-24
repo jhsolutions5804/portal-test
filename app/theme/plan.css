@@ -492,3 +492,8 @@ a.jh-plan__row { text-decoration: none; }
  .sales-modal .sales-page .jh-plan{margin:0}
  .sales-modal .sales-page .jh-plan__pad{grid-template-columns:minmax(0,1fr)}
 }
+.sales-modal.project-document .jh-dialog__panel{width:min(90vw,78rem);height:auto;max-height:88dvh}
+.project-document .sales-page .jh-plan>.jh-plan__bar:has([data-es-act="back"],[data-sl-act="back"]){display:none}
+.project-document .sales-page .jh-plan__totals{padding:1rem;background:var(--c-primary-weak);border-radius:.5rem}
+.project-document .sales-page .jh-plan__pad{min-width:0}
+.project-document .jh-plan>.jh-plan__bar:has([data-es-act="back"],[data-sl-act="back"])+.jh-card>.jh-panel__head{display:none}
