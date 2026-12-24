@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261224n';
-import { diffStructure, hasChanges } from './structure.js?v=20261224n';
-import { featuresOf } from './adapter.js?v=20261224n';
+import { esc } from '../../core/ui.js?v=20261224o';
+import { diffStructure, hasChanges } from './structure.js?v=20261224o';
+import { featuresOf } from './adapter.js?v=20261224o';
 const chip = (t, tone) => '<span class="jh-pjt__chip" data-tone="' + esc(tone || '') + '">' + esc(t) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
 /** 변경 요약 문구(확인 창·편집기 아래쪽) */
@@ -14,7 +14,7 @@ export function structureEditorHtml(st) {
   const E = st.editor; const S = E.S; const d = diffStructure(E.orig, S); const changed = hasChanges(d); const unit = S.unit || '대';
   const note = '<div class="jh-alert" data-tone="warn" role="status">공정 구조(단계·섹터·품목)를 고칩니다. <strong>단계 이름과 품목 번호는 체크 기록의 열쇠라서 이름을 바꿀 수 없습니다</strong>(지우고 새로 추가). 지워도 이미 체크한 기록은 남지만 더 이상 세지 않습니다. 저장하면 영업기획의 청구서 공정 연동도 이 구조를 씁니다. "프로젝트 화면 (기존)" 탭은 이전 구조로 보일 수 있습니다.' + (E.source === 'code' ? ' 지금은 구포털 기본 구조를 보고 있고, 저장하면 이 프로젝트의 구조 데이터로 저장됩니다.' : '') + '</div>';
   const stages = S.stages.map((s, i) => '<div class="jh-pjt__rec"><span class="jh-plan__line"><button type="button" class="jh-btn" data-variant="ghost" data-st-up="' + esc(s) + '" aria-label="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="jh-btn" data-variant="ghost" data-st-down="' + esc(s) + '" aria-label="아래로"' + (i === S.stages.length - 1 ? ' disabled' : '') + '>↓</button><strong>' + esc(s) + '</strong></span><span class="jh-plan__line"><label class="jh-plan__check"><input type="checkbox" data-st-inst="' + esc(s) + '"' + (S.installCols.indexOf(s) !== -1 ? ' checked' : '') + '> <span>설치로 묶기</span></label><button type="button" class="jh-btn" data-variant="ghost" data-st-sdel="' + esc(s) + '">삭제</button></span></div>').join('') || '<div class="jh-empty">단계가 없습니다. 아래에서 추가하세요.</div>';
-  const pptCard = card('공정표 PPT 표지', '<div class="jh-pjt__pad"><div class="jh-pjt__bar"><input class="jh-input" data-st-ppt="client" value="' + esc((S.ppt || {}).client || '') + '" placeholder="발주처 (예: 귀뚜라미 범양냉방)"><input class="jh-input" data-st-ppt="title" value="' + esc((S.ppt || {}).title || '') + '" placeholder="작업 이름 (예: FCU 설치) — 표지 제목이 \'FCU 설치 공정 진행율\'이 됩니다"></div></div>');
+  const pptCard = card('공정표 PPT 표지', '<div class="jh-pjt__pad"><div class="jh-pjt__bar"><input class="jh-input" data-st-ppt="client" value="' + esc((S.ppt || {}).client || '') + '" placeholder="표지에 적을 회사명 (보통 도급사)" aria-label="표지에 적을 회사명"><input class="jh-input" data-st-ppt="title" value="' + esc((S.ppt || {}).title || '') + '" placeholder="작업 이름 (예: FCU 설치) — 표지 제목이 \'FCU 설치 공정 진행율\'이 됩니다"></div></div>');
   const eff = featuresOf(S.features);
   const featCard = card('선택 기능', '<div class="jh-pjt__pad"><label class="jh-plan__check"><input type="checkbox" data-st-feat="layoutMap"' + (eff.layoutMap ? ' checked' : '') + '> <span>장비 배치도 — 도면 위에 장비 위치를 찍고, 주간 공정회의 PPT 에서 단계별 색으로 보여 줍니다</span></label><label class="jh-plan__check"><input type="checkbox" data-st-feat="weeklyReportPpt"' + (eff.weeklyReportPpt ? ' checked' : '') + '> <span>주간 공정회의 PPT — 화요일 기준 주간 자료(섹터마다 도면·장비 박스 색·주간 표)</span></label></div>');
   const stageCard = card('단계 (열)', '<div class="jh-pjt__pad">' + stages + '<div class="jh-pjt__bar"><input class="jh-input" data-st-newstage placeholder="새 단계 이름 (예: 반입, 입고검사, 시공검측)"><button type="button" class="jh-btn" data-variant="primary" data-st-act="add-stage">단계 추가</button></div><div class="jh-field__hint">"설치로 묶기"를 체크한 단계들은 화면에서 하나의 "설치" 단계로 묶여 보이고, 모두 체크돼야 설치 완료입니다(청구서 공정 연동의 설치 기준).</div></div>');

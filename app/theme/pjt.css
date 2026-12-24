@@ -864,7 +864,7 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
   .jh-rdoc { font-size: 10.5pt;
     & .jh-rdoc__sheet { gap: 5mm; } & .jh-rdoc__logo { height: 17mm; } & .jh-rdoc__head { padding-bottom: 4mm; } & .jh-rdoc__head h2 { font-size: 21pt; } & .jh-rdoc__head p { font-size: 11.5pt; }
     & .jh-rdoc__facts > div { grid-template-columns: 30mm minmax(0, 1fr); break-inside: avoid; } & .jh-rdoc__facts span { font-size: 9.5pt; padding: 2.2mm 3mm; } & .jh-rdoc__facts strong { padding: 2.2mm 3mm; }
-    & .jh-rdoc__box h3 { font-size: 11pt; padding: 2mm 3mm; } & .jh-rdoc__text { padding: 3mm 4mm; min-height: 54mm; } & [data-k="work"] .jh-rdoc__text { min-height: 100mm; }
+    & .jh-rdoc__box h3 { font-size: 11pt; padding: 2mm 3mm; } & .jh-rdoc__text { padding: 3mm 4mm; min-height: 46mm; } & [data-k="work"] .jh-rdoc__text { min-height: 86mm; }
   }
 }
 /* 프로젝트 홈 오른쪽 칸(PC)에서는 문서가 한눈에 들어오게 조금 촘촘히 */

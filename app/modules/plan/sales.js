@@ -1,9 +1,9 @@
-import { groupPlanItems } from '../../shared/plan-menu.js?v=20261224n';
-import { esc } from '../../core/ui.js?v=20261224n';
-import { isVendorCompany } from './logic.js?v=20261224n';
-import { won } from './ui.js?v=20261224n';
-import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261224n';
-import { settleSummary } from './settlements.js?v=20261224n';
+import { groupPlanItems } from '../../shared/plan-menu.js?v=20261224o';
+import { esc } from '../../core/ui.js?v=20261224o';
+import { isVendorCompany } from './logic.js?v=20261224o';
+import { won } from './ui.js?v=20261224o';
+import { filterEstimates, sortEstimates, clients, estSupply, itemAmt, estTotal, isEstActive } from './estimates.js?v=20261224o';
+import { settleSummary } from './settlements.js?v=20261224o';
 
 export function salesRows({companies, estimates, settlements, projects}, payout=false, history=false) {
   const names = new Map(companies.map(x => [x.id,x.company]));
@@ -248,7 +248,7 @@ export function salesView(root, model, state, open) {
   if(active && !state.side)reveal(left,active);
 }
 
-import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261224n';
+import { filterProjects, TYPE_LABEL, pjtSummary, settleAmountForPjt, settleBelongsToPjt, sortProjects } from './projects.js?v=20261224o';
 
 export function projectBalances({projects,estimates,settlements}) {
   const completed=settlements.filter(s=>s.docType==='payment' && s.status==='done');

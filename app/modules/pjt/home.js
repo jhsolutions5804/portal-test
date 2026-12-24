@@ -21,7 +21,6 @@ export function latestReports(docs, n) {
 }
 /** 기본정보 표시용 값(프로젝트 문서 → 줄 목록): 없으면 "미설정". 고정 프로젝트(pjt_settings)와 경량(pjt_registry) 문서의 필드가 같다 */
 export function infoRows(doc, unit) {
-  const d = doc || {}; const v = (x) => (x != null && String(x).trim() !== '' ? String(x) : '미설정'); const rows = [['현장명', v(d.site)], ['프로젝트명', v(d.name)], ['발주처', v(d.client)], ['PJT 내용', v(d.content)], ['품목', v(d.item)], ['물량', d.qty != null && d.qty !== '' ? d.qty + (unit || '대') : '미설정'], ['공사 시작일', v(d.startDate)]];
-  if (d.contractor) rows.splice(3, 0, ['시공사', String(d.contractor)]); if (d.partner) rows.splice(4, 0, ['도급사', String(d.partner)]); return rows;
+  const d = doc || {}; const v = (x) => (x != null && String(x).trim() !== '' ? String(x) : '미설정'); const rows = [['현장명', v(d.site)], ['프로젝트명', v(d.name)], ['발주처', v(d.client)], ['시공사', v(d.contractor)], ['도급사', v(d.partner)], ['PJT 내용', v(d.content)], ['품목', v(d.item)], ['물량', d.qty != null && d.qty !== '' ? d.qty + (unit || '대') : '미설정'], ['공사 시작일', v(d.startDate)]]; return rows;   // 발주처·시공사·도급사는 비어 있어도 항상 나온다(대표님 2026-12-24: 세 회사 구분)
 }
 export const statusLabel = (doc) => (doc && doc.status === 'ended' ? '종료' : '진행 중');

@@ -2,7 +2,7 @@
  * (형식·정리·프로파일 변환은 shared/pjt-structure.js — 영업기획과 같이 쓴다.) 형식 v1: { v: 1, unit: '대', stages: [단계 이름…](열 순서), installCols: [설치로 묶는 단계…], groups: [{ id, name, kw: [섹터 추정 키워드…], items: [{ id, name }…] }…] }
  * 체크 키는 "<품목 id>_<단계 이름>" 이라서 품목 id·단계 이름을 바꾸면 기존 체크가 이어지지 않는다 — 그래서 이름 변경은 막고(지우고 새로 추가), 지울 때는 영향(체크된 칸 수)을 알려 준다.
  * 저장 위치는 프로젝트마다 다르지만(어댑터/structure-store) 데이터 모양은 같다. */
-import { STRUCTURE_VERSION, emptyStructure, normalizeStructure, structureFromProfile, toProfile } from '../../shared/pjt-structure.js?v=20261224n';
+import { STRUCTURE_VERSION, emptyStructure, normalizeStructure, structureFromProfile, toProfile } from '../../shared/pjt-structure.js?v=20261224o';
 export { STRUCTURE_VERSION, emptyStructure, normalizeStructure, structureFromProfile, toProfile };
 const num = (v) => parseInt(v, 10);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -26,7 +26,7 @@ export function parseItemList(text) {
 const fail = (error) => ({ error });
 /** 선택 기능 켜기/끄기: layoutMap(장비 배치도)·weeklyReportPpt(주간 공정회의 PPT) */
 export function setFeature(S, name, on) { if (name !== 'layoutMap' && name !== 'weeklyReportPpt') return { error: '알 수 없는 기능입니다.' }; const o = clone(S); o.features = Object.assign({}, o.features); o.features[name] = !!on; return { S: o }; }
-/** 공정표 PPT 표지 문구(발주처·작업 이름) 변경 */
+/** 공정표 PPT 표지 문구(표지에 적을 회사명·작업 이름) 변경 */
 export function setPpt(S, field, value) { if (field !== 'client' && field !== 'title') return { error: '알 수 없는 항목입니다.' }; const o = clone(S); o.ppt = Object.assign({ client: '', title: '' }, o.ppt); o.ppt[field] = String(value == null ? '' : value).trim(); return { S: o }; }
 export function addStage(S, name) { const n = nameOk(name); if (!n) return fail('단계 이름이 비었거나 쓸 수 없는 문자(_ / . # $ [ ])가 있습니다.'); if (S.stages.indexOf(n) !== -1) return fail('이미 있는 단계입니다.'); const o = clone(S); o.stages.push(n); return { S: o }; }
 export function removeStage(S, name) { const o = clone(S); o.stages = o.stages.filter((s) => s !== name); o.installCols = o.installCols.filter((s) => s !== name); return { S: o }; }

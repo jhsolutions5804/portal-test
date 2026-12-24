@@ -1,16 +1,16 @@
-import { loadWorkers } from '../../shared/workers-data.js?v=20261224n';
-import { loadHolidays } from '../../shared/holidays.js?v=20261224n';
-import { findWorker, dateKey, monthlyStandardHours } from '../../shared/worktime.js?v=20261224n';
-import { loadRecord, loadMonth, writeClockIn, writeClockOut, writeManual } from './data.js?v=20261224n';
-import { clockState, buildClockIn, buildClockOut, validateManual, editPermission, yesterdayKey, recentMonths, monthTotals, dayLabel } from './logic.js?v=20261224n';
-import { clockWidgetHtml, inputPageHtml, msgHtml, dayDetail } from './view.js?v=20261224n';
-import { toast, esc } from '../../core/ui.js?v=20261224n';
-import { infoDialog } from '../../core/dialog.js?v=20261224n';
-import { sortByEmpNo } from '../../shared/worker-order.js?v=20261224n';
-import { functions, httpsCallable } from '../../core/firebase.js?v=20261224n';
-import { NFC_ENABLED, cleanWorkType, errorView, reviewRows, deviceRows, validateOffice, buttonResultText } from './nfc-logic.js?v=20261224n';
-import { makeNfcApi, makeTokenStore, getPosition, deviceLabel } from './nfc-data.js?v=20261224n';
-import { registerPageHtml, workTypeFieldHtml, reviewPageHtml } from './nfc-view.js?v=20261224n';
+import { loadWorkers } from '../../shared/workers-data.js?v=20261224o';
+import { loadHolidays } from '../../shared/holidays.js?v=20261224o';
+import { findWorker, dateKey, monthlyStandardHours } from '../../shared/worktime.js?v=20261224o';
+import { loadRecord, loadMonth, writeClockIn, writeClockOut, writeManual } from './data.js?v=20261224o';
+import { clockState, buildClockIn, buildClockOut, validateManual, editPermission, yesterdayKey, recentMonths, monthTotals, dayLabel } from './logic.js?v=20261224o';
+import { clockWidgetHtml, inputPageHtml, msgHtml, dayDetail } from './view.js?v=20261224o';
+import { toast, esc } from '../../core/ui.js?v=20261224o';
+import { infoDialog } from '../../core/dialog.js?v=20261224o';
+import { sortByEmpNo } from '../../shared/worker-order.js?v=20261224o';
+import { functions, httpsCallable } from '../../core/firebase.js?v=20261224o';
+import { NFC_ENABLED, cleanWorkType, errorView, reviewRows, deviceRows, validateOffice, buttonResultText } from './nfc-logic.js?v=20261224o';
+import { makeNfcApi, makeTokenStore, getPosition, deviceLabel } from './nfc-data.js?v=20261224o';
+import { registerPageHtml, workTypeFieldHtml, reviewPageHtml } from './nfc-view.js?v=20261224o';
 
 /* NFC 출퇴근(1-3-26) — 서버 함수 attendNfcAct 를 부르는 얇은 연결. NFC_ENABLED 가 꺼져 있으면 아래 연결은 모두 동작하지 않는다 */
 const nfcApi = () => makeNfcApi(httpsCallable(functions, 'attendNfcAct'));
