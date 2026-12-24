@@ -1,4 +1,4 @@
-import { groupPlanItems } from '../shared/plan-menu.js?v=20261224l';
+import { groupPlanItems } from '../shared/plan-menu.js?v=20261224m';
 // Test portal only. Keep the original navigation as the source of permissions and actions.
 export function menuTrial(app) {
   const side = app.querySelector('.jh-sidebar');

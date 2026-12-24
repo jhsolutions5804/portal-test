@@ -39,7 +39,7 @@ def run():
         pg = fresh('#/pjt/p1/home', 1836, 920); k = pg.evaluate(KPI)
         ok(k == [['44.4%', '완료 1 / 15대'], [f1(md) + '공수', str(T.month) + '월 · ' + str(T.day) + '일 투입'], ['3명', '공수 2.5'], ['D+208', D(-208) + ' 시작']], '★ 요약 카드: 공정율(체크 20/45)·이달 공수·오늘 출역·공사 기간', k)
         for key, title in [('progress', '섹터별 공정율 (2)'), ('manday', '날짜별 공수 (' + str(T.day) + ')'), ('today', '오늘 출역 (3)'), ('term', '기본정보')]:
-            pg.locator('[data-hm-kpi=' + key + ']').click(); t = pg.locator('.ph-work .jh-panel__head h3').text_content(); ok(title in t and pg.evaluate('document.activeElement.dataset.hmKpi') == key, '카드 "' + key + '" 를 누르면 목록이 열리고 키보드 자리가 남는다', t); shot(pg, 'open-' + key)
+            pg.locator('[data-hm-kpi=' + key + ']').click(); t = pg.locator('.ph-work .jh-panel__head h3').first.text_content(); ok(title in t and pg.evaluate('document.activeElement.dataset.hmKpi') == key, '카드 "' + key + '" 를 누르면 목록이 열리고 키보드 자리가 남는다', t); shot(pg, 'open-' + key)
         pg.locator('[data-hm-kpi=""]').click(); ok(pg.locator('.pp-home .ph-calendar').is_visible(), '닫기를 누르면 달력으로 돌아온다')
         pg.locator('[data-hm-view=reports]').click(); n = pg.locator('.ph-box em').all_text_contents(); miss = len([1 for i in range(0, T.day) if D(-i) not in REPS]); ok(n == [str(len(REPS)), str(miss)], '★ 공사일보 보기: 최근 일보 | 출역은 있는데 일보가 없는 날', [n, miss]); shot(pg, 'reports')
         pg.locator('[data-hm-view=calendar]').click(); pg.locator('[data-hm-day="' + D(-2) + '"]').click(); pg.wait_for_timeout(300); t = pg.locator('.pp-day').all_text_contents(); ok(len(t) == 2 and '가상 일정 -2' in t[0] and '작성됨' in t[1], '달력에서 날짜를 누르면 그날 일정과 공사일보가 함께 바뀐다', t)

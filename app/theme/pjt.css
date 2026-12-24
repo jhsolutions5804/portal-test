@@ -829,3 +829,11 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
 .pp-home:not([data-tri]):not([data-side="report"]) .ph-calendar .jh-cal-embed__grid:has(.jh-pjt__sform) { grid-template-columns: minmax(0, 1fr) clamp(22rem, 25%, 25rem); }
 @media (max-height: 800px) { @container ppslot (min-width: 30rem) { .pp-side.pp-day--rep .jh-pjt__sform .jh-pjt__pad { grid-template-rows: auto minmax(4.6rem, 1.6fr) minmax(4rem, 1fr) auto auto !important; } } }
 .pp-day:not(.pp-side) { @container ppslot (max-width: 25rem) { & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__pad { gap: var(--u-6); } } }
+/* 넓은 화면: 「일보 목록」은 공사일보 칸에, 요약 카드의 목록은 일정 칸에 연다(달력은 늘 그대로) */
+.ph-home.pp-home[data-tri] {
+  & > .pp-replist { grid-column: 2; grid-row: 2 / -1; min-height: 0; min-width: 0; overflow: hidden; }
+  & .pp-replist .ph-queues { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) fit-content(40%); }
+  & .pp-replist .ph-box { overflow: hidden; min-height: 0; } & .pp-replist .ph-box header { flex: none; padding: var(--sp-3) var(--sp-4); } & .pp-replist .ph-list { flex: 1 1 auto; } & .pp-replist .jh-empty { margin: 0; padding: var(--sp-3); }
+  & .pp-open { padding: 0; min-height: 0; display: flex; flex-direction: column; }
+  & .pp-open > .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } & .pp-open .jh-panel__head { display: flex; flex: none; padding: var(--sp-3); } & .pp-open .jh-plan__pad { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
+}
