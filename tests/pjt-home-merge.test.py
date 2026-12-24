@@ -1,6 +1,6 @@
 """프로젝트 홈에 합쳐진 공사일보·일정(PC, 2026-12-24) — 실제 크로미움에서 실제 셸·화면으로 본다. 서버 접근(core/firebase.js)만 가짜.
 보는 것: 옛 주소, 한 화면에 들어오는지, 불러오기·임시저장·저장·수정·인쇄, 쓰던 내용이 사라지지 않는지, 일정 등록·수정·삭제, 조회만 하는 사람, 폰.
-공개 저장소이므로 가짜 값만 쓴다. 준비는 pjt-home-desk.test.py 의 앞부분을 읽어 쓴다. 이 파일은 파이썬 % 서식을 쓰지 않는다."""
+공개 저장소이므로 가짜 값만 쓴다. 준비는 pjt-home-desk.test.py 의 앞부분을 읽어 쓴다. 창이 1320px 보다 좁을 때의 배치(오른쪽 칸에서 일정 ↔ 일보를 바꿔 본다)로 돌린다. 넓은 화면은 pjt-home-tri.test.py. 이 파일은 파이썬 % 서식을 쓰지 않는다."""
 import os, sys, json
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pjt-home-desk.test.py'); _s = open(_p, encoding='utf-8').read(); H = {'__name__': 'mergeprefix', '__file__': _p}
 exec(compile(_s[:_s.index('\ndef run():')], 'prefix', 'exec'), H)
@@ -13,7 +13,7 @@ G = '() => { const n = [...document.querySelectorAll(".jh-legacy__native")].find
 def run():
     with _ns['sync_playwright']() as p:
         b = p.chromium.launch(); errs = []
-        def fresh(hash_, w=1836, h=920, me=None, slow=0):
+        def fresh(hash_, w=1300, h=920, me=None, slow=0):
             pg = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2 if SHOTS else 1); pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(6000)
             pg.route('**/core/firebase.js*', lambda r: r.fulfill(status=200, content_type='text/javascript', body=fake(slow))); pg.route('**/x.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=_ns['PAGE'])); pg.add_init_script('window.print = () => { window.__printed = (document.getElementById("pjt-print-area") || {}).textContent || ""; };')
             pg.goto(BASE + '/portal-test/x.html?' + json.dumps(me or ADMIN) + '#/pjt/home'); pg.wait_for_selector('.jh-legacy[data-dyn=ready]', state='attached'); go(pg, hash_); pg.wait_for_selector('.jh-legacy__native:not([hidden]) :is(.pp-home, .jh-phome2, .jh-pjt__splitrep)'); pg.wait_for_timeout(400); return pg
@@ -21,7 +21,7 @@ def run():
         def shot(pg, n):
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, n + '.png'))
         W = '.pp-day [data-rp-f=content]'; day = lambda pg, k: (pg.locator('[data-hm-day="' + k + '"]').click(), pg.wait_for_timeout(300)); sel = lambda pg: pg.locator('.pp-home [aria-current=date]').get_attribute('data-hm-day'); head = lambda pg: pg.locator('.pp-day .jh-panel__head h3').first.text_content(); dot = lambda k: k.replace('-', '. ')
-        for w, h in [(1836, 920), (2560, 1300), (1536, 730), (1366, 650), (1000, 700)]:
+        for w, h in [(1300, 920), (1000, 700)]:
             pg = fresh('#/pjt/p1/report/' + TODAY, w, h); g = pg.evaluate(G); shot(pg, 'merge-' + str(w)); ok(g['wide'] <= 0 and g['over'] <= 0 and g['innerw'] <= 0 and g['hit'] == 0 and g['bar'] <= 1 and g['save'] and (h < 900 or g['inner'] <= 1), '★ 일보 쓰기 ' + str(w) + '×' + str(h) + ': 달력과 함께 한 화면, 저장 버튼이 늘 보인다' + ('(입력칸 전부)' if h >= 900 else ''), g); pg.close()
         # 주소: 옛 주소로 와도 홈의 그 날짜가 열리고, 다른 날짜를 보다가 같은 링크를 다시 눌러도 그 날짜로
         pg = fresh('#/pjt/p1/report/' + D(-2)); ok(pg.evaluate('location.hash') == HOME + '/' + D(-2) + '/report' and dot(D(-2)) in head(pg) and pg.locator('.pp-day .jh-pjt__paper').is_visible(), '★ 옛 공사일보 주소 → 홈에서 그 날짜의 일보', [pg.evaluate('location.hash'), head(pg)])
@@ -46,6 +46,6 @@ def run():
         pg = fresh('#/pjt/p1/report', 390, 844); ok('/report' in pg.evaluate('location.hash') and '/home/' not in pg.evaluate('location.hash') and pg.locator('.jh-pjt__splitrep .jh-pjt__calgrid').is_visible() and pg.locator('.jh-sidenav a[href$="/report"]').is_visible(), '★ 폰: 공사일보는 전처럼 따로 있다(달력 → 날짜를 누르면 팝업)', pg.evaluate('location.hash')); shot(pg, 'merge-phone'); pg.close()
         ok(not errs, '화면 오류 없음', errs); b.close()
 run()
-pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 30
+pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 27
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건 < ' + str(FLOOR) + ')')
 print('\n' + ('실패 ' + str(fail_n) + '건 / 통과 ' + str(pass_n) if fail_n else '전부 통과 (' + str(pass_n) + '건)')); sys.exit(1 if fail_n else 0)

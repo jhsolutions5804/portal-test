@@ -19,7 +19,7 @@ def fake(break_=''):
     s = FAKE_FB.replace('window.__saved = [];', 'window.__saved = []; Object.assign(DATA.pjt_registry, ' + json.dumps(EXTRA) + '); Object.assign(DATA, ' + json.dumps(d) + ');', 1)
     return s.replace('export const getDocs = async (q) => ', 'export const getDocs = async (q) => { if (/' + break_ + '/.test(q.__col)) throw new Error("가짜 읽기 실패"); return ', 1).replace('mkSnap(DATA[q.__col]);', 'mkSnap(DATA[q.__col]); };', 1) if break_ else s
 KPI = '() => [...document.querySelectorAll(".pp-home .jh-plan__kpi")].map((k) => [k.querySelector("strong").textContent.replace(/\\s+/g, ""), k.querySelector("small").textContent])'
-BOX = '() => { const n = [...document.querySelectorAll(".jh-legacy__native")].find((x) => !x.hidden); const b = (q) => Math.round(document.querySelector(q).getBoundingClientRect().bottom); const cells = [...document.querySelectorAll(".pp-home .jh-cal__day")]; return { over: n.scrollHeight - n.clientHeight, wide: n.scrollWidth - n.clientWidth, foot: b(".pp-home footer"), rep: b(".pp-rep"), day: b(".pp-day"), cal: b(".pp-home .jh-cal__grid"), cell: Math.min(...cells.map((c) => c.clientHeight)), num: cells.filter((c) => c.querySelector(".jh-cal__num").getBoundingClientRect().bottom > c.getBoundingClientRect().bottom).length, view: innerHeight, hit: cells.filter((c) => { const k = c.querySelector(".pp-count"); return k && k.getBoundingClientRect().left < c.querySelector(".jh-cal__num").getBoundingClientRect().right && c.querySelector(".jh-cal__num").getBoundingClientRect().width < c.clientWidth * .8; }).length }; }'
+BOX = '() => { const n = [...document.querySelectorAll(".jh-legacy__native")].find((x) => !x.hidden); const b = (q) => Math.round(document.querySelector(q).getBoundingClientRect().bottom); const cells = [...document.querySelectorAll(".pp-home .jh-cal__day")]; return { over: n.scrollHeight - n.clientHeight, wide: n.scrollWidth - n.clientWidth, foot: b(".pp-home footer"), rep: document.querySelector(".pp-rep") ? b(".pp-rep") : 0, day: b(".pp-day"), cal: b(".pp-home .jh-cal__grid"), cell: Math.min(...cells.map((c) => c.clientHeight)), num: cells.filter((c) => c.querySelector(".jh-cal__num").getBoundingClientRect().bottom > c.getBoundingClientRect().bottom).length, view: innerHeight, hit: cells.filter((c) => { const k = c.querySelector(".pp-count"); return k && k.getBoundingClientRect().width && k.getBoundingClientRect().left < c.querySelector(".jh-cal__num").getBoundingClientRect().right && c.querySelector(".jh-cal__num").getBoundingClientRect().width < c.clientWidth * .8; }).length }; }'
 def run():
     with _ns['sync_playwright']() as p:
         b = p.chromium.launch(); errs = []
@@ -30,7 +30,7 @@ def run():
         def shot(pg, n):
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, n + '.png'))
         md = 2.5 * T.day; f1 = lambda x: format(x, '.1f')
-        for w, h in [(1836, 920), (1536, 730), (1366, 650), (2560, 1300)]:
+        for w, h in [(1836, 920), (1536, 730), (1366, 650), (2560, 1300), (1300, 760)]:
             pg = fresh('#/pjt/p1/home', w, h); g = pg.evaluate(BOX); shot(pg, 'desk-' + str(w))
             ok(g['wide'] <= 0 and g['num'] == 0 and g['hit'] == 0 and g['rep'] <= g['day'], '홈 ' + str(w) + '×' + str(h) + ': 옆으로 넘치지 않고 날짜·공사일보가 칸 안에 있다', g)
             ok(g['over'] <= 0 and g['foot'] <= g['view'], '★ 홈 ' + str(w) + '×' + str(h) + ': 달력·그날 일정·공사일보·기본정보가 스크롤 없이 한 화면에', g)
@@ -42,7 +42,7 @@ def run():
             pg.locator('[data-hm-kpi=' + key + ']').click(); t = pg.locator('.ph-work .jh-panel__head h3').text_content(); ok(title in t and pg.evaluate('document.activeElement.dataset.hmKpi') == key, '카드 "' + key + '" 를 누르면 목록이 열리고 키보드 자리가 남는다', t); shot(pg, 'open-' + key)
         pg.locator('[data-hm-kpi=""]').click(); ok(pg.locator('.pp-home .ph-calendar').is_visible(), '닫기를 누르면 달력으로 돌아온다')
         pg.locator('[data-hm-view=reports]').click(); n = pg.locator('.ph-box em').all_text_contents(); miss = len([1 for i in range(0, T.day) if D(-i) not in REPS]); ok(n == [str(len(REPS)), str(miss)], '★ 공사일보 보기: 최근 일보 | 출역은 있는데 일보가 없는 날', [n, miss]); shot(pg, 'reports')
-        pg.locator('[data-hm-view=calendar]').click(); pg.locator('[data-hm-day="' + D(-2) + '"]').click(); t = pg.locator('.pp-day').text_content(); ok('가상 일정 -2' in t and '작성됨' in t and '일보 보기' in t, '달력에서 날짜를 누르면 오른쪽이 그날 일정·공사일보로 바뀐다', t)
+        pg.locator('[data-hm-view=calendar]').click(); pg.locator('[data-hm-day="' + D(-2) + '"]').click(); pg.wait_for_timeout(300); t = pg.locator('.pp-day').all_text_contents(); ok(len(t) == 2 and '가상 일정 -2' in t[0] and '작성됨' in t[1], '달력에서 날짜를 누르면 그날 일정과 공사일보가 함께 바뀐다', t)
         m = pg.locator('.pp-home .jh-cal__title').text_content(); pg.locator('[data-hm-nav="1"]').click(); m2 = pg.locator('.pp-home .jh-cal__title').text_content(); pg.locator('[data-hm-nav=today]').click(); ok(m != m2 and pg.locator('.pp-home [aria-current=date]').get_attribute('data-hm-day') == TODAY, '다음 달·오늘 이동', [m, m2]); pg.close()
         # 같은 데이터를 공정 탭·출역 탭 화면은 어떻게 보여 주는지 맞대 본다
         pg = fresh('#/pjt/p1/progress', 1836, 920); pg.wait_for_selector('.jh-pjt__kpis'); t = pg.locator('.jh-pjt__kpis').text_content(); ok('전체 공정율' in t and k[0][0] in t, '★ 홈의 공정율 = 공정 탭의 전체 공정율', [k[0], t[:80]]); pg.close()
@@ -52,6 +52,6 @@ def run():
         pg.set_viewport_size({'width': 1366, 'height': 768}); pg.wait_for_selector('.pp-home'); pg.wait_for_timeout(400); k = pg.evaluate(KPI); ok(k[0][0] == '44.4%', '창을 넓히면 PC 구성으로 바뀌고 요약 값도 채워진다', k); pg.close()
         ok(not errs, '화면 오류 없음', errs); b.close()
 run()
-pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 24
+pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 26
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건 < ' + str(FLOOR) + ')')
 print('\n' + ('실패 ' + str(fail_n) + '건 / 통과 ' + str(pass_n) if fail_n else '전부 통과 (' + str(pass_n) + '건)')); sys.exit(1 if fail_n else 0)
