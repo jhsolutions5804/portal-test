@@ -1,6 +1,6 @@
-import { auth, db, doc, getDoc, getDocs, collection, onAuthStateChanged, signInWithEmailAndPassword, signOut } from './firebase.js?v=20261224b';
-import { accessibleKeys } from '../shared/pjt-access.js?v=20261224b';
-import { DOMAIN } from './config.js?v=20261224b';
+import { auth, db, doc, getDoc, getDocs, collection, onAuthStateChanged, signInWithEmailAndPassword, signOut } from './firebase.js?v=20261224c';
+import { accessibleKeys } from '../shared/pjt-access.js?v=20261224c';
+import { DOMAIN } from './config.js?v=20261224c';
 
 export function authErrorMessage(code) {
   const m = {

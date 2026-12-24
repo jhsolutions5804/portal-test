@@ -1,12 +1,13 @@
-import { esc } from '../../core/ui.js?v=20261224b';
-import { contractTotals, periodDays } from './contracts.js?v=20261224b';
-import { docFileName } from '../../shared/doc-filename.js?v=20261224b';
+import { esc } from '../../core/ui.js?v=20261224c';
+import { FORM, contractTotals, periodDays, worksOf, workAmount, worksTotal } from './contracts.js?v=20261224c';
+import { docFileName } from '../../shared/doc-filename.js?v=20261224c';
 const w = (n) => Math.round(Number(n) || 0).toLocaleString('ko-KR');
 const nl = (s) => esc(s).replace(/\n/g, '<br>');
 const dot = (d) => (d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1년 $2월 $3일') : '____년 __월 __일');
 const CSS = '@page{size:A4;margin:18mm 16mm}*{box-sizing:border-box;font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',sans-serif}body{margin:0;color:#111;font-size:12px;line-height:1.7}h1{text-align:center;font-size:24px;letter-spacing:6px;margin:0 0 4px}.no{text-align:center;color:#555;margin-bottom:14px}.lead{margin:10px 0 14px;text-align:justify}h2{font-size:13px;margin:14px 0 4px}table.k{width:100%;border-collapse:collapse;margin:4px 0}table.k th,table.k td{border:1px solid #888;padding:5px 8px;font-size:11.5px;vertical-align:top}table.k th{background:#f1f3f6;width:23%;text-align:left}p{margin:2px 0}.sig{display:flex;gap:16px;margin-top:22px}.sig>div{flex:1;border:1px solid #888;padding:10px 12px}.sig b{display:block;margin-bottom:6px}.date{text-align:center;margin:18px 0 6px;font-size:13px}.stamp{display:inline-block;margin-left:10px;color:#666}';
 /** 하도급(위탁) 계약서 인쇄 문서(A4). 조항 문구는 일반적인 구성이며, 입력한 내용만 채워 넣는다 — 서명 전에 법무 검토를 받는 것을 전제로 한 초안 양식 */
 export function contractDocPage(c, o) {
+  if (c.form === FORM) return contractDocPage2(c, o || {});   // 새 양식. 아래는 예전 9개 조 양식(이미 발급한 계약서용) — 고치지 않는다
   const x = o || {}; const t = contractTotals(c); const d = periodDays(c); const iss = c.issuer || {}, par = c.partner || {};
   const party = (label, p, signedDate) => '<div><b>' + label + '</b>상호: ' + esc(p.company || '') + '<br>사업자등록번호: ' + esc(p.bizno || '') + '<br>주소: ' + esc(p.address || '') + '<br>대표자: ' + esc(p.ceo || '') + ' <span class="stamp">(서명 또는 기명날인)</span><br><span style="color:#666">서명일: ' + dot(signedDate) + '</span></div>';
   const row = (th, td) => '<tr><th>' + th + '</th><td>' + td + '</td></tr>';
@@ -23,5 +24,51 @@ export function contractDocPage(c, o) {
     + '<h2>제8조 (특약사항)</h2><table class="k">' + row('내용', c.special ? nl(c.special) : '없음') + '</table>'
     + '<h2>제9조 (계약의 변경)</h2><p>이 계약의 내용을 변경하는 경우 갑과 을은 변경 내용을 적은 서면에 서명 또는 기명날인한다.</p>'
     + '<div class="date">' + dot(c.issuedDate) + '</div><div class="sig">' + party('원사업자 (갑)', iss, c.issuerSignedDate) + party('수급사업자 (을)', par, c.partnerSignedDate) + '</div>'
+    + '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},250);}</scr' + 'ipt>';
+}
+
+const CSS2 = CSS + '@page{@bottom-center{content:counter(page) " / " counter(pages);font-size:10px;color:#666}}h2{break-after:avoid}ol{margin:2px 0;padding-left:20px}li{margin:1px 0;text-align:justify}p{text-align:justify}table.k tr,.sig{break-inside:avoid}table.w th{width:auto;text-align:center}table.w td.n{text-align:right;white-space:nowrap}.att{break-before:page}.att h1{font-size:18px;letter-spacing:2px}ul.f{margin:2px 0;padding-left:18px}';
+/** 하도급 계약서 새 양식(form 2): 19개 조 + 별첨 1 공사내역서 · 2 공정표 · 3 안전보건 준수사항. 하도급법이 금지한 부당특약이 되지 않도록 산업재해·추가공사·공제 조항은 각자의 법정 책임과 서면 합의를 기준으로 적었다. 서명 전 법무 검토를 전제로 한 초안 */
+function contractDocPage2(c, x) {
+  const t = contractTotals(c), d = periodDays(c); const iss = c.issuer || {}, par = c.partner || {}; const v = (s) => String(s == null ? '' : s).trim(); const B = '________'; const e = (s, alt) => (v(s) ? nl(v(s)) : alt == null ? B : alt);
+  const change = c.kind === 'change'; const kind = change ? '하도급 변경 계약서' : '하도급 계약서';
+  const row = (th, td) => '<tr><th>' + th + '</th><td>' + td + '</td></tr>'; const k = (rows) => '<table class="k">' + rows.join('') + '</table>'; const h = (n, s) => '<h2>제' + n + '조 (' + s + ')</h2>'; const ol = (list) => '<ol>' + list.filter(Boolean).map((s) => '<li>' + s + '</li>').join('') + '</ol>'; const p = (s) => '<p>' + s + '</p>';
+  const works = worksOf(c), unit = c.priceType === 'unit'; const comma = (n) => { const q = String(n == null ? '' : n).replace(/,/g, '').trim(); return q === '' ? '' : Number.isFinite(Number(q)) ? Number(q).toLocaleString('ko-KR') : esc(q); };
+  const two = (label, a, b) => '<tr><th>' + label + '</th><td>' + a + '</td><td>' + b + '</td></tr>'; const lines = (s) => v(s).split('\n').map((y) => y.trim()).filter(Boolean);
+  const sign = (label, q, date) => '<div><b>' + label + '</b>상호: ' + esc(q.company || '') + '<br>주소: ' + esc(q.address || '') + '<br>대표자: ' + esc(q.ceo || '') + ' <span class="stamp">(서명 또는 기명날인)</span><br><span style="color:#666">서명일: ' + dot(date) + '</span></div>';
+  const name = docFileName({ group: 'project', project: x.projectName, kind, no: c.no, party: par.company, date: c.issuedDate || c.consignDate }) || ((c.title || '계약서') + ' ' + (c.no || ''));
+  const body = [
+    p('원사업자 <b>' + esc(iss.company || B) + '</b>(이하 "갑")와 수급사업자 <b>' + esc(par.company || B) + '</b>(이하 "을")는 신의성실의 원칙에 따라 아래와 같이 ' + (change ? '하도급 변경 계약' : '하도급 계약') + '을 체결한다.' + (change && x.parentNo ? ' 이 계약은 계약번호 ' + esc(x.parentNo) + ' 계약의 내용을 아래와 같이 바꾸는 것이다.' : '')),
+    h(1, '계약 당사자 및 공사 개요'), '<table class="k"><tr><th>구분</th><th>원사업자 (갑)</th><th>수급사업자 (을)</th></tr>' + two('상호', esc(iss.company || ''), esc(par.company || '')) + two('대표자', esc(iss.ceo || ''), esc(par.ceo || '')) + two('사업자등록번호', esc(iss.bizno || ''), esc(par.bizno || '')) + two('건설업 등록번호', e(c.issuerLicense, ''), e(c.partnerLicense, '')) + two('주소', esc(iss.address || ''), esc(par.address || '')) + two('연락처', esc(iss.tel || ''), esc(par.tel || '')) + '</table>',
+    k([row('공사명', esc(x.projectName || c.title || '')), row('위탁일', dot(c.consignDate)), row('위탁 내용', e(c.scope)), row('공사 장소', e(c.site)), row('원도급 발주처·계약명', e(c.upstream, '-')), row('계약번호', esc(c.no || '(발급 전)'))]),
+    h(2, '계약 문서'), p('계약 문서는 이 계약서, 별첨 1 공사내역서, 별첨 2 공정표, 별첨 3 안전보건 준수사항으로 구성하며, 내용이 서로 다르면 이 계약서를 먼저 적용한다. 원도급 계약의 조건은 갑이 을에게 서면으로 알린 것 중 이 공사에 관련된 범위에서만 적용한다.'),
+    h(3, '계약금액'), k([row('하도급대금', '금 ' + w(t.total) + '원 (공급가액 ' + w(t.supply) + '원 + 부가가치세 ' + w(t.vat) + '원)'), row('계약 방식', unit ? '단가 계약 — 실제 시공 물량에 별첨 1의 단가를 곱해 정산한다.' : '정액 계약 — 위탁 내용이 바뀌지 않으면 금액을 바꾸지 않는다.')]),
+    ol(['설계변경이나 추가 공사가 필요하면 갑은 시공 전에 내용과 금액을 적은 서면을 을에게 발급한다. 갑이 지시한 추가 공사는 서면 합의가 늦어져도 별첨 1의 단가 또는 협의한 금액으로 대금을 지급한다.', '갑이 발주처로부터 설계변경이나 물가 변동으로 계약금액을 조정받으면 을의 하도급대금도 그 내용과 비율에 따라 관계 법령이 정한 기간 안에 조정한다.', '하도급대금 연동 및 그 밖의 대금 조정: ' + e(c.adjustment, '관계 법령에 따르며, 법령에서 정한 연동 대상이면 따로 약정서를 작성한다.')]),
+    h(4, '대금 지급'), k([row('선급금', e(c.advance, '없음')), row('기성금', e(c.progressPay, '없음')), row('지급방법', e(c.payMethod)), row('지급기일', e(c.payDue))]),
+    ol(['위 지급기일에도 불구하고 갑은 목적물을 받은 날(기성은 확인한 날)부터 60일 이내에 대금을 지급한다. 갑이 발주처로부터 준공금이나 기성금을 받으면 을의 시공 부분에 해당하는 금액을 받은 날부터 15일 이내에 지급한다.', '갑이 발주처로부터 선급금을 받으면 그 내용과 비율에 따라 받은 날(이 계약 체결 전에 받았으면 계약 체결일)부터 15일 이내에 을에게 지급한다.', '대금은 을 명의 계좌로 지급하며, 지급이 늦어지면 관계 법령에 따라 고시된 이율의 지연이자를 더해 지급한다.', '갑은 법령에 근거가 있거나 을과 서면으로 합의한 경우가 아니면 대금에서 공제하지 않는다.', '갑이 요청하면 을은 이 공사의 임금과 자재대 지급 내역을 제출한다. 체불이 확인되면 갑은 법령에 따르거나 을의 서면 동의를 받아 근로자 등에게 직접 지급하고 그만큼 대금에서 정산할 수 있다.']),
+    h(5, '공사기간 및 공정'), k([row('착공일', dot(c.startDate)), row('준공일', dot(c.endDate) + (d ? ' (' + d + '일간)' : '')), row('납품·인도 시기와 장소', e(c.delivery, '준공일에 공사 장소에서 인도')), row('야간·휴일 작업', c.nightCost === 'incl' ? '비용은 계약금액에 포함한다. 다만 공사기간 단축 등 갑의 요청으로 추가되는 작업은 따로 정산한다.' : '사전에 협의하고 비용은 따로 정산한다.')]),
+    ol(['을은 별첨 2 공정표와 갑이 알린 전체 공정에 맞춰 시공하고, 갑이 요청하면 주간 공정과 인원 투입 계획을 제출한다.', '갑은 착수 전에 작업 장소, 반입 동선, 양중 등 공사에 필요한 조건을 제공한다.']),
+    h(6, '공사기간 연장 및 지연배상'), ol(['갑의 지시, 발주처 사정, 앞선 공정의 지연, 천재지변 등 을에게 책임이 없는 사유로 늦어지면 그만큼 공사기간을 연장하고, 늘어난 비용은 협의해 정산한다.', v(c.delayRate) && Number(c.delayRate) > 0 ? '을의 책임으로 준공이 늦어지면 을은 지연된 날마다 계약금액의 ' + esc(v(c.delayRate)) + '%를 지연배상금으로 낸다.' + (v(c.delayCap) ? ' 합계는 계약금액의 ' + esc(v(c.delayCap)) + '%를 넘지 않는다.' : '') + ' 갑이 이미 인수한 부분의 금액은 계산에서 뺀다.' : '을의 책임으로 준공이 늦어지면 을은 그로 인해 갑이 입은 실제 손해를 배상한다.', '갑의 검사에 걸린 기간은 지연된 날에 넣지 않는다.']),
+    h(7, '시공 책임 및 품질'), k([row('갑이 제공하는 원재료 등', c.materials && c.materials.provided ? e(c.materials.detail) : '없음'), row('그 밖의 자재·장비·공구', e(c.equipment, '을이 부담한다.'))]), ol(['을은 설계도서, 시방서, 관계 법령과 갑이 서면으로 알린 발주처 기준에 맞게 시공한다.', '을의 잘못으로 불합격한 부분은 을이 비용을 들여 다시 시공한다.', '을은 갑이 제공한 자재를 주의해서 보관·사용하고 남은 것을 정산한다.']),
+    h(8, '인력 및 현장 관리'), k([row('을의 현장 대리인', e(c.foreman, '착수 전에 갑에게 서면으로 알린다.'))]), ol(['갑과 을은 작업 순서와 위치 등 공사 조정을 현장 대리인을 통해 협의한다. 갑은 을의 근로자에게 직접 업무 지시를 하지 않는다. 다만 위급한 위험을 막기 위한 조치는 예외로 한다.', '을은 투입 근로자의 이름, 연락처, 자격과 교육 이수 내역을 사전에 제출한다. 갑은 이 정보를 출입과 안전관리 목적으로만 쓰고, 을은 근로자에게 제공 사실을 알리고 필요한 동의를 받는다.', '을은 근로자에게 임금을 제때 지급하고 노동관계 법령과 사회보험 관계 법령에 따른 사용자 의무를 이행한다.']),
+    h(9, '재하도급 금지'), p('을은 법령이 허용하는 경우로서 갑의 서면 동의를 받은 때가 아니면 공사의 전부 또는 일부를 다른 사람에게 다시 하도급하지 못한다.'),
+    h(10, '안전보건 및 산업재해'), ol(['갑과 을은 산업안전보건법 등 관계 법령에 따른 각자의 의무를 이행하고, 을은 별첨 3 안전보건 준수사항을 근로자가 지키게 한다.', '갑은 안전관리에 필요한 시설과 정보를 제공하고, 법령에 따라 갑이 부담해야 하는 안전관리 비용을 을에게 떠넘기지 않는다.', '재해가 발생하면 을은 즉시 작업을 멈추고 갑에게 알리며, 갑과 을은 구호와 법정 보고에 협력한다. 재해로 인한 책임과 비용은 관계 법령과 각자의 책임 비율에 따라 부담한다.', '갑과 을은 법령에 따라 각자 가입해야 하는 보험에 가입한다.' + (v(c.insurance) ? ' 추가 보험: ' + e(c.insurance) : '')]),
+    h(11, '준공 검사 및 인수'), k([row('검사의 방법과 시기', e(c.inspection))]), p('을은 공사를 마치면 갑에게 서면으로 알린다. 갑은 통보를 받은 날부터 10일 이내에 검사 결과를 서면으로 알리며, 정당한 사유 없이 이 기간 안에 알리지 않으면 검사에 합격한 것으로 본다.'),
+    h(12, '하자담보'), ol(['을은 인수일부터 ' + (v(c.defectYears) ? esc(v(c.defectYears)) + '년' : '관계 법령이 정한 기간') + ' 동안 을의 시공 잘못으로 생긴 하자를 보수한다. 갑이 제공한 자재나 갑의 지시 때문에 생긴 하자는 제외한다.', '을이 통보를 받고도 협의한 기간 안에 보수하지 않으면 갑은 다른 업체에 맡기고 실제 든 비용을 을에게 청구할 수 있다.', v(c.defectBondRate) && Number(c.defectBondRate) > 0 ? '을은 준공 때 계약금액의 ' + esc(v(c.defectBondRate)) + '%에 해당하는 하자보수보증서를 제출한다. 현금으로 맡긴 경우 갑은 하자담보 기간이 끝나면 바로 돌려준다.' : '', v(c.defect) ? '추가 약정: ' + e(c.defect) : '']),
+    h(13, '계약이행 및 대금지급 보증'), p('법령에 따라 대금지급을 보증해야 하는 공사이면 갑은 계약 체결일부터 30일 이내에 을에게 지급보증서를 교부한다. ' + (v(c.performBondRate) && Number(c.performBondRate) > 0 ? '을은 계약금액의 ' + esc(v(c.performBondRate)) + '%에 해당하는 계약이행보증서를 갑에게 제출한다. 다만 갑이 의무인 지급보증을 하지 않으면 을은 제출하지 않을 수 있다.' : '을의 계약이행보증은 법령에서 정한 바에 따른다.')),
+    h(14, '계약의 해제·해지'), ol(['상대방이 계약을 중대하게 어기고 7일 이상의 기간을 정한 서면 요구에도 고치지 않으면 계약의 전부 또는 일부를 해제·해지할 수 있다.', '갑은 을이 정당한 이유 없이 착공하지 않거나 준공이 불가능할 만큼 공정을 늦춘 경우, 제9조를 어긴 경우 또는 영업정지 등으로 공사를 계속할 수 없는 경우 해지할 수 있다.', '을은 갑이 대금을 지급하지 않거나 갑의 사유로 공사를 계속할 수 없는 경우 해지할 수 있다.', '해지하면 이미 시공한 부분을 함께 확인해 대금을 정산하고, 책임이 있는 쪽이 상대방의 손해를 배상한다.']),
+    h(15, '손해배상 및 부당특약 금지'), p('갑과 을은 자기 책임으로 상대방에게 끼친 손해를 배상한다. 이 계약의 내용 중 관계 법령이 금지한 부당한 특약에 해당하는 부분은 적용하지 않는다.'),
+    h(16, '비밀유지'), p('갑과 을은 이 공사에서 알게 된 상대방과 발주처의 기술·영업·도면 정보와 개인정보를 계약 기간과 종료 후 ' + esc(v(c.secretYears) || '3') + '년 동안 다른 사람에게 공개하지 않는다. 법령에 따라 제출하거나 신고하는 경우는 예외로 한다.'),
+    h(17, '분쟁 해결'), p('분쟁은 먼저 협의로 해결하고, 협의가 되지 않으면 하도급분쟁조정협의회의 조정을 신청할 수 있다. 소송은 ' + (v(c.court) ? e(c.court) : '민사소송법에 따른 관할 법원') + '에 제기한다.'),
+    h(18, '특약사항'), p(e(c.special, '없음')),
+    h(19, '기타'), ol(['이 계약서에 없는 사항은 하도급거래 공정화에 관한 법률, 건설산업기본법 등 관계 법령에 따른다.', '계약 내용을 바꾸려면 갑과 을이 서명 또는 기명날인한 서면으로 한다.', '갑은 을이 착공하기 전에 이 계약서를 발급하고, 2부를 작성해 갑과 을이 각각 1부씩 보관한다.']),
+    '<div class="date">' + dot(c.issuedDate) + '</div><div class="sig">' + sign('원사업자 (갑)', iss, c.issuerSignedDate) + sign('수급사업자 (을)', par, c.partnerSignedDate) + '</div>'];
+  const rows = works.length ? works.map((z, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(z.name || '') + '</td><td>' + esc(z.spec || '') + '</td><td class="n">' + comma(z.qty) + '</td><td>' + esc(z.unit || '') + '</td><td class="n">' + comma(z.price) + '</td><td class="n">' + w(workAmount(z)) + '</td></tr>').join('') + '<tr><th colspan="6">합계 (공급가액)</th><td class="n"><b>' + w(worksTotal(c)) + '</b></td></tr>' : Array(6).fill('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>').join('');
+  const sch = lines(c.schedule).map((l) => { const i = l.indexOf('|'); return '<tr><td>' + esc(i < 0 ? l : l.slice(0, i).trim()) + '</td><td>' + esc(i < 0 ? '' : l.slice(i + 1).trim()) + '</td></tr>'; });
+  const att = (n, title, inner) => '<section class="att"><h1>별첨 ' + n + '. ' + title + '</h1><div class="no">계약번호 ' + esc(c.no || '(발급 전)') + ' · ' + esc(par.company || '') + '</div>' + inner + '</section>';
+  return '<!doctype html><meta charset="utf-8"><title>' + esc(name) + '</title><style>' + CSS2 + '</style><h1>' + kind + '</h1><div class="no">계약번호 ' + esc(c.no || '(발급 전)') + ' · ' + esc(c.title || '') + '</div>' + body.join('')
+    + att(1, '공사내역서', '<table class="k w"><tr><th>#</th><th>공종·품명</th><th>규격</th><th>수량</th><th>단위</th><th>단가</th><th>금액</th></tr>' + rows + '</table>')
+    + att(2, '공정표', p('전체 공사기간: ' + dot(c.startDate) + ' ~ ' + dot(c.endDate)) + '<table class="k w"><tr><th>작업</th><th>기간·비고</th></tr>' + (sch.length ? sch.join('') : Array(6).fill('<tr><td>&nbsp;</td><td></td></tr>').join('')) + '</table>')
+    + att(3, '안전보건 준수사항', ol(lines(c.safety).map(esc)) + p('을은 위 내용을 투입 근로자에게 알리고 지키게 한다.'))
     + '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},250);}</scr' + 'ipt>';
 }

@@ -20,12 +20,34 @@ export function nextContractNo(contracts, date) {
   (contracts || []).forEach((k) => { const no = String(k.no || ''); if (no.startsWith(yymm) && /^\d{3,}$/.test(no.slice(4))) max = Math.max(max, parseInt(no.slice(4), 10)); });
   return yymm + String(max + 1).padStart(3, '0');
 }
+/* ── 새 양식(form 2, 대표님 2026-12-24): 19개 조 + 별첨 3종. form 이 없는 계약서는 예전 9개 조 양식 그대로 인쇄한다(이미 발급한 서면이 바뀌지 않게) ── */
+export const FORM = 2;
+export const SAFETY_DEFAULT = ['작업 전 안전점검회의(TBM)와 위험성평가에 참여하고, 확인한 위험 요인과 대책을 작업자에게 알린다.', '안전모, 안전화, 안전대 등 작업에 맞는 보호구를 착용한다.', '높은 곳에서 작업할 때는 작업발판과 안전난간을 확인하고 안전대를 건다. 사다리와 이동식 비계는 점검한 것만 쓴다.', '양중·운반 작업은 신호수를 두고, 매단 물건 아래에 사람이 들어가지 않게 한다.', '전동공구와 전선은 쓰기 전에 점검하고, 전기 작업은 전원을 끊고 잠금·표지를 한 뒤 시작한다.', '용접·절단 등 불을 쓰는 작업은 허가를 받고, 소화기와 불꽃 막이를 갖추고 감시자를 둔다.', '밀폐된 공간은 산소와 유해가스 농도를 재고 허가를 받은 뒤 들어간다.', '법에서 정한 안전보건교육, 건강진단, 자격을 갖춘 사람만 투입한다.', '술을 마신 상태로 작업하지 않으며, 정해진 곳에서만 담배를 피운다.', '사고나 위험을 발견하면 작업을 멈추고 대피한 뒤 바로 갑의 현장 담당자에게 알린다.', '작업이 끝나면 자재와 폐기물을 정리하고 통로를 비워 둔다.'].join('\n');
+export const blankWork = () => ({ name: '', spec: '', qty: '', unit: '', price: '' });
+const formDefaults = () => ({ form: FORM, issuerLicense: '', partnerLicense: '', upstream: '', priceType: 'fixed', nightCost: 'extra', equipment: '', foreman: '', delayRate: '0.1', delayCap: '10', defectYears: '', defectBondRate: '', performBondRate: '', insurance: '', secretYears: '3', court: '', works: [blankWork()], schedule: '', safety: SAFETY_DEFAULT });
+/** 작성 중인 예전 양식의 기본 계약을 수정할 때 새 양식의 칸을 채운다(적어 둔 값은 그대로). 발급·폐기한 계약과 예전 계약의 변경 계약은 바꾸지 않는다 */
+export function upgradeContract(c) { return !c || c.form || c.status !== 'draft' || c.kind === 'change' ? c : Object.assign(formDefaults(), c, { form: FORM }); }
+const dec = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
+export const workAmount = (w) => Math.round(dec(w && w.qty) * dec(w && w.price));
+export const worksOf = (c) => ((c && c.works) || []).filter((w) => w && ['name', 'spec', 'qty', 'unit', 'price'].some((k) => String(w[k] == null ? '' : w[k]).trim()));
+export const worksTotal = (c) => worksOf(c).reduce((a, w) => a + workAmount(w), 0);
+/** 새 양식의 실무 점검(법정 기재사항과 따로, 발급을 막지 않는다) */
+export function practiceChecklist(c) {
+  if (!c || c.form !== FORM) return []; const has = (v) => !!String(v == null ? '' : v).trim(); const out = []; const add = (label, good, note) => out.push({ label, status: good ? 'ok' : 'check', note: good ? '' : note });
+  const n = worksOf(c).length, sum = worksTotal(c);
+  add('별첨 1 공사내역서', n > 0 && sum === T(c.supply), !n ? '공종·수량·단가를 적어 주세요' : '내역 합계 ' + sum.toLocaleString('ko-KR') + '원이 하도급대금 공급가액 ' + T(c.supply).toLocaleString('ko-KR') + '원과 다릅니다');
+  add('별첨 2 공정표', has(c.schedule), '작업 순서와 기간을 적어 주세요'); add('별첨 3 안전보건 준수사항', has(c.safety), '준수사항이 비어 있습니다');
+  add('을의 현장 대리인', has(c.foreman), '현장에서 지시와 보고를 맡을 사람을 적어 주세요');
+  add('하자담보 기간', has(c.defectYears), '비워 두면 "관계 법령이 정한 기간"으로 인쇄됩니다');
+  add('사업자 정보(대표자·사업자등록번호·주소)', ['issuer', 'partner'].every((k) => c[k] && has(c[k].ceo) && has(c[k].bizno) && has(c[k].address)), '업체 정보에서 빈 칸을 채운 뒤 계약서를 다시 저장하면 반영됩니다');
+  return out;
+}
 const snap = (c) => (c ? { company: c.company || '', ceo: c.ceo || '', bizno: c.bizno || '', address: c.address || '', tel: c.tel || '' } : { company: '', ceo: '', bizno: '', address: '', tel: '' });
 /** 새 계약서 초안: 원사업자(발행처)·수급사업자(협력사)·프로젝트를 정하면 거래처 정보를 그대로 박제한다 */
 export function newContract(o) {
   const x = o || {}; const today = x.today || '';
   return { id: 'ct_' + (x.now || Date.now()), no: '', kind: 'basic', parentId: '', title: x.title || '하도급 계약', status: 'draft', partnerId: x.partner ? x.partner.id : '', issuerId: x.issuer ? x.issuer.id : '', pjtId: x.pjtId || '', issuer: snap(x.issuer), partner: snap(x.partner),
-    consignDate: today, scope: '', site: '', startDate: '', endDate: '', delivery: '', inspection: '', supply: 0, vatOverride: null, advance: '', progressPay: '', payMethod: '', payDue: '', materials: { provided: false, detail: '' }, adjustment: '', defect: '', special: '', issuerSignedDate: '', partnerSignedDate: '', issuedDate: '', createdDate: today };
+    consignDate: today, scope: '', site: '', startDate: '', endDate: '', delivery: '', inspection: '', supply: 0, vatOverride: null, advance: '', progressPay: '', payMethod: '', payDue: '', materials: { provided: false, detail: '' }, adjustment: '', defect: '', special: '', issuerSignedDate: '', partnerSignedDate: '', issuedDate: '', createdDate: today, ...formDefaults() };
 }
 export function periodDays(c) { return DATE.test(c.startDate || '') && DATE.test(c.endDate || '') && c.endDate >= c.startDate ? dayDiff(c.endDate, c.startDate) + 1 : null; }
 export function contractTotals(c) { const supply = T(c.supply); const vat = c.vatOverride != null ? T(c.vatOverride) : Math.round(supply * 0.1); return { supply, vat, total: supply + vat }; }
@@ -35,6 +57,11 @@ export function validateContract(c) {
   ['consignDate', 'startDate', 'endDate', 'issuerSignedDate', 'partnerSignedDate', 'issuedDate'].forEach((k) => { if (c[k] && !DATE.test(c[k])) errors.push('날짜 형식이 올바르지 않습니다(' + k + ').'); });
   if (c.startDate && c.endDate && DATE.test(c.startDate) && DATE.test(c.endDate) && c.endDate < c.startDate) errors.push('준공일이 착공일보다 빠릅니다.');
   if (!(T(c.supply) >= 0)) errors.push('하도급대금(공급가액)은 0 이상의 숫자여야 합니다.'); if (c.vatOverride != null && !(T(c.vatOverride) >= 0)) errors.push('부가세는 0 이상의 숫자여야 합니다.');
+  if (c.form === FORM) {
+    [['delayRate', '지연배상금 비율'], ['delayCap', '지연배상금 한도'], ['defectBondRate', '하자보수보증금 비율'], ['performBondRate', '계약이행보증 비율']].forEach(([k, l]) => { const v = String(c[k] == null ? '' : c[k]).trim(); if (v && !(/^\d+(\.\d+)?$/.test(v) && Number(v) <= 100)) errors.push(l + '은 0~100 사이 숫자로 입력하세요.'); });
+    [['defectYears', '하자담보 기간'], ['secretYears', '비밀유지 기간']].forEach(([k, l]) => { const v = String(c[k] == null ? '' : c[k]).trim(); if (v && !(/^\d+(\.\d+)?$/.test(v) && Number(v) > 0 && Number(v) <= 30)) errors.push(l + '은 30년 이하의 숫자로 입력하세요.'); });
+    worksOf(c).forEach((w, i) => { if (!String(w.name || '').trim()) errors.push('공사내역서 ' + (i + 1) + '번째 줄의 공종을 입력하세요.'); });
+  }
   return { ok: !errors.length, errors };
 }
 const filled = (s) => !!String(s == null ? '' : s).trim();
