@@ -410,6 +410,8 @@
   & .jh-cal__day > span { flex-shrink: 0; }
   & .jh-cal__hol { font-size: var(--fs-xs); text-align: center; color: var(--c-danger); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   & .pp-count { position: absolute; top: var(--u-4); right: var(--u-6); font-size: var(--fs-xs); font-weight: 600; color: var(--c-ink-2); }
+  & .pp-count i { font-style: normal; }
+  @container calembed (max-width: 64rem) { & .pp-count i { display: none; } }   /* 좁은 칸에서는 숫자만(날짜와 겹치지 않게) */
   & .pp-day { padding: var(--sp-3); gap: var(--sp-2); overflow: hidden; }
   & .pp-day > .jh-cal__dayhead { flex: none; }
   & .pp-day > .jh-cal__dayhead .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }

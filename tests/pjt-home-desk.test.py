@@ -19,7 +19,7 @@ def fake(break_=''):
     s = FAKE_FB.replace('window.__saved = [];', 'window.__saved = []; Object.assign(DATA.pjt_registry, ' + json.dumps(EXTRA) + '); Object.assign(DATA, ' + json.dumps(d) + ');', 1)
     return s.replace('export const getDocs = async (q) => ', 'export const getDocs = async (q) => { if (/' + break_ + '/.test(q.__col)) throw new Error("가짜 읽기 실패"); return ', 1).replace('mkSnap(DATA[q.__col]);', 'mkSnap(DATA[q.__col]); };', 1) if break_ else s
 KPI = '() => [...document.querySelectorAll(".pp-home .jh-plan__kpi")].map((k) => [k.querySelector("strong").textContent.replace(/\\s+/g, ""), k.querySelector("small").textContent])'
-BOX = '() => { const n = [...document.querySelectorAll(".jh-legacy__native")].find((x) => !x.hidden); const b = (q) => Math.round(document.querySelector(q).getBoundingClientRect().bottom); const cells = [...document.querySelectorAll(".pp-home .jh-cal__day")]; return { over: n.scrollHeight - n.clientHeight, wide: n.scrollWidth - n.clientWidth, foot: b(".pp-home footer"), rep: b(".pp-rep"), day: b(".pp-day"), cal: b(".pp-home .jh-cal__grid"), cell: Math.min(...cells.map((c) => c.clientHeight)), num: cells.filter((c) => c.querySelector(".jh-cal__num").getBoundingClientRect().bottom > c.getBoundingClientRect().bottom).length, view: innerHeight }; }'
+BOX = '() => { const n = [...document.querySelectorAll(".jh-legacy__native")].find((x) => !x.hidden); const b = (q) => Math.round(document.querySelector(q).getBoundingClientRect().bottom); const cells = [...document.querySelectorAll(".pp-home .jh-cal__day")]; return { over: n.scrollHeight - n.clientHeight, wide: n.scrollWidth - n.clientWidth, foot: b(".pp-home footer"), rep: b(".pp-rep"), day: b(".pp-day"), cal: b(".pp-home .jh-cal__grid"), cell: Math.min(...cells.map((c) => c.clientHeight)), num: cells.filter((c) => c.querySelector(".jh-cal__num").getBoundingClientRect().bottom > c.getBoundingClientRect().bottom).length, view: innerHeight, hit: cells.filter((c) => { const k = c.querySelector(".pp-count"); return k && k.getBoundingClientRect().left < c.querySelector(".jh-cal__num").getBoundingClientRect().right && c.querySelector(".jh-cal__num").getBoundingClientRect().width < c.clientWidth * .8; }).length }; }'
 def run():
     with _ns['sync_playwright']() as p:
         b = p.chromium.launch(); errs = []
@@ -32,10 +32,10 @@ def run():
         md = 2.5 * T.day; f1 = lambda x: format(x, '.1f')
         for w, h in [(1836, 920), (1536, 730), (1366, 650), (2560, 1300)]:
             pg = fresh('#/pjt/p1/home', w, h); g = pg.evaluate(BOX); shot(pg, 'desk-' + str(w))
-            ok(g['wide'] <= 0 and g['num'] == 0 and g['rep'] <= g['day'], '홈 ' + str(w) + '×' + str(h) + ': 옆으로 넘치지 않고 날짜·공사일보가 칸 안에 있다', g)
+            ok(g['wide'] <= 0 and g['num'] == 0 and g['hit'] == 0 and g['rep'] <= g['day'], '홈 ' + str(w) + '×' + str(h) + ': 옆으로 넘치지 않고 날짜·공사일보가 칸 안에 있다', g)
             ok(g['over'] <= 0 and g['foot'] <= g['view'], '★ 홈 ' + str(w) + '×' + str(h) + ': 달력·그날 일정·공사일보·기본정보가 스크롤 없이 한 화면에', g)
             pg.close()
-        pg = fresh('#/pjt/p1/home', 1100, 760); pg.locator('.jh-trial button[value=original]').click(); pg.wait_for_timeout(300); g = pg.evaluate(BOX); ok(g['wide'] <= 0 and g['num'] == 0 and g['rep'] <= g['day'], '왼쪽 메뉴가 펼쳐진 방식의 좁은 창(1100)에서도 넘치지 않는다', g); shot(pg, 'narrow'); pg.close()
+        pg = fresh('#/pjt/p1/home', 1100, 760); pg.locator('.jh-trial button[value=original]').click(); pg.wait_for_timeout(300); g = pg.evaluate(BOX); ok(g['wide'] <= 0 and g['num'] == 0 and g['hit'] == 0 and g['rep'] <= g['day'], '왼쪽 메뉴가 펼쳐진 방식의 좁은 창(1100)에서도 넘치지 않는다', g); shot(pg, 'narrow'); pg.close()
         pg = fresh('#/pjt/p1/home', 1836, 920); k = pg.evaluate(KPI)
         ok(k == [['44.4%', '완료 1 / 15대'], [f1(md) + '공수', str(T.month) + '월 · ' + str(T.day) + '일 투입'], ['3명', '공수 2.5'], ['D+208', D(-208) + ' 시작']], '★ 요약 카드: 공정율(체크 20/45)·이달 공수·오늘 출역·공사 기간', k)
         for key, title in [('progress', '섹터별 공정율 (2)'), ('manday', '날짜별 공수 (' + str(T.day) + ')'), ('today', '오늘 출역 (3)'), ('term', '기본정보')]:
