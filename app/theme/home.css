@@ -264,6 +264,7 @@
   & .jh-topbar {gap:8px;min-height:54px;padding:7px 16px}
   & .jh-topbar__tools {margin-left:auto}
   & [data-trial-source] {display:none}
+  & .jh-edoc--side:has(> [data-trial-source]) {grid-template-columns:minmax(0,1fr)}   /* 옆 메뉴를 숨기면 본문이 그 자리(220px)로 밀려 눌리던 것 — 한 칸으로 */
   & .jh-sidebar {width:100%;padding:8px;gap:5px}
   & .jh-sidebar .jh-nav__item {display:flex;justify-content:flex-start;gap:8px;padding:4px 9px;min-height:32px}
   & .jh-sidebar :is(.jh-nav__label,.jh-brand__full,.jh-sidebar__brand .jh-chip), & .jh-sidebar #jh-logout {display:flex}

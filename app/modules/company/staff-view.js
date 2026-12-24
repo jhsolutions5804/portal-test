@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261224u';
-import { PERM_KEYS, hasPerm, isTeamLead, sortStaff, ranksFor, linkedWorkerOf, usesPassword } from './staff-logic.js?v=20261224u';
-import { isGuestUser } from '../../shared/org.js?v=20261224u';
+import { esc } from '../../core/ui.js?v=20261224v';
+import { PERM_KEYS, hasPerm, isTeamLead, sortStaff, ranksFor, linkedWorkerOf, usesPassword } from './staff-logic.js?v=20261224v';
+import { isGuestUser } from '../../shared/org.js?v=20261224v';
 
 export function staffListHtml(users, workers, meUid) {
   const rows = sortStaff(users).map((u) => {
