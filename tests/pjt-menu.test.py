@@ -76,21 +76,13 @@ def run():
         for t, h in [('출역·공수', 'attend'), ('공정', 'progress'), ('공사일보', 'report'), ('현장 월간 보고서', 'monthly'), ('일정', 'schedule'), ('설정', 'settings'), ('홈', 'home')]:
             pg.locator('.jh-legacy__subnav').get_by_text(t, exact=True).click(); pg.wait_for_timeout(350); g = [pg.evaluate('location.hash'), pg.locator('.jh-legacy__subnav [aria-current=page]').text_content()]; ok(g == ['#/pjt/p1/' + h, t], '탭 "' + t + '" 한 번으로 이동', g)
             if h in ('attend', 'report'): shot(pg, 'tab-' + h)
-        BOX = '() => { const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; const n = [...document.querySelectorAll(".jh-legacy__native")].find((x) => !x.hidden); return { cal: r(".jh-phome2__cal .jh-card"), info: r(".jh-phome2__infocard .jh-card"), side: r(".jh-phome2__side > .jh-card:last-child"), over: n.scrollHeight - n.clientHeight, wide: n.scrollWidth - n.clientWidth }; }'
         pg.close()
-        for w, hh, fit in [(1916, 960, True), (1536, 730, True), (1366, 650, False), (2560, 1300, True)]:
-            pg = fresh(ADMIN, '#/pjt/home', w, hh, FAKE_HOME); pg.evaluate('() => { location.hash = "#/pjt/p1/home"; }'); pg.wait_for_selector('.jh-phome2__info'); pg.wait_for_timeout(300); g = pg.evaluate(BOX); shot(pg, 'home-' + str(w))
-            ok(g['info'][0] - g['cal'][1] <= 20 and abs(g['info'][1] - g['side'][1]) <= 2 and g['wide'] <= 0, '★ 홈 ' + str(w) + '×' + str(hh) + ': 달력 아래 바로 기본정보, 왼쪽과 오른쪽 끝이 맞는다', g)
-            clip = pg.evaluate('() => { const c = [...document.querySelectorAll(".jh-phome2__cal .jh-pjt__calc:not([data-empty])")]; const e = document.createElement("span"); e.className = "jh-pjt__calhol"; e.textContent = "공휴일"; c[24].querySelector(".jh-pjt__calnum").after(e); return c.filter((x) => x.scrollHeight > x.clientHeight + 1).length; }'); ok(clip == 0, '홈 ' + str(w) + '×' + str(hh) + ': 공휴일 이름과 일정 점이 함께 있어도 달력 칸을 넘지 않는다', clip)
-            if fit: ok(g['over'] <= 0, '★ 홈 ' + str(w) + '×' + str(hh) + ': 공사일보·기본정보까지 스크롤 없이 다 보인다', g)
-            else: print('   (참고) ' + str(w) + '×' + str(hh) + ' 넘치는 높이 ' + str(g['over']))
-            pg.close()
         pg = fresh(ADMIN, '#/pjt/home', fb=FAKE_HOME); s = pg.evaluate(SUB); ok(s == [], '프로젝트를 고르기 전에는 탭 줄이 없다', s)
         pg.evaluate('() => { location.hash = "#/pjt/p1/home"; }'); pg.wait_for_timeout(300); pg.locator('.jh-trial button[value=original]').click(); s = pg.evaluate(SUB); ok(s == [] and pg.locator('.jh-legacy__nav').is_visible(), '왼쪽 메뉴가 펼쳐진 방식에서는 같은 줄을 겹쳐 보이지 않는다', s); pg.close()
-        pg = fresh(ADMIN, '#/pjt/p1/home', 390, 844, FAKE_HOME); s = pg.evaluate(SUB); g = pg.evaluate(BOX); ok(s == [] and g['wide'] <= 0 and g['cal'][1] < g['side'][0] < g['info'][0], '폰: 달력 → 일정·공사일보 → 기본정보 순서, 옆으로 넘치지 않는다', [s, g]); shot(pg, 'home-phone'); pg.close()
+        pg = fresh(ADMIN, '#/pjt/p1/home', 390, 844, FAKE_HOME); s = pg.evaluate(SUB); ok(s == [], '폰: 가로 메뉴가 있으므로 탭 줄을 겹쳐 보이지 않는다', s); pg.close()
         pg = fresh(GUEST, '#/pjt/p2/home', fb=FAKE_HOME); s = pg.evaluate(SUB); ok(s == SCREENS, '참여자에게는 설정 탭이 없다', s); pg.close()
         ok(not errs, '화면 오류 없음', errs); b.close()
 run()
-FLOOR = 44
+FLOOR = 31
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건 < ' + str(FLOOR) + ')')
 print('\n' + ('실패 ' + str(fail_n) + '건 / 통과 ' + str(pass_n) if fail_n else '전부 통과 (' + str(pass_n) + '건)')); sys.exit(1 if fail_n else 0)

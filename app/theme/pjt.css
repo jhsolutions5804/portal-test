@@ -394,30 +394,31 @@
 /* PJT 전체 홈 오른쪽: 달력에서 고른 날짜의 일정 목록 */
 .jh-ov__detailcard { position: sticky; top: var(--sp-3); min-width: 0; }
 .jh-ov__detail { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: grid; gap: var(--sp-2); }
-/* 프로젝트 홈: 왼쪽 월 캘린더 | 오른쪽 고른 날짜의 일정·공사일보·기본정보(요약 카드 없음). 좁은 화면은 위아래 */
-.jh-phome2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--u-320), 26rem); grid-template-rows: 1fr auto; gap: var(--sp-4); }
-.jh-phome2__cal, .jh-phome2__infocard { grid-column: 1; min-width: 0; }
-.jh-phome2__side { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; grid-column: 2; grid-row: 1 / 3; }
-.jh-phome2__side > .jh-card:last-child { flex: 1 1 auto; }   /* 오른쪽 끝을 왼쪽(달력+기본정보) 끝에 맞춘다 */
+/* 프로젝트 홈(폰): 월 캘린더 → 고른 날짜의 일정·공사일보 → 기본정보를 세로로 */
+.jh-phome2, .jh-phome2__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.jh-phome2 .jh-pjt__calc { min-height: var(--u-96); }
 .jh-phome2__info { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--sp-2) var(--sp-3); margin: 0; }
 .jh-phome2__info dd { margin: var(--u-2) 0 0; font-weight: 700; overflow-wrap: anywhere; }
-@media (min-width: 1100px) {   /* 달력 칸 높이를 화면 높이에 맞춰 달력·기본정보·공사일보가 한 화면에 들어오게 한다(--wk = 그 달의 주 수) */
-  .jh-phome2__cal > .jh-card, .jh-phome2__cal .jh-pjt__pad { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; }
-  .jh-phome2__cal .jh-pjt__calgrid { flex: 1 1 auto; grid-template-rows: max-content repeat(var(--wk, 5), minmax(clamp(2.75rem, calc((100dvh - 30rem) / var(--wk, 5)), 9rem), auto)); }
-  .jh-phome2__cal .jh-pjt__calc { min-height: 0; padding: var(--sp-1); }
-  .jh-phome2 { gap: var(--sp-3); } .jh-phome2__side { gap: var(--sp-3); }
-  .jh-phome2 .jh-btn { min-height: var(--u-36, 2.25rem); padding-block: 0; }
-  .jh-phome2 .jh-panel__head { padding-block: var(--sp-2); min-height: 0; }
-  .jh-phome2 .jh-pjt__pad { padding-block: var(--sp-2); }
-  .jh-phome2 .jh-empty { padding: var(--sp-3); }
-  .jh-phome2__side .jh-pjt__pad { gap: var(--sp-1); }
-  .jh-phome2__infocard > .jh-card { display: flex; align-items: center; }   /* 제목을 왼쪽에 두어 한두 줄로 끝낸다 */
-  .jh-phome2__infocard .jh-panel__head { flex: none; border: 0; } .jh-phome2__info { flex: 1 1 auto; }
+/* 프로젝트 홈(PC): 틀·카드·달력은 영업기획 홈(.ph-home, plan.css)과 같고, 여기에는 다른 것만 둔다 */
+#hm-body .pp-home { min-height: 30rem; padding-right: 1.25rem; }   /* 오른쪽 여백: 화면 가장자리의 「최근」·「문의·건의」 버튼이 내용을 가리지 않게 */
+.pp-home {
+  & footer { gap: var(--sp-2) var(--sp-5); }
+  & .pp-fact { margin-left: auto; }
+  & .jh-pjt__chip { font-size: .75rem; }
+  & .pp-bar { justify-content: flex-start; flex-wrap: nowrap; }
+  & .jh-cal__day { position: relative; }
+  & .jh-cal__day > span { flex-shrink: 0; }
+  & .jh-cal__hol { font-size: var(--fs-xs); text-align: center; color: var(--c-danger); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .pp-count { position: absolute; top: var(--u-4); right: var(--u-6); font-size: var(--fs-xs); font-weight: 600; color: var(--c-ink-2); }
+  & .pp-day { padding: var(--sp-3); gap: var(--sp-2); overflow: hidden; }
+  & .pp-day > .jh-cal__dayhead { flex: none; }
+  & .pp-day > .jh-cal__dayhead .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  & .pp-daylist { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  & .pp-rep { flex: none; padding-top: var(--sp-3); border-top: var(--u-1) solid var(--c-line); }
+  & .pp-rep > div { display: flex; align-items: center; gap: var(--sp-2); }
+  & .pp-rep .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; margin-left: auto; font-size: var(--fs-xs); }
+  & .pp-rep p { margin: var(--sp-1) 0 0; font-size: var(--fs-xs); color: var(--c-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
-/* 최근 일보는 화면 높이에 맞춰 5·4·3·2건 — 나머지는 공사일보 화면에서 본다 */
-@media (min-width: 1100px) and (max-height: 889px) { .jh-phome2 [data-rep="4"] { display: none; } }
-@media (min-width: 1100px) and (max-height: 809px) { .jh-phome2 [data-rep="3"] { display: none; } }
-@media (min-width: 1100px) and (max-height: 719px) { .jh-phome2 [data-rep="2"] { display: none; } }
 @media (max-width: 1099px) { .jh-phome2 { grid-template: none / minmax(0, 1fr); } .jh-phome2 > * { grid-area: auto; } }
 
 /* 일정 2주 달력: 칸이 커서 그날 일정 제목을 보여 준다 */
