@@ -1,30 +1,31 @@
-import { fetchAll, fetchOne } from './data.js?v=20261224v';
-import { listHtml, detailHtml } from './views.js?v=20261224v';
-import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261224v';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261224v';
-import { buildHash, navigate } from '../../core/router.js?v=20261224v';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261224v';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261224v';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261224v';
-import { toast, esc } from '../../core/ui.js?v=20261224v';
-import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261224v';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261224v';
-import { act, partAct } from './api.js?v=20261224v';
-import * as C from './compose.js?v=20261224v';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261224v';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261224v';
-import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261224v';
-import { kstKey } from './home-daily.js?v=20261224v';
-import { isOffDay } from '../../shared/holidays.js?v=20261224v';
-import { todoCounts } from './home-stats.js?v=20261224v';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261224v';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261224v';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261224v';
-import * as AT from './attach-logic.js?v=20261224v';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261224v';
-import * as SL from './settings-logic.js?v=20261224v';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261224v';
-import { printWithTitle } from '../../shared/print-title.js?v=20261224v';
+import { fetchAll, fetchOne } from './data.js?v=20261224w';
+import { listHtml, detailHtml } from './views.js?v=20261224w';
+import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261224w';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261224w';
+import { buildHash, navigate } from '../../core/router.js?v=20261224w';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261224w';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261224w';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261224w';
+import { toast, esc } from '../../core/ui.js?v=20261224w';
+import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261224w';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261224w';
+import { act, partAct } from './api.js?v=20261224w';
+import * as C from './compose.js?v=20261224w';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261224w';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261224w';
+import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261224w';
+import { kstKey } from './home-daily.js?v=20261224w';
+import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261224w';
+import { leavePrefill } from '../../shared/helper-parse.js?v=20261224w';
+import { todoCounts } from './home-stats.js?v=20261224w';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261224w';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261224w';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261224w';
+import * as AT from './attach-logic.js?v=20261224w';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261224w';
+import * as SL from './settings-logic.js?v=20261224w';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261224w';
+import { printWithTitle } from '../../shared/print-title.js?v=20261224w';
 
 
 export const manifest = {
@@ -259,6 +260,7 @@ async function mountCompose(root, route, ctx) {
   const lc = (type) => Object.assign(C.lineContext(me, dir.policy, dir.guides, dir.users, type), { projects: dir.projects, vehicles: dir.vehicles });
   const projs = () => (dir && dir.projects) || (S.ctx && S.ctx.projects) || [];   // (2026-11-26 위치 이동: 기존 문서 열기 코드가 이 줄보다 먼저 실행돼 'Cannot access projs before initialization' 으로 빠지고, 저장돼 있던 참여 칩이 대표 프로젝트 하나로 줄던 문제) 칩 항목(영업기획 id·PJT 관리 id 연결 포함)
 
+  let filled = false;   // 도우미가 값을 채워 연 휴가 신청인가
   if (route.segs[0] === 'edit') {
     const [, dt, did] = route.segs;
     let d = null; try { d = await fetchOne(dt, did); } catch (e) { d = null; }
@@ -277,6 +279,10 @@ async function mountCompose(root, route, ctx) {
     if (type === 'attend' && route.query) {   // 출퇴근 기록 화면에서 넘어온 값으로 미리 채운다(날짜·출근·퇴근)
       const q = route.query; if (/^\d{4}-\d{2}-\d{2}$/.test(q.date || '')) S.values.date = q.date;
       if (/^\d{2}:\d{2}$/.test(q.in || '')) S.values.checkIn = q.in; if (/^\d{2}:\d{2}$/.test(q.out || '')) S.values.checkOut = q.out;
+    }
+    if (type === 'leave' && leavePrefill(route.query, C.LEAVE_TYPES, {})) {   // 도우미가 넘긴 휴가 종류·시작일·종료일. 주소 값은 다시 검사해 잘못된 것은 버리고, 일수는 공휴일을 읽어 다시 센다. 사유·대리인은 채우지 않는다
+      try { await Promise.race([loadHolidays(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* 공휴일 없이 주말만 뺀다 */ }
+      Object.assign(S.values, leavePrefill(route.query, C.LEAVE_TYPES, holidayMap())); filled = true;
     }
   }
   S.worker = undefined;   // 근태 기록 수정 요청: 근무자 명부와 연동된 계정만(서버도 다시 확인)
@@ -320,6 +326,7 @@ async function mountCompose(root, route, ctx) {
   };
   if (S.type === 'leave' && S.values.deputyUid) applyDeputy();   // 불러온 문서의 업무 대리인 반영
   paint();
+  if (filled) { const f = root.querySelector('[data-input="leaveType"]'); if (f && f.getBoundingClientRect().bottom > window.innerHeight * 0.6) (f.closest('.jh-card') || f).scrollIntoView({ block: 'start' }); }   // 폰은 문서 종류 목록이 위에 있어 채운 칸이 화면 밖이다 — 작성 칸으로 내려 준다
   if (S.type === 'attend') updateAttend();
   if (S.type === 'leave') {   // 내 잔여 연차를 불러와 신청 화면에 안내(명부에 입사일이 없으면 안내 생략)
     (async () => {

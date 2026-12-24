@@ -1,12 +1,12 @@
-import { hrAffairsPerm } from '../../shared/hr-perm.js?v=20261224v';
-import { db, auth, functions, httpsCallable, collection, getDocs, addDoc, updateDoc, deleteDoc, setDoc, doc, serverTimestamp } from '../../core/firebase.js?v=20261224v';
-import { esc, toast } from '../../core/ui.js?v=20261224v';
-import { confirmDialog } from '../../core/dialog.js?v=20261224v';
-import { pagerAction, pagerApply } from '../../shared/pager.js?v=20261224v';
-import { GTYPES, GKEYS, kstToday, formToDoc, docToForm, newDefaults, SEED, driveCsv, addDays, parseDriveHistory, assignProject, matchHistory, creditFltDefault, creditCsv } from './logic.js?v=20261224v';
-import { carCostHtml, carSelect } from './view.js?v=20261224v';
-import { carCostCsv } from '../../shared/car-cost.js?v=20261224v';
-import { tabsHtml, homeHtml, listHtml, tableHtml, driveHtml, driveSelect, creditLogAreaHtml, creditCorpHtml, creditShownIdx } from './view.js?v=20261224v';
+import { hrAffairsPerm } from '../../shared/hr-perm.js?v=20261224w';
+import { db, auth, functions, httpsCallable, collection, getDocs, addDoc, updateDoc, deleteDoc, setDoc, doc, serverTimestamp } from '../../core/firebase.js?v=20261224w';
+import { esc, toast } from '../../core/ui.js?v=20261224w';
+import { confirmDialog } from '../../core/dialog.js?v=20261224w';
+import { pagerAction, pagerApply } from '../../shared/pager.js?v=20261224w';
+import { GTYPES, GKEYS, kstToday, formToDoc, docToForm, newDefaults, SEED, driveCsv, addDays, parseDriveHistory, assignProject, matchHistory, creditFltDefault, creditCsv } from './logic.js?v=20261224w';
+import { carCostHtml, carSelect } from './view.js?v=20261224w';
+import { carCostCsv } from '../../shared/car-cost.js?v=20261224w';
+import { tabsHtml, homeHtml, listHtml, tableHtml, driveHtml, driveSelect, creditLogAreaHtml, creditCorpHtml, creditShownIdx } from './view.js?v=20261224w';
 
 /** 총무(플랫폼 기본 모듈): 임대·차량·자산·갱신 일정을 한 곳에서. 관리자 전용 — 데이터는 general_* 컬렉션(보안 규칙에서 관리자 전용으로 잠가야 한다) */
 /* 사이드바에는 따로 올리지 않는다(modules/index.js 의 MODULES 에 없음) — 인사총무 구역으로만 열린다. manifest 는 모듈 규약상 남겨 둔다 */

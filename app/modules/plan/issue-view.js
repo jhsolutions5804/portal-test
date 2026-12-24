@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261224v';
-import { won, card, chip, fld, selectHtml } from './ui.js?v=20261224v';
-import { METHOD_OPTIONS, isSupported, suppliers, clients, pickableEstimates, manualPjtPlan, qtyRow, issueTotals, progressExcluded, needsProject, progressProfile, progressZonesOf, calcProgressRow, mandaySource, mdSingle, mdBaseRate, mdForPjt, rateForPjt, mandaySummary, priorManday, TEAM_RATE, rowEstimates } from './issue.js?v=20261224v';
-import { estSupply, itemAmt } from './projects.js?v=20261224v';
-import { payees, keepSelected, isVendorCompany } from './logic.js?v=20261224v';
-import { compactRanges } from './progress.js?v=20261224v';
+import { esc } from '../../core/ui.js?v=20261224w';
+import { won, card, chip, fld, selectHtml } from './ui.js?v=20261224w';
+import { METHOD_OPTIONS, isSupported, suppliers, clients, pickableEstimates, manualPjtPlan, qtyRow, issueTotals, progressExcluded, needsProject, progressProfile, progressZonesOf, calcProgressRow, mandaySource, mdSingle, mdBaseRate, mdForPjt, rateForPjt, mandaySummary, priorManday, TEAM_RATE, rowEstimates } from './issue.js?v=20261224w';
+import { estSupply, itemAmt } from './projects.js?v=20261224w';
+import { payees, keepSelected, isVendorCompany } from './logic.js?v=20261224w';
+import { compactRanges } from './progress.js?v=20261224w';
 const money = (n) => Number(Math.round(n) || 0).toLocaleString('ko-KR');
 const companyOpts = (list, first) => [['', first]].concat(list.map((c) => [c.id, c.company + (c.ceo ? ' (' + c.ceo + ')' : '')]));
 const contactSel = (key, companyId, val, companies, who) => { if (!companyId) return ''; const c = companies.find((x) => x.id === companyId); const cts = (c && c.contacts) || []; return fld(who + ' 담당자', selectHtml('data-is-f="' + key + '"', val, [['', cts.length ? '— 담당자 선택 (선택사항) —' : '— 담당자 없음 (업체 정보에서 추가 가능) —']].concat(cts.map((t) => [t.name, t.name + (t.tel ? ' · ' + t.tel : '') + (t.email ? ' · ' + t.email : '')])), cts.length ? '' : 'disabled')); };

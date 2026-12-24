@@ -1,21 +1,21 @@
 /* 플랫폼에 꽂는 모듈 목록 — 모듈을 더하거나 빼는 일은 이 파일 한 곳만 고친다.
  * 각 항목은 { manifest, mount }. 핵심부(core/)는 모듈 폴더를 직접 알지 못하고 이 목록만 읽는다. */
-import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261224v';
-import * as edoc from './edoc/index.js?v=20261224v';
-import * as attendance from './attendance/index.js?v=20261224v';
-import * as calendar from './calendar/index.js?v=20261224v';
-import * as company from './company/index.js?v=20261224v';
-import * as evalm from './eval/index.js?v=20261224v';
-import * as finance from './finance/index.js?v=20261224v';
-import * as plan from './plan/index.js?v=20261224v';
-import * as general from './general/index.js?v=20261224v';
-import * as hr from './hr/index.js?v=20261224v';
-import * as entry from './entry/index.js?v=20261224v';
-import * as myinfo from './myinfo/index.js?v=20261224v';
-import * as deploy from './deploy/index.js?v=20261224v';
-import * as myresume from './myresume/index.js?v=20261224v';
-import * as pjt from './pjt/index.js?v=20261224v';
-import { modules as legacy, hostNative } from './legacy/index.js?v=20261224v';
+import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261224w';
+import * as edoc from './edoc/index.js?v=20261224w';
+import * as attendance from './attendance/index.js?v=20261224w';
+import * as calendar from './calendar/index.js?v=20261224w';
+import * as company from './company/index.js?v=20261224w';
+import * as evalm from './eval/index.js?v=20261224w';
+import * as finance from './finance/index.js?v=20261224w';
+import * as plan from './plan/index.js?v=20261224w';
+import * as general from './general/index.js?v=20261224w';
+import * as hr from './hr/index.js?v=20261224w';
+import * as entry from './entry/index.js?v=20261224w';
+import * as myinfo from './myinfo/index.js?v=20261224w';
+import * as deploy from './deploy/index.js?v=20261224w';
+import * as myresume from './myresume/index.js?v=20261224w';
+import * as pjt from './pjt/index.js?v=20261224w';
+import { modules as legacy, hostNative } from './legacy/index.js?v=20261224w';
 
 export const MODULES = [
   { manifest: edoc.manifest, mount: edoc.mount },
@@ -86,4 +86,10 @@ hostNative('hr', 'home', hr.mountHome);   // 인사 홈 새 화면(요약 카드
 export function installShellDocks(shell, me) {
   const offs = []; try { const d = shell && shell.dock ? pjt.installFilesDock(shell.dock, me) : null; if (d) offs.push(d.dispose); } catch (e) { console.warn('[자료 패널] 설치하지 못함', (e && e.message) || e); }
   return () => offs.forEach((f) => { try { f(); } catch (e) { /* 정리 실패는 무시 */ } });
+}
+
+/** 도우미 창(shared/helper-bot.js)에 넘기는 것: 이 사람이 메뉴에서 쓸 수 있는 기능과 프로젝트 목록. mods = 이 사람에게 보이는 모듈. 일정 등록은 일정 화면(mountSchedule 의 manage)과 같은 판정 */
+export function helperDeps(me, mods) {
+  const has = (id) => (mods || []).some((m) => m.id === id);
+  return { can: { leave: has('edoc'), schedule: has('pjt') && !!(me && (me.admin || (me.perms && me.perms.pjt))) }, loadProjects: () => pjt.helperProjects(me) };
 }

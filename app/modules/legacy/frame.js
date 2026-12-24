@@ -1,11 +1,11 @@
-import { LEGACY_BASE } from '../../core/config.js?v=20261224v';
-import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224v';
-import { esc } from '../../core/ui.js?v=20261224v';
-import { attachActivity } from '../../core/idle.js?v=20261224v';
-import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey, HOME_PANELS, homeRoute } from './list.js?v=20261224v';
-import { settle } from '../../core/router.js?v=20261224v';
-import { workTabs } from '../../core/worktabs.js?v=20261224v';
-import { setSideCurrent } from '../../shared/sidenav.js?v=20261224v';
+import { LEGACY_BASE } from '../../core/config.js?v=20261224w';
+import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224w';
+import { esc } from '../../core/ui.js?v=20261224w';
+import { attachActivity } from '../../core/idle.js?v=20261224w';
+import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey, HOME_PANELS, homeRoute } from './list.js?v=20261224w';
+import { settle } from '../../core/router.js?v=20261224w';
+import { workTabs } from '../../core/worktabs.js?v=20261224w';
+import { setSideCurrent } from '../../shared/sidenav.js?v=20261224w';
 
 const base = () => new URL(LEGACY_BASE, location.href).href;
 const NATIVE = new Map();   // '모듈id/구역' → 그 구역을 새 모듈이 그리는 함수(modules/index.js 가 hostNative 로 등록)
@@ -89,6 +89,8 @@ export async function mountLegacy(def, keep, route, ctx) {
   const me = ctx.me; listen();
   const wideNow = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); const moved = def.id === 'pjt' && wideNow ? homeRoute(route.segs) : null;
   if (moved) { route = Object.assign({}, route, { segs: moved }); if (location.hash.indexOf('#/pjt') === 0) settle('#/pjt/' + moved.map(encodeURIComponent).join('/')); }   // PC: 일정·공사일보 주소 → 프로젝트 홈의 그 날짜
+  const once = def.id === 'pjt' && route.query && route.query.add ? route.query : null;   // 도우미가 붙인 「등록 창 열기」 값은 한 번만 쓴다 — 주소·작업 탭에 남기지 않아 돌아오거나 새로고침해도 창이 다시 열리지 않는다
+  if (once) { route = Object.assign({}, route, { query: {} }); if (location.hash.indexOf('#/pjt') === 0) settle(location.hash.split('?')[0]); }
   if (keepRoot !== keep) { states.clear(); keepRoot = keep; }   // 셸이 다시 그려졌다(다른 사용자·재로그인) — 옛 틀은 이미 사라졌다
   states.forEach((s) => { s.wrap.hidden = (s.def.id !== def.id); });
   let st = states.get(def.id); const want = route.segs[0]; const tabQ = route.query && PJT_TABS.indexOf(route.query.tab) !== -1 ? route.query.tab : '';
@@ -132,10 +134,10 @@ export async function mountLegacy(def, keep, route, ctx) {
         drop: () => { const cur = st.nv === nv; if (nv.el.parentNode) { if (nv.el === st.native0) { nv.el.innerHTML = ''; nv.el.hidden = true; } else nv.el.remove(); } st.natives.delete(nv.key); if (cur) st.nv = null; },   // 첫 영역은 비워 두고 나머지는 지운다
         reload: () => { nv.hash = null; nv.el.innerHTML = ''; if (workTabs.currentKey() === nv.key && nv.route) mountLegacy(def, keep, nv.route, ctx); }   // 처음 상태로 다시 불러오기(보는 중이면 지금, 아니면 다음에 열 때)
       });
-      if (nv.hash === full && !moved) { nv.el.scrollTop = nv.scroll || 0; return; }   // 같은 화면·같은 주소: 그대로 보여 준다
+      if (nv.hash === full && !moved && !once) { nv.el.scrollTop = nv.scroll || 0; return; }   // 같은 화면·같은 주소: 그대로 보여 준다
       nv.hash = full; nv.route = route;
     }
-    if (fn) await fn(st.native, { segs: nativeSub ? [item.key].concat((route.segs || []).slice(2)) : (route.segs || []).slice(1), query: route.query || {} }, ctx); return;
+    if (fn) await fn(st.native, { segs: nativeSub ? [item.key].concat((route.segs || []).slice(2)) : (route.segs || []).slice(1), query: once || route.query || {} }, ctx); return;
   }
   st.nativeSub = false; workTabs.leave();   // 옛 화면(iframe)은 작업 탭이 아니다(iframe 자체가 살아 있다)
   if (!fresh && st.wrap && keep.contains(st.wrap)) {   // 이미 열려 있는 모듈 — 보이기만 하고, 칸이 다를 때만 이동

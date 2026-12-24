@@ -1,10 +1,10 @@
 /* 포털 문의·건의 창 — 우측 하단에 떠서 따라다니는 버튼(2026-11-02 대표님 요청). 저장·이벤트 연결만 맡고, 규칙은 feedback-logic.js, 화면은 feedback-view.js.
  * 직원: 분류·내용을 적어 보내면 portal_feedback 에 쌓이고, 「내 건의」 탭에서 처리 상태와 관리자 댓글을 읽는다. 새 답변이 달리면 버튼에 점이 뜬다.
  * 관리자: 「받은 건의」(처리 중)·「완료」 탭에서 목록을 보고, 댓글로 조치 내용을 남기거나 「조치 완료로 처리」한다(건의자에게 알림 = userUnread). */
-import { db, collection, addDoc, getDocs, query, where, orderBy, limit, doc, updateDoc, writeBatch, serverTimestamp } from '../core/firebase.js?v=20261224v';
-import { FB_COL, buildFeedbackDoc, buildReplyDoc, cooldownLeft, feedbackEnabledFor, nextStatus, unreadCount, errorNotice, alertLooksLikeError, errorReportDraft, noticeAllowed } from './feedback-logic.js?v=20261224v';
-import { newState, buttonHtml, panelHtml, noticeHtml } from './feedback-view.js?v=20261224v';
-import { pagerAction, pagerApply } from './pager.js?v=20261224v';
+import { db, collection, addDoc, getDocs, query, where, orderBy, limit, doc, updateDoc, writeBatch, serverTimestamp } from '../core/firebase.js?v=20261224w';
+import { FB_COL, buildFeedbackDoc, buildReplyDoc, cooldownLeft, feedbackEnabledFor, nextStatus, unreadCount, errorNotice, alertLooksLikeError, errorReportDraft, noticeAllowed } from './feedback-logic.js?v=20261224w';
+import { newState, buttonHtml, panelHtml, noticeHtml } from './feedback-view.js?v=20261224w';
+import { pagerAction, pagerApply } from './pager.js?v=20261224w';
 const buildOf = () => { const s = document.querySelector('script[src*="boot.js"]'); const m = s && /[?&]v=(\w+)/.exec(s.getAttribute('src') || ''); return m ? m[1] : ''; };
 const sec = (t) => (t && t.seconds) || 0;
 const rowOf = (s) => { const d = s.data(); return { id: s.id, d: Object.assign({}, d, { createdSec: sec(d.createdAt), handledSec: sec(d.handledAt) }) }; };
@@ -103,8 +103,12 @@ export function installFeedback(me) {
     }
   });
   const onKey = (ev) => { if (ev.key === 'Escape' && st.open) { st.open = false; paint(); } };
+  /** 도우미(helper-bot.js)가 못 알아들은 문장을 넘기면 건의 창을 열어 채운다. 쓰던 글이 있으면 그 아래에 덧붙인다. 보내기는 사람이 누른다 */
+  const onDraft = (ev) => { const t = String((ev.detail && ev.detail.text) || '').slice(0, 300); if (!t) return; st.open = true; st.tab = 'send'; st.category = 'idea'; st.text = (st.text.trim() ? st.text.trim() + '\n' + t : t).slice(0, 2000); st.msg = ''; paint(); const ta = host.querySelector('[data-fb-text]'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } };
+  const onClose = () => { if (st.open) { st.open = false; paint(); } };
+  document.addEventListener('jh:feedback-draft', onDraft); document.addEventListener('jh:feedback-close', onClose);
   const onVis = () => { if (document.visibilityState === 'visible') loadMine(false); };
   document.addEventListener('keydown', onKey); document.addEventListener('visibilitychange', onVis);
   paint(); loadMine(true);
-  return () => { dead = true; clearTimeout(noticeTimer); mo.disconnect(); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); document.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); host.remove(); };
+  return () => { dead = true; clearTimeout(noticeTimer); mo.disconnect(); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); document.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('jh:feedback-draft', onDraft); document.removeEventListener('jh:feedback-close', onClose); host.remove(); };
 }

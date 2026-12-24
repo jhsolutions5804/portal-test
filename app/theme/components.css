@@ -185,6 +185,36 @@
   .jh-fb__panel { position: fixed; right: var(--u-52); bottom: calc(var(--u-56) + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - var(--u-96)); }
 }
 
+/* ── 포털 도우미(대기열 2-1-250) ── 문의·건의 옆의 버튼 + 작은 채팅 창. PC 는 문의·건의 세로 탭 바로 아래의 세로 탭, 폰은 문의·건의 둥근 버튼 왼쪽의 둥근 버튼. 화면을 옮긴 뒤에는 마지막 답 한 줄만 작게 남는다(data-mini) */
+.jh-hb { position: fixed; right: 0; top: calc(50% + var(--u-44) + var(--u-120)); z-index: var(--z-actionbar); }
+.jh-hb__btn { display: inline-flex; align-items: center; gap: var(--sp-1); writing-mode: vertical-rl; padding: var(--sp-3) var(--sp-2); border: var(--u-1) solid var(--c-line-strong); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; box-shadow: 0 var(--u-2) var(--u-8) var(--c-overlay); }
+.jh-hb__btn:hover, .jh-hb[data-open="true"] .jh-hb__btn { background: var(--c-primary-weak); color: var(--c-primary-strong); }
+.jh-hb__panel { position: fixed; right: var(--u-52); bottom: calc(var(--u-56) + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; width: min(var(--u-380), calc(100vw - var(--sp-5))); max-height: min(70vh, calc(100vh - var(--u-96))); padding: var(--sp-4); border: var(--u-1) solid var(--c-line-strong); border-radius: var(--radius-lg); background: var(--c-surface); color: var(--c-ink); box-shadow: 0 var(--u-4) var(--u-16) var(--c-overlay); display: flex; flex-direction: column; gap: var(--sp-3); }
+.jh-hb__panel[hidden], .jh-hb__mini { display: none; }
+.jh-hb__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.jh-hb__log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--sp-2); }
+.jh-hb__msg { flex: none; max-width: 92%; box-sizing: border-box; align-self: flex-start; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius); background: var(--c-primary-weak); color: var(--c-ink); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.jh-hb__msg[data-who="me"] { align-self: flex-end; background: var(--c-primary); color: var(--c-on-primary); }
+.jh-hb__notes { margin: var(--sp-1) 0 0; padding-left: var(--sp-4); color: var(--c-ink-2); }
+.jh-hb__opts, .jh-hb__chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.jh-hb__opts { margin-top: var(--sp-2); }
+.jh-hb__chips { flex: none; }
+.jh-hb__opts .jh-btn, .jh-hb__chips .jh-btn { max-width: 100%; white-space: normal; text-align: left; }
+.jh-hb__bar { flex: none; display: flex; gap: var(--sp-2); margin: 0; }
+.jh-hb__bar .jh-input { flex: 1 1 auto; min-width: 0; }
+.jh-hb__bar .jh-btn { flex: none; }
+.jh-hb[data-mini="true"] :is(.jh-hb__head, .jh-hb__chips, .jh-hb__bar, .jh-hb__msg:not(:last-child)) { display: none; }
+.jh-hb[data-mini="true"] .jh-hb__panel { width: min(var(--u-320), calc(100vw - var(--sp-5))); padding: var(--sp-3); gap: var(--sp-2); }
+.jh-hb[data-mini="true"] .jh-hb__msg { max-width: 100%; }
+.jh-hb[data-mini="true"] .jh-hb__mini { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+@media (max-width: 720px) {
+  .jh-hb { top: auto; right: calc(var(--sp-3) + var(--u-56)); bottom: calc(var(--u-84) + env(safe-area-inset-bottom, 0px)); }
+  .jh-hb__lbl { display: none; }
+  .jh-hb__btn { writing-mode: horizontal-tb; padding: var(--sp-3); border-right: var(--u-1) solid var(--c-line-strong); border-radius: 50%; font-size: var(--fs-lg); }
+  .jh-hb__panel { right: var(--sp-3); bottom: calc(var(--u-144) + env(safe-area-inset-bottom, 0px)); max-height: 60vh; }
+}
+@media print { .jh-hb { display: none; } }
+
 /* 파일 선택칸은 브라우저가 정한 최소 폭 때문에 좁은 폰(폴드 접힘 280px)에서 카드 밖으로 나가므로 부모 폭 안에 가둔다(2026-11-09, 대기열 2-1-15) */
 input[type="file"] { max-width: 100%; min-width: 0; box-sizing: border-box; }
 
