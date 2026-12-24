@@ -41,4 +41,6 @@ export function navigate(hash, opts) {
   lastHref = location.href;
   listeners.forEach((f) => f());
 }
+/** 화면을 다시 부르지 않고 주소만 바꾼다(옛 주소를 실제 화면의 주소로 바로잡을 때). 기준 주소도 함께 맞춰 같은 옛 주소를 다시 눌러도 이동으로 알아듣는다 */
+export function settle(hash) { history.replaceState(history.state, '', location.pathname + location.search + hash); lastHref = location.href; }
 export function go(hash) { navigate(hash); }

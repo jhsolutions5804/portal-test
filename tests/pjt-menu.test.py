@@ -29,9 +29,10 @@ REPS = {'2026-10-%02d' % d: {'fmt': 2, 'author': '작성자 과장', 'content': 
 SCHS = {'s1': {'text': '가상 자재 반입', 'sdate': '2020-01-01', 'edate': '2030-12-31', 'stime': '09:00', 'tag': 'in'}}   # 모든 날에 일정 점이 있게
 FAKE_HOME = FAKE_FB.replace('window.__saved = [];', 'window.__saved = []; Object.assign(DATA.pjt_registry, ' + json.dumps(EXTRA) + '); DATA["pjt_registry/p1/reports"] = ' + json.dumps(REPS) + '; DATA["pjt_registry/p1/schedules"] = ' + json.dumps(SCHS) + ';', 1)
 ADMIN = {'admin': True, 'uid': 'u1', 'name': '관리자'}; STAFF = {'admin': False, 'uid': 'u5', 'name': '직원', 'perms': {'pjt': True}}; GUEST = {'admin': False, 'uid': 'u2', 'name': '참여자', 'perms': {}, 'pjtKeys': ['p2']}
-TABS = ['홈', '출역·공수', '공정', '공사일보', '현장 월간 보고서']; SCREENS = ['홈', '일정', '출역·공수', '공정', '공사일보', '현장 월간 보고서']; WORK = ['근로자', ['근로자 연명부', '전체 공수 집계']]
-SECTIONS = '() => [...document.querySelectorAll(".jh-legacy__nav .jh-sidenav__sec")].map((s) => [s.querySelector(".jh-sidenav__head").textContent, [...s.querySelectorAll("a")].map((a) => a.textContent)])'
-PANEL = '() => [...document.querySelector(".jh-trial-panel").children].map((s) => [s.querySelector("strong").textContent, [...s.querySelectorAll("a")].map((a) => a.textContent)])'
+TABS = ['홈', '출역·공수', '공정', '현장 월간 보고서']; SCREENS = TABS; PHONE = ['홈', '일정', '출역·공수', '공정', '공사일보', '현장 월간 보고서'];   # PC 는 일정·공사일보가 홈에 합쳐져 메뉴에도 없다, 폰은 따로
+VIS = '.filter((a) => getComputedStyle(a).display !== "none")'; WORK = ['근로자', ['근로자 연명부', '전체 공수 집계']]
+SECTIONS = '() => [...document.querySelectorAll(".jh-legacy__nav .jh-sidenav__sec")].map((s) => [s.querySelector(".jh-sidenav__head").textContent, [...s.querySelectorAll("a")]' + VIS + '.map((a) => a.textContent)])'
+PANEL = '() => [...document.querySelector(".jh-trial-panel").children].map((s) => [s.querySelector("strong").textContent, [...s.querySelectorAll("a")]' + VIS + '.map((a) => a.textContent)])'
 def run():
     with sync_playwright() as p:
         b = p.chromium.launch(); errs = []
@@ -68,15 +69,15 @@ def run():
         pg = fresh(STAFF, '#/pjt/p1/home'); s = pg.evaluate(SECTIONS); ok(s == [full[0], ['현장1', SCREENS], ['프로젝트', ['종료 프로젝트']], WORK], 'PJT 권한 직원: 설정 없음, 참여자가 정해진 현장2 는 안 보임', s); pg.close()
         pg = fresh(GUEST, '#/pjt/p2/attend'); s = pg.evaluate(SECTIONS); ok(s == [full[0], ['현장2', SCREENS], ['프로젝트', ['종료 프로젝트']]], '참여자: 지정된 프로젝트만, 근로자 구역 없음', s); pg.close()
         pg = fresh(ADMIN, '#/pjt/p1/attend', 390, 844); s = pg.evaluate(SECTIONS); box = pg.locator('.jh-legacy__nav [aria-current=page]').bounding_box()
-        ok(s == full and box and box['x'] >= 0 and box['x'] + box['width'] <= 390, '★ 폰: 같은 구성이고 보는 화면(출역·공수)이 화면 안에 보인다', [s, box]); shot(pg, 'phone-attend')
+        ok(s == [full[0], ['현장1', PHONE + ['설정']]] + full[2:] and box and box['x'] >= 0 and box['x'] + box['width'] <= 390, '★ 폰: 일정·공사일보가 따로 있고, 보는 화면(출역·공수)이 화면 안에 보인다', [s, box]); shot(pg, 'phone-attend')
         ok(not pg.locator('.jh-trial').is_visible() and not tog(pg).is_visible(), '폰에서는 테스트 메뉴 선택칸이 숨는다(제목을 밀어내지 않음)'); pg.close()
         # ── 프로젝트 화면 탭 줄(대표님 2026-12-24: 홈에서 다른 화면으로 넘어가기 어렵다)
         SUB = '() => [...document.querySelectorAll(".jh-legacy__subnav a")].filter((a) => a.offsetParent).map((a) => a.textContent)'
-        pg = fresh(ADMIN, '#/pjt/p1/home', 1916, 960, FAKE_HOME); s = pg.evaluate(SUB); ok(s == TABS + ['설정'], '★ 프로젝트 홈 위에 화면 탭 줄이 보인다(일정은 홈에서 들어가므로 없음)', s)
-        for t, h in [('출역·공수', 'attend'), ('공정', 'progress'), ('공사일보', 'report'), ('현장 월간 보고서', 'monthly'), ('설정', 'settings'), ('홈', 'home')]:
+        pg = fresh(ADMIN, '#/pjt/p1/home', 1916, 960, FAKE_HOME); s = pg.evaluate(SUB); ok(s == TABS + ['설정'], '★ 프로젝트 홈 위에 화면 탭 줄이 보인다(일정·공사일보는 홈에 합쳐져 없음)', s)
+        for t, h in [('출역·공수', 'attend'), ('공정', 'progress'), ('현장 월간 보고서', 'monthly'), ('설정', 'settings'), ('홈', 'home')]:
             pg.locator('.jh-legacy__subnav').get_by_text(t, exact=True).click(); pg.wait_for_timeout(350); g = [pg.evaluate('location.hash'), pg.locator('.jh-legacy__subnav [aria-current=page]').text_content()]; ok(g == ['#/pjt/p1/' + h, t], '탭 "' + t + '" 한 번으로 이동', g)
-            if h in ('attend', 'report'): shot(pg, 'tab-' + h)
-        pg.locator('.pp-day .jh-cal__dayhead a').click(); pg.wait_for_timeout(350); g = [pg.evaluate('location.hash').split('/')[3], pg.locator('.jh-legacy__subnav [aria-current=page]').text_content(), pg.locator('.jh-legacy__native:not([hidden]) [data-sc-new]').count() > 0]; ok(g == ['schedule', '홈', True], '★ 일정 등록·수정은 홈의 버튼으로 들어가고 탭 줄은 홈이 켜져 있다', g)
+            if h == 'attend': shot(pg, 'tab-' + h)
+        pg.locator('.pp-day [data-sc-new]').click(); pg.wait_for_timeout(350); g = [pg.evaluate('location.hash').split('/')[3], pg.locator('.jh-legacy__subnav [aria-current=page]').text_content(), pg.locator('.pp-home .pp-day [data-sc-act=save]').is_visible()]; ok(g == ['home', '홈', True], '★ 일정 등록은 다른 화면으로 가지 않고 홈 오른쪽에서 열린다', g)
         pg.close()
         pg = fresh(ADMIN, '#/pjt/home', fb=FAKE_HOME); s = pg.evaluate(SUB); ok(s == [], '프로젝트를 고르기 전에는 탭 줄이 없다', s)
         pg.evaluate('() => { location.hash = "#/pjt/p1/home"; }'); pg.wait_for_timeout(300); pg.locator('.jh-trial button[value=original]').click(); s = pg.evaluate(SUB); ok(s == [] and pg.locator('.jh-legacy__nav').is_visible(), '왼쪽 메뉴가 펼쳐진 방식에서는 같은 줄을 겹쳐 보이지 않는다', s); pg.close()
@@ -84,6 +85,6 @@ def run():
         pg = fresh(GUEST, '#/pjt/p2/home', fb=FAKE_HOME); s = pg.evaluate(SUB); ok(s == TABS, '참여자에게는 설정 탭이 없다', s); pg.close()
         ok(not errs, '화면 오류 없음', errs); b.close()
 run()
-FLOOR = 31
+FLOOR = 30
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건 < ' + str(FLOOR) + ')')
 print('\n' + ('실패 ' + str(fail_n) + '건 / 통과 ' + str(pass_n) if fail_n else '전부 통과 (' + str(pass_n) + '건)')); sys.exit(1 if fail_n else 0)

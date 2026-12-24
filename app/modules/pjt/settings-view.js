@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261224i';
-import { FIELDS } from './settings.js?v=20261224i';
+import { esc } from '../../core/ui.js?v=20261224j';
+import { FIELDS } from './settings.js?v=20261224j';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
 /** 설정 탭(관리자 전용): 기본정보 수정, 프로젝트 상태(종료·재개), 참여 부서·개인(공용 화면), 공정 구조·선택 기능으로 가는 안내. 모든 프로젝트 같은 화면 */
 export function settingsHtml(st) {
-  const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label) + '</span><span class="jh-field__hint">설정</span></div>';
+  const head = '<div class="jh-pjt__proj"><span class="jh-pjt__projlabel"><span class="jh-pw__em">🏗️ </span>' + esc(st.label) + '</span><span class="jh-field__hint">설정</span></div>';
   if (!st.proj) return '<div class="jh-pjt"><div class="jh-alert" data-tone="warn" role="status">이 프로젝트를 열 수 없습니다. 위 메뉴에서 프로젝트를 고르세요.</div></div>';
   if (!st.admin) return '<div class="jh-pjt">' + head + '<div class="jh-alert" data-tone="warn" role="status">설정은 관리자만 볼 수 있고 고칠 수 있습니다.</div></div>';
   if (!st.ready) return '<div class="jh-pjt">' + head + '<div class="jh-empty">불러오는 중...</div></div>';

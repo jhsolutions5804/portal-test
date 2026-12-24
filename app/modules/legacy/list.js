@@ -1,11 +1,11 @@
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261224i';
-import { canAccessProject } from '../../shared/pjt-access.js?v=20261224i';
-import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261224i';
-import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261224i';
-import { companyPerm } from '../../shared/company-perm.js?v=20261224i';
-import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261224i';
-import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261224i';
-import { isProjectKey } from '../../shared/pjt-key.js?v=20261224i';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261224j';
+import { canAccessProject } from '../../shared/pjt-access.js?v=20261224j';
+import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261224j';
+import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261224j';
+import { companyPerm } from '../../shared/company-perm.js?v=20261224j';
+import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261224j';
+import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261224j';
+import { isProjectKey } from '../../shared/pjt-key.js?v=20261224j';
 export { isProjectKey };
 /* 옛 모듈 어댑터의 목록과 규칙 — 화면(DOM)·네트워크 없이 시험할 수 있는 순수 함수만 둔다.
  * 옛 모듈이 새 모듈로 바뀌면 여기서 항목을 지우고 modules/index.js 의 새 모듈 목록으로 옮긴다. */
@@ -72,6 +72,12 @@ export function pjtSideConfig(def, items, activeKey, sub, me) {
   if (list.some((i) => i.key === 'roster')) sections.push({ title: '근로자', items: [{ key: 'roster', label: '근로자 연명부', href: '#/pjt/roster' }, { key: 'roster/_manday', label: '전체 공수 집계', href: '#/pjt/roster/_manday' }].concat(activeKey === 'roster' && sub === '_migrate' ? [{ key: 'roster/_migrate', label: '미등록 인원 정리', href: '#/pjt/roster/_migrate' }] : []) });
   const current = act ? 's/' + subKey : activeKey === 'roster' ? (sub === '_manday' || sub === '_migrate' ? 'roster/' + sub : 'roster') : activeKey === 'ended' ? 'ended' : 'home';
   return { label: def.title + ' 메뉴', title: (def.icon ? def.icon + ' ' : '') + def.title, current, sections };
+}
+/** PC에서 프로젝트 홈에 합쳐진 화면(대표님 2026-12-24): 일정·공사일보는 홈 달력의 오른쪽에서 보고 쓴다. 옛 주소(#/pjt/<프로젝트>/report/<날짜>)로 들어오면 홈의 같은 날짜·같은 칸으로 연다. 폰은 전처럼 따로 있다.
+ *  segs = 주소의 칸들([프로젝트, 화면, 날짜?]) → 홈의 칸들. 해당이 없으면 null */
+export const HOME_PANELS = ['schedule', 'report'];
+export function homeRoute(segs) {
+  const [k, sub, ...rest] = segs || []; if (!isProjectKey(k) || HOME_PANELS.indexOf(sub) === -1) return null; return [k, 'home'].concat(rest.slice(0, 1), [sub]);
 }
 /** 옛 모듈 틀 안에서 살려 두는 화면의 키(작업 탭 하나). 화면이 아닌 값(문서 번호·날짜·근로자 id)은 넣지 않아 같은 화면이 여러 탭으로 불어나지 않는다.
  *  itemKey = 메뉴 항목(PJT 는 'home'·프로젝트 id·'roster'·'ended'), sub = 프로젝트 아래 화면, rawSub = 주소의 둘째 칸 */

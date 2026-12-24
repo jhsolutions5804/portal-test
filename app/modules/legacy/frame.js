@@ -1,10 +1,11 @@
-import { LEGACY_BASE } from '../../core/config.js?v=20261224i';
-import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224i';
-import { esc } from '../../core/ui.js?v=20261224i';
-import { attachActivity } from '../../core/idle.js?v=20261224i';
-import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey } from './list.js?v=20261224i';
-import { workTabs } from '../../core/worktabs.js?v=20261224i';
-import { setSideCurrent } from '../../shared/sidenav.js?v=20261224i';
+import { LEGACY_BASE } from '../../core/config.js?v=20261224j';
+import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224j';
+import { esc } from '../../core/ui.js?v=20261224j';
+import { attachActivity } from '../../core/idle.js?v=20261224j';
+import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey, HOME_PANELS, homeRoute } from './list.js?v=20261224j';
+import { settle } from '../../core/router.js?v=20261224j';
+import { workTabs } from '../../core/worktabs.js?v=20261224j';
+import { setSideCurrent } from '../../shared/sidenav.js?v=20261224j';
 
 const base = () => new URL(LEGACY_BASE, location.href).href;
 const NATIVE = new Map();   // '모듈id/구역' → 그 구역을 새 모듈이 그리는 함수(modules/index.js 가 hostNative 로 등록)
@@ -68,8 +69,8 @@ function openAttendPicker(st) {
 /** 프로젝트 아래의 화면 탭 줄: 홈·일정·출역·공수·공정·공사일보·현장 월간 보고서·설정. 왼쪽 메뉴가 접히는 메뉴 방식(C·D)에서만 보인다(legacy.css) — 메뉴 창을 열지 않고 바로 옮겨 간다. 프로젝트는 위 메뉴에서 이미 정해져 있어 새 화면 안에서 프로젝트를 다시 고르지 않는다(팀장이 다른 프로젝트에 입력하는 실수 방지) */
 const subnavHtml = (st) => {
   if (!st.def.nativeSubs || !isProjectKey(st.key)) return ''; const k = encodeURIComponent(st.key);
-  // 일정은 탭 줄에 두지 않는다(대표님 2026-12-24) — 프로젝트 홈의 달력과 「일정 등록·수정」으로 들어가고, 일정 화면에서는 홈을 켜 둔다
-  const cur = st.sub === 'schedule' ? 'home' : st.sub; const subs = st.def.nativeSubs.filter((s) => s !== 'schedule' && (s !== 'settings' || (st.me && st.me.admin))).map((s) => '<a class="jh-legacy__chip" href="#/pjt/' + k + '/' + s + '" data-sub="' + s + '"' + (st.nativeSub && cur === s ? ' aria-current="page"' : '') + '>' + (PJT_SUB_LABELS[s] || s) + '</a>').join('');
+  // 일정·공사일보는 탭 줄에 두지 않는다(대표님 2026-12-24) — PC에서는 프로젝트 홈 달력의 오른쪽에서 보고 쓴다
+  const cur = HOME_PANELS.indexOf(st.sub) !== -1 ? 'home' : st.sub; const subs = st.def.nativeSubs.filter((s) => HOME_PANELS.indexOf(s) === -1 && (s !== 'settings' || (st.me && st.me.admin))).map((s) => '<a class="jh-legacy__chip" href="#/pjt/' + k + '/' + s + '" data-sub="' + s + '"' + (st.nativeSub && cur === s ? ' aria-current="page"' : '') + '>' + (PJT_SUB_LABELS[s] || s) + '</a>').join('');
   return '<nav class="jh-legacy__subnav" aria-label="프로젝트 화면">' + subs + '</nav>';
 };
 function paintSubnav(st) {
@@ -86,6 +87,8 @@ const canonical = (st) => { const h = '#/' + st.def.id + '/' + st.key + (st.tab 
 /** 옛 모듈을 플랫폼 틀 안에 연다. 모듈마다 틀(wrap)을 하나씩 만들어 keep 층에 두고, 다른 화면으로 가면 숨기기만 한다 — 입력 중이던 내용·열려 있던 탭이 그대로 남는다. */
 export async function mountLegacy(def, keep, route, ctx) {
   const me = ctx.me; listen();
+  const wideNow = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); const moved = def.id === 'pjt' && wideNow ? homeRoute(route.segs) : null;
+  if (moved) { route = Object.assign({}, route, { segs: moved }); if (location.hash.indexOf('#/pjt') === 0) settle('#/pjt/' + moved.map(encodeURIComponent).join('/')); }   // PC: 일정·공사일보 주소 → 프로젝트 홈의 그 날짜
   if (keepRoot !== keep) { states.clear(); keepRoot = keep; }   // 셸이 다시 그려졌다(다른 사용자·재로그인) — 옛 틀은 이미 사라졌다
   states.forEach((s) => { s.wrap.hidden = (s.def.id !== def.id); });
   let st = states.get(def.id); const want = route.segs[0]; const tabQ = route.query && PJT_TABS.indexOf(route.query.tab) !== -1 ? route.query.tab : '';
@@ -127,9 +130,9 @@ export async function mountLegacy(def, keep, route, ctx) {
       const label = tabLabel(st, item.label);
       workTabs.note({ key: nv.key, hash: full, label, mod: def.id }, {
         drop: () => { const cur = st.nv === nv; if (nv.el.parentNode) { if (nv.el === st.native0) { nv.el.innerHTML = ''; nv.el.hidden = true; } else nv.el.remove(); } st.natives.delete(nv.key); if (cur) st.nv = null; },   // 첫 영역은 비워 두고 나머지는 지운다
-        reload: () => { nv.hash = null; if (workTabs.currentKey() === nv.key && nv.route) mountLegacy(def, keep, nv.route, ctx); }   // 처음 상태로 다시 불러오기(보는 중이면 지금, 아니면 다음에 열 때)
+        reload: () => { nv.hash = null; nv.el.innerHTML = ''; if (workTabs.currentKey() === nv.key && nv.route) mountLegacy(def, keep, nv.route, ctx); }   // 처음 상태로 다시 불러오기(보는 중이면 지금, 아니면 다음에 열 때)
       });
-      if (nv.hash === full) { nv.el.scrollTop = nv.scroll || 0; return; }   // 같은 화면·같은 주소: 그대로 보여 준다
+      if (nv.hash === full && !moved) { nv.el.scrollTop = nv.scroll || 0; return; }   // 같은 화면·같은 주소: 그대로 보여 준다
       nv.hash = full; nv.route = route;
     }
     if (fn) await fn(st.native, { segs: nativeSub ? [item.key].concat((route.segs || []).slice(2)) : (route.segs || []).slice(1), query: route.query || {} }, ctx); return;

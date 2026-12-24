@@ -680,10 +680,10 @@ section.jh-card.po-list:not(.jh-panel) { padding: var(--sp-4); }
 }
 /* 프로젝트 화면의 공통 모양(PC) = 프로젝트 홈: 제목은 검은 글씨 한 줄, 버튼은 낮게, 달력은 이어진 칸(대표님 2026-12-24 "홈하고 디자인 통일") */
 @media (min-width: 1200px) {
-  :is(#pa-body, #pg-body) {
+  :is(#pa-body, #pg-body, #mr-body, #se-body) {
     & .jh-pw__em { display: none; }
     & .jh-pjt__projlabel { font-size: 1.125rem; color: var(--c-ink); }
-    & :is(.jh-pa__top, .jh-pg__top) :is(.jh-btn, .jh-input) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; font-size: var(--fs-sm); }
+    & :is(.jh-pa__top, .jh-pg__top, .jh-pjt__mrbar) :is(.jh-btn, .jh-input, .jh-select) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; font-size: var(--fs-sm); }
     & .jh-pjt__bulk :is(.jh-btn, .jh-input) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; font-size: var(--fs-sm); }
     & .jh-panel__head { padding-inline: var(--sp-3); border-bottom: 0; }
     & .jh-panel__head h3 { font-size: var(--fs-md); }
@@ -717,3 +717,79 @@ section.jh-card.po-list:not(.jh-panel) { padding: var(--sp-4); }
   #pg-body .jh-pjt__cards .jh-pjt__ghead { padding-block: var(--sp-2) 0; } #pg-body .jh-pjt__cards .jh-pjt__group { gap: var(--sp-1); }
 }
 @media (min-width: 1200px) and (max-height: 760px) { .jh-pa .jh-pjt__main .jh-pjt__list ~ .jh-field__hint { display: none; } }
+/* 프로젝트 홈(PC) 달력의 오른쪽 칸: 그날 일정(등록·수정) + 공사일보(대표님 2026-12-24 "공사일보를 일정하고 합칠 수는 없나") — 일보를 열면 칸이 넓어진다 */
+.pp-slot { container: ppslot / inline-size; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.pp-slot > #sc-body, .pp-slot > #rp-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.pp-home .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(17rem, 25%, 25rem); }
+.pp-home[data-side="report"] .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(26rem, 52%, 60rem); }
+.pp-mark { position: absolute; top: var(--u-4); left: var(--u-6); display: inline-flex; padding: 0 var(--u-6); border-radius: var(--u-999); background: color-mix(in srgb, var(--c-ok, #16a34a) 14%, transparent); color: var(--c-ok, #16a34a); font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; }
+.pp-mark i { font-style: normal; }
+@container calembed (max-width: 80rem) { .pp-mark { padding: 0; width: var(--u-8); height: var(--u-8); top: var(--u-8); background: var(--c-ok, #16a34a); } .pp-mark i { display: none; } }
+button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.pp-day {
+  & .jh-cal__dayhead { flex: none; }
+  & .jh-cal__dayhead .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  & .jh-pjt__srow { flex-wrap: wrap; } & .jh-pjt__sbody { flex: 1 1 9rem; }
+  & .jh-pjt__sact { margin-left: auto; } & .jh-pjt__sact .jh-btn { min-height: 1.75rem; height: 1.75rem; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+  & .pp-slot .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: 0; border-radius: 0; box-shadow: none; }
+  & .pp-slot .jh-panel__head { display: flex; flex: none; padding: 0 0 var(--sp-2); border: 0; }
+  & .pp-slot .jh-panel__head h3 { font-size: var(--fs-md); }
+  & .pp-slot .jh-panel__head .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  & .pp-slot .jh-pjt__pad { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 0 var(--sp-1) 0 0; gap: var(--sp-3); align-content: start; }
+  & .pp-slot .jh-pjt__pad :is(.jh-input, .jh-select):not(textarea) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; }
+  & .pp-slot .jh-pjt__pad .jh-btn { min-height: 2.25rem; padding-block: 0; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__fsave { position: sticky; bottom: 0; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__f3 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-1); }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__f3 > * { padding-inline: var(--sp-1); }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__pad { gap: var(--sp-2); }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-field__hint { font-size: var(--fs-xs); line-height: 1.35; } & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-field__hint:empty { display: none; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) label:has(> input[type="checkbox"]) { min-height: 2.25rem; padding-block: 0; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-field__hint { letter-spacing: -.04em; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__cat { min-height: 1.6rem; padding: 0 var(--sp-2); }
+  & .jh-pjt__cats { gap: var(--sp-1); }
+}
+.pp-repbar { flex: none; display: flex; align-items: center; gap: var(--sp-3); padding-bottom: var(--sp-2); border-bottom: var(--u-1) solid var(--c-line); }
+.pp-repbar .jh-btn { flex: none; min-height: 2rem; height: 2rem; padding-block: 0; font-size: var(--fs-sm); }
+.pp-repbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.pp-day--rep {
+  & .jh-pjt__sform .jh-pjt__pad { display: grid; grid-template-columns: minmax(0, 1fr); }
+  & .jh-pjt__flabel .jh-field__hint { display: none; }
+  & textarea { min-height: 3.5rem; }
+  & .jh-pjt__sform .jh-pjt__pad > .jh-pjt__bar:last-child { position: sticky; bottom: 0; z-index: 1; padding-block: var(--sp-2) 0; background: var(--c-surface); border-top: var(--u-1) solid var(--c-line); }
+  & [data-fr="work"] { position: relative; } & [data-fr="work"] > .jh-pjt__bar { position: absolute; top: 0; right: 0; } & [data-fr="work"] > .jh-pjt__bar .jh-btn { min-height: 1.6rem !important; height: 1.6rem; padding-inline: var(--sp-2); font-size: var(--fs-xs); } & [data-fr="work"] > .jh-pjt__flabel { min-height: 1.6rem; }
+  & .jh-pjt__paper { border: 0; box-shadow: none; padding: var(--sp-3); }
+  & .jh-pjt__frow { align-content: start; }
+  & [data-fr="men"] { position: relative; } & [data-fr="men"] > .jh-pjt__flabel { min-height: 1.6rem; } & [data-fr="men"] > .jh-pjt__bar { gap: var(--sp-1) var(--sp-2); }
+  & [data-fr="men"] [data-rp-hc] { width: 2.25rem; padding-inline: 0; border-color: var(--c-line); } & [data-fr="men"] .jh-pjt__mdin { width: 4.5rem; }
+  & [data-fr="men"] [data-rp-act="att"] { position: absolute; top: 0; right: 0; min-height: 1.6rem !important; height: 1.6rem; padding-inline: var(--sp-2); border-color: var(--c-line); font-size: var(--fs-xs); } & [data-fr="equip"] > .jh-pjt__flabel { min-height: 1.6rem; }
+  & .jh-pjt__timerow { flex-wrap: nowrap; gap: var(--sp-2); } & .jh-pjt__timerow .jh-pjt__shiftsel { flex: 1 1 8rem; min-width: 0; } & .jh-pjt__timerow .jh-plan__line { flex: none; gap: var(--u-4); } & .jh-pjt__timerow .jh-pjt__tsel { width: 4.4rem; padding-inline: var(--sp-2) var(--u-4); }
+  & textarea { padding-block: var(--sp-2); }
+  & [data-fr="equip"] > .jh-pjt__bar > .jh-plan__line { display: flex; flex: 1 1 auto; flex-wrap: nowrap; } & [data-fr="equip"] > .jh-pjt__bar .jh-input { flex: 1 1 auto; min-width: 0; } & [data-fr="equip"] > .jh-pjt__bar .jh-btn { flex: none; }
+  & .jh-pjt__eqrow { gap: var(--sp-1) var(--sp-2); } & .jh-pjt__eqpick .jh-pjt__eqno { width: 9rem; }
+  @container ppslot (min-width: 30rem) {
+    & .jh-pjt__sform .jh-pjt__pad { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(6.5rem, 1.6fr) minmax(5rem, 1fr) auto auto; gap: var(--sp-2) var(--sp-3); align-content: stretch; }
+    & .jh-pjt__sform .jh-pjt__pad > * { grid-column: 1 / -1; }
+    & [data-fr="who"] { grid-column: 1 !important; } & [data-fr="time"] { grid-column: 2 / -1 !important; }
+    & [data-fr="next"] { grid-row: 3; grid-column: 1 / 3 !important; } & [data-fr="note"] { grid-row: 3; grid-column: 3 / 5 !important; }
+    & [data-fr="men"] { grid-row: 4; grid-column: 1 / 3 !important; } & [data-fr="equip"] { grid-row: 4; grid-column: 3 / 5 !important; }
+    & :is([data-fr="work"], [data-fr="next"], [data-fr="note"]) { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; } & textarea { height: 100%; min-height: 0; resize: none; }
+  }
+}
+.pp-day:has(.pp-slot .jh-pjt__sform) > .pp-rep { display: none; }   /* 일정을 등록·수정하는 동안에는 일보 줄을 접어 입력칸을 넓힌다 */
+.pp-home[data-side="report"] .pp-count i { display: none; }
+@container calembed (max-width: 100rem) { .pp-home[data-side="report"] .pp-mark { padding: 0; width: var(--u-8); height: var(--u-8); top: var(--u-8); background: var(--c-ok, #16a34a); } .pp-home[data-side="report"] .pp-mark i { display: none; } }
+@container calembed (max-width: 72rem) { .pp-home[data-side="report"] .pp-count { display: none; } #jh-main .pp-home[data-side="report"] .jh-cal__title { font-size: var(--fs-md); min-width: 0; margin-inline: 0; } .pp-home[data-side="report"] .jh-cal__bar { gap: var(--u-4); } .pp-home[data-side="report"] .jh-cal__bar button { padding-inline: var(--sp-2); } }
+.pp-home .jh-cal__bar .jh-btn, .pp-home .ph-calendar .jh-btn { white-space: nowrap; flex: none; }
+/* 일보를 쓰거나 일정을 등록·수정하는 동안에는 요약 카드와 기본정보를 접어 입력칸이 한 화면에 들어오게 한다(아주 큰 화면은 그대로) */
+@media (max-height: 1100px) { .ph-home.pp-home:is([data-side="report"], :has(.pp-slot .jh-pjt__sform)) { grid-template-rows: auto minmax(0, 1fr); } .pp-home:is([data-side="report"], :has(.pp-slot .jh-pjt__sform)) > :is(.jh-plan__kpis, footer) { display: none; } }
+/* PC에서는 일정·공사일보가 프로젝트 홈에 합쳐져 있으므로 옆 메뉴에도 두지 않는다(폰 메뉴에는 그대로) */
+@media (min-width: 900px) { :is(.jh-legacy[data-legacy-mod="pjt"] .jh-sidenav, .jh-trial-panel) a[href^="#/pjt/"]:is([href$="/schedule"], [href$="/report"]) { display: none; } }
+@media (max-height: 800px) { @container ppslot (min-width: 30rem) { .pp-day--rep .jh-pjt__sform .jh-pjt__pad { grid-template-rows: auto minmax(5rem, 1.6fr) minmax(4.25rem, 1fr) auto auto !important; } } }
+/* 현장 월간 보고서·설정(PC)도 프로젝트 홈의 모양·촘촘함으로 */
+@media (min-width: 1200px) {
+  :is(#mr-body, #se-body) > .jh-pjt { padding-right: 1.25rem; gap: var(--sp-3); }
+  #mr-body .jh-pjt__mrbar { position: static; padding: var(--sp-2) var(--sp-3); border: var(--u-1) solid var(--c-line); border-radius: var(--radius); }
+  :is(#se-body, #mr-body) .jh-pjt__pad { padding: 0 var(--sp-3) var(--sp-3); gap: var(--sp-2); }
+  #se-body .jh-pjt__pad :is(.jh-input, .jh-select, .jh-btn) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; }
+  #se-body .jh-pjt__pad > .jh-btn { justify-self: end; width: auto; }
+}

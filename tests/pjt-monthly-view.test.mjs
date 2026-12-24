@@ -41,7 +41,7 @@ const ST = (o) => Object.assign({ proj: 'p1', label: 'P4 Ph2 (FAB)', loading: fa
 
 // ── 탭 전체: 상태·월 선택·만들기/다시 만들기·인쇄·부분 보고
 { const h = monthlyHtml(ST());
-  ok(h.includes('🏗️ P4 Ph2 (FAB)') && h.includes('월간 보고서') && h.includes('data-mr-ym') && h.includes('<option value="2026-08" selected>2026년 8월 ✓</option>') && h.includes('2026년 7월 ✓') && h.includes('2026년 10월</option>'), '월 선택: 만든 달에는 ✓, 안 만든 달은 표시 없음, 고른 달이 선택됨');
+  ok(h.includes('🏗️ </span>P4 Ph2 (FAB)') && h.includes('월간 보고서') && h.includes('data-mr-ym') && h.includes('<option value="2026-08" selected>2026년 8월 ✓</option>') && h.includes('2026년 7월 ✓') && h.includes('2026년 10월</option>'), '월 선택: 만든 달에는 ✓, 안 만든 달은 표시 없음, 고른 달이 선택됨');
   ok(h.includes('다시 만들기') && !h.includes('>만들기<') && h.includes('data-mr-print') && h.includes('PDF 저장(인쇄)') && h.includes('버전 2') && h.includes('팀장'), '보고서가 있으면 "다시 만들기"·"PDF 저장(인쇄)"·버전·만든 사람');
   const none = monthlyHtml(ST({ report: null, ym: '2026-10' })); ok(none.includes('>만들기<') && !none.includes('다시 만들기') && !none.includes('data-mr-print') && none.includes('2026년 10월 보고서가 아직 없습니다') && none.includes('아직 만들지 않은 달입니다'), '보고서가 없으면 "만들기"만, 인쇄 버튼 없음, 안내 문구');
   ok(monthlyHtml(ST({ report: REP({ partial: true }), months: [{ ym: '2026-08', version: 2, partial: true }] })).includes('중간 보고서(오늘까지)') && monthlyHtml(ST({ months: [{ ym: '2026-08', partial: true }] })).includes('✓ (중간)'), '이번 달은 "중간 보고서(오늘까지)"로 표시하고 월 선택에도 (중간)');

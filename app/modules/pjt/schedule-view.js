@@ -1,6 +1,6 @@
-import { esc } from '../../core/ui.js?v=20261224i';
-import { holidayName } from '../../shared/holidays.js?v=20261224i';
-import { CATS, TAG_LABEL, TAG_COLOR, itemsForKey, rangeText, dotsFor, monthGrid, twoWeeks, dowOf } from './schedule.js?v=20261224i';
+import { esc } from '../../core/ui.js?v=20261224j';
+import { holidayName } from '../../shared/holidays.js?v=20261224j';
+import { CATS, TAG_LABEL, TAG_COLOR, itemsForKey, rangeText, dotsFor, monthGrid, twoWeeks, dowOf } from './schedule.js?v=20261224j';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const hrs = Array.from({ length: 25 }, (_, i) => String(i).padStart(2, '0')), mins = ['00', '10', '20', '30', '40', '50'];
 const sel = (attr, val, opts, suffix) => '<select class="jh-select jh-pjt__tsel" ' + attr + '>' + opts.map((o) => '<option value="' + o + '"' + (o === val ? ' selected' : '') + '>' + o + (suffix || '') + '</option>').join('') + '</select>';
@@ -17,6 +17,12 @@ function itemRow(st, u) {
 function dayBlock(st, k, title) {
   const items = itemsForKey(st.items, k); const rows = items.map((u) => itemRow(st, u)).join('') || '<div class="jh-empty">이 날 등록된 일정이 없습니다.</div>';
   return '<section class="jh-card"><div class="jh-panel__head"><h3 class="jh-pjt__dayh" data-off="' + offKind(k) + '">' + esc(title || dayLabel(k)) + '</h3>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="secondary" data-sc-new="' + esc(k) + '">＋ 일정</button>' : '') + '</div><div class="jh-pjt__pad">' + rows + '</div></section>';
+}
+/** 프로젝트 홈(PC) 달력 오른쪽: 고른 날짜의 일정 — 등록·수정·삭제·완료를 여기서 바로 한다 */
+function homeDayHtml(st) {
+  const items = itemsForKey(st.items, st.date); const h = holidayName(st.date); const [, m, d] = st.date.split('-').map(Number);
+  return '<div class="jh-cal__dayhead"><h3>' + m + '월 ' + d + '일 (' + DOW[dowOf(st.date)] + ')' + (h ? ' <small>' + esc(h) + '</small>' : '') + ' <small>' + items.length + '건</small></h3>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-sc-new="' + esc(st.date) + '">＋ 일정 등록</button>' : '') + '</div>'
+    + '<div class="pp-daylist" tabindex="0" aria-label="일정 목록" data-keep="day-' + st.date + '">' + (items.map((u) => itemRow(st, u)).join('') || '<div class="jh-empty">이 날짜에 등록된 일정이 없습니다.</div>') + '</div>';
 }
 function monthHtml(st) {
   const { y, m } = st.month; const weeks = monthGrid(y, m);
@@ -51,6 +57,7 @@ function formHtml(st) {
 export function scheduleHtml(st) {
   if (!st.proj) return '<div class="jh-pjt"><div class="jh-alert" data-tone="warn" role="status">이 프로젝트를 열 수 없습니다. 위 메뉴에서 프로젝트를 고른 뒤 "일정" 탭을 여세요.</div></div>';
   if (!st.ready) return '<div class="jh-pjt"><div class="jh-pjt__proj"><span class="jh-pjt__projlabel">🏗️ ' + esc(st.label) + '</span><span class="jh-field__hint">일정</span></div><div class="jh-empty">불러오는 중...</div></div>';
+  if (st.embed) return st.form ? formHtml(st) : homeDayHtml(st);   // 프로젝트 홈(PC)의 오른쪽 칸
   const view = st.view === 'two' ? 'two' : 'month';   // 보기는 달력(월)·2주 달력 두 가지(주간 보기는 없앴다)
   const views = [['month', '월간'], ['two', '2주']]; const title = view === 'month' ? st.month.y + '년 ' + (st.month.m + 1) + '월' : (() => { const d = twoWeeks(st.anchor || st.date); const md = (k) => Number(k.slice(5, 7)) + '/' + Number(k.slice(8)); return md(d[0]) + ' ~ ' + md(d[d.length - 1]); })();
   const bar = '<div class="jh-pjt__bar"><span class="jh-pjt__tabs" role="tablist">' + views.map(([k, l]) => '<button type="button" role="tab" class="jh-pjt__tab" data-sc-view="' + k + '" aria-selected="' + (view === k) + '">' + l + '</button>').join('') + '</span><span class="jh-pjt__datenav"><button type="button" class="jh-btn" data-variant="ghost" data-sc-nav="-1" aria-label="이전">‹</button><strong>' + esc(title) + '</strong><button type="button" class="jh-btn" data-variant="ghost" data-sc-nav="1" aria-label="다음">›</button><button type="button" class="jh-btn" data-variant="secondary" data-sc-nav="today">오늘</button></span>' + (st.manage ? '<button type="button" class="jh-btn" data-variant="primary" data-sc-new="' + esc(st.date) + '">＋ 일정 등록</button>' : '') + '</div>';

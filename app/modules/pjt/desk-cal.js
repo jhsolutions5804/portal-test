@@ -1,7 +1,7 @@
 /* PJT 화면(PC)의 일정 달력 — 프로젝트 홈과 전체 일정이 같이 쓴다(표시만). 월간·2주 보기는 메인 홈의 달력과 같은 이름·같은 규칙이고 모양도 공용 달력(calendar.css .jh-cal)을 쓴다. */
-import { esc } from '../../core/ui.js?v=20261224i';
-import { holidayName } from '../../shared/holidays.js?v=20261224i';
-import { itemsForKey, monthGrid, twoWeeks, dowOf, addDays } from './schedule.js?v=20261224i';
+import { esc } from '../../core/ui.js?v=20261224j';
+import { holidayName } from '../../shared/holidays.js?v=20261224j';
+import { itemsForKey, monthGrid, twoWeeks, dowOf, addDays } from './schedule.js?v=20261224j';
 export const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const pad = (n) => String(n).padStart(2, '0');
 const monthOf = (k) => ({ y: Number(k.slice(0, 4)), m: Number(k.slice(5, 7)) - 1 });
@@ -13,7 +13,7 @@ export function moveCal(cal, v, today) {
   const t = cal.month.y * 12 + cal.month.m + Number(v), y = Math.floor(t / 12), m = ((t % 12) + 12) % 12; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   const date = y + '-' + pad(m + 1) + '-' + pad(Math.min(Number((cal.date || today).slice(8)), last)); return { month: { y, m }, date, anchor: date };
 }
-/** cal = { two, month: { y, m }, date(고른 날), anchor(2주의 첫 주를 정하는 날), today, items }, attr = 누르기 이름('hm' → data-hm-day·data-hm-nav·data-hm-period), color(일정) → 색, sub(일정) → 2주 칸에 덧붙일 글(없으면 생략) */
+/** cal = { two, month: { y, m }, date(고른 날), anchor(2주의 첫 주를 정하는 날), today, items }, attr = 누르기 이름('hm' → data-hm-day·data-hm-nav·data-hm-period), color(일정) → 색, sub(일정) → 2주 칸에 덧붙일 글(없으면 생략). cal.marks = 공사일보를 쓴 날짜들(Set, 없으면 표시 안 함) */
 export function deskCal(cal, attr, color, sub) {
   const { y, m } = cal.month; const first = y + '-' + pad(m + 1) + '-01'; const from = addDays(first, -dowOf(first)); const two = !!cal.two; const limit = two ? 5 : 3;
   const days = two ? twoWeeks(cal.anchor || cal.date || cal.today) : Array.from({ length: monthGrid(y, m).length * 7 }, (_, i) => addDays(from, i));
@@ -22,9 +22,9 @@ export function deskCal(cal, attr, color, sub) {
   const per = (v, label) => '<button type="button" class="jh-segmented__item" data-' + attr + '-period="' + v + '" aria-pressed="' + ((v === 'two') === two) + '">' + label + '</button>';
   const cells = days.map((k) => {
     const list = itemsForKey(cal.items, k); const hol = holidayName(k); const off = hol || list.some((x) => x.tag === 'off');
-    return '<button type="button" class="jh-cal__day" data-' + attr + '-day="' + k + '" data-dow="' + dowOf(k) + '"' + (two || k.slice(0, 7) === first.slice(0, 7) ? '' : ' data-out="true"') + (off ? ' data-hol="true"' : '') + (k === cal.today ? ' data-today="true"' : '') + (k === cal.date ? ' aria-current="date"' : '') + ' aria-label="' + esc(k.replace(/-/g, '.') + (hol ? ' ' + hol : '') + ' · 일정 ' + list.length + '건') + '"'
+    return '<button type="button" class="jh-cal__day" data-' + attr + '-day="' + k + '" data-dow="' + dowOf(k) + '"' + (two || k.slice(0, 7) === first.slice(0, 7) ? '' : ' data-out="true"') + (off ? ' data-hol="true"' : '') + (k === cal.today ? ' data-today="true"' : '') + (k === cal.date ? ' aria-current="date"' : '') + ' aria-label="' + esc(k.replace(/-/g, '.') + (hol ? ' ' + hol : '') + ' · 일정 ' + list.length + '건' + (cal.marks && cal.marks.has(k) ? ' · 공사일보 작성됨' : '')) + '"'
       + (list.length ? ' title="' + esc(list.map((x) => [x.time, x.text, x.pjtName].filter(Boolean).join(' ')).join('\n')) + '"' : '') + '><span class="jh-cal__num">' + (two && k.slice(8) === '01' ? Number(k.slice(5, 7)) + '/' : '') + Number(k.slice(8)) + '</span>'
-      + (list.length > 1 ? '<span class="pp-count">' + list.length + '<i>건</i></span>' : '') + (hol ? '<span class="jh-cal__hol">' + esc(hol) + '</span>' : '')
+      + (cal.marks && cal.marks.has(k) ? '<span class="pp-mark"><i>일보</i></span>' : '') + (list.length > 1 ? '<span class="pp-count">' + list.length + '<i>건</i></span>' : '') + (hol ? '<span class="jh-cal__hol">' + esc(hol) + '</span>' : '')
       + list.slice(0, limit).map((x) => '<span class="jh-cal__ev" style="border-left-color:' + color(x) + '">' + (two && x.time && x.time !== '00~24' ? '<time>' + esc(x.time) + '</time>' : '') + esc(x.text || '(내용 없음)') + (two && sub && sub(x) ? '<small>' + esc(sub(x)) + '</small>' : '') + '</span>').join('')
       + (two && list.length > limit ? '<span class="jh-cal__more">+' + (list.length - limit) + '건</span>' : '') + '</button>';
   }).join('');
