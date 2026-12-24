@@ -13,9 +13,9 @@ G = '() => { const n = [...document.querySelectorAll(".jh-legacy__native")].find
 def run():
     with _ns['sync_playwright']() as p:
         b = p.chromium.launch(); errs = []
-        def fresh(hash_, w=1836, h=920, me=None, slow=0):
+        def fresh(hash_, w=1836, h=920, me=None, slow=0, old=None):
             pg = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2 if SHOTS else 1); pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(6000)
-            pg.route('**/core/firebase.js*', lambda r: r.fulfill(status=200, content_type='text/javascript', body=fake(slow))); pg.route('**/x.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=_ns['PAGE'])); pg.add_init_script('window.print = () => { window.__printed = (document.getElementById("pjt-print-area") || {}).textContent || ""; };')
+            pg.route('**/core/firebase.js*', lambda r: r.fulfill(status=200, content_type='text/javascript', body=fake(slow) + (';DATA["pjt_registry/p1/reports"]["' + TODAY + '"] = ' + json.dumps(old) + ';' if old else ''))); pg.route('**/x.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=_ns['PAGE'])); pg.add_init_script('window.print = () => { window.__printed = (document.getElementById("pjt-print-area") || {}).textContent || ""; };')
             pg.goto(BASE + '/portal-test/x.html?' + json.dumps(me or ADMIN) + '#/pjt/home'); pg.wait_for_selector('.jh-legacy[data-dyn=ready]', state='attached'); go(pg, hash_); pg.wait_for_selector('.jh-legacy__native:not([hidden]) :is(.pp-home, .jh-phome2, .jh-pjt__splitrep)'); pg.wait_for_timeout(400); return pg
         def go(pg, h): pg.evaluate('(h) => { location.hash = h; }', h); pg.wait_for_timeout(350)
         def shot(pg, n):
@@ -53,9 +53,13 @@ def run():
         pg = fresh(HOME); t0 = pg.locator('[data-rp-total]').text_content(); pg.locator('[data-rp-f=manday]').fill('1'); t1 = pg.locator('[data-rp-total]').text_content(); pg.locator('[data-rp-shiftsel]').select_option(index=1); pg.locator(W).fill('가상 작업'); pg.locator('[data-rp-act=save]').click(); pg.wait_for_selector('.jh-pjt__attdiff'); shot(pg, 'tri-att')
         ok([t0, t1] == ['2.5', '3.0'] and last(pg) == [3, 1, 3] and men(pg) == ['투입 인원 · 공수 3명 × 1.0공수 = 합계 3.0'] and '3명, 합계 2.5공수' in pg.locator('.jh-pjt__attdiff').text_content(), '★ 공수가 섞인 날도 합계가 출역·공수와 같고, 다르게 저장한 일보에는 알림이 나온다(일보는 그대로)', [t0, t1, last(pg), men(pg)])
         pg.locator('[data-rp-act=attfix]').click(); t0 = pg.locator('[data-rp-total]').text_content(); pg.locator('[data-rp-act=save]').click(); pg.wait_for_timeout(500); ok(t0 == '2.5' and last(pg) == [3, 0.8, 2.5] and men(pg) == ['투입 인원 · 공수 3명 · 합계 2.5공수 (1인 평균 0.8)'] and pg.locator('.jh-pjt__attdiff').count() == 0, '★ [불러와서 고치기] 뒤 저장하면 일보 합계가 출역·공수와 같아지고 알림이 사라진다', [t0, last(pg), men(pg)]); shot(pg, 'tri-att2'); pg.close()
+        # 공수 칸이 없던 옛 양식 일보: 출역·공수 기록의 공수를 보여 주고 인쇄하되, 저장된 일보는 그대로
+        OLD = {'today': '가상 옛 작업', 'count': 3, 'remarks': '', 'author': '가상 작성자'}; pg = fresh(HOME, old=OLD); pg.wait_for_selector('.jh-pjt__attnote'); shot(pg, 'tri-old'); pg.locator('[data-rp-act=print]').click(); pg.wait_for_function('window.__printed'); g = [men(pg), '합계 2.5공수' in pg.evaluate('window.__printed'), pg.locator('.jh-pjt__attdiff').count(), pg.evaluate('window.__saved.length')]; pg.locator('[data-rp-act=upgrade]').click(); g.append(pg.locator('[data-rp-total]').text_content()); pg.close()
+        ok(g == [['투입 인원 · 공수 3명 · 합계 2.5공수 (1인 평균 0.8)'], True, 0, 0, '2.5'], '★ 공수가 없는 옛 일보도 출역·공수 기록의 공수가 보이고 인쇄된다(일보는 저장하기 전까지 그대로)', g)
+        pg = fresh(HOME, old=dict(OLD, count=5)); pg.wait_for_selector('.jh-pjt__attdiff'); ok(men(pg) == ['투입 인원 · 공수 5명 · 공수 미입력'], '인원이 기록과 다르면 채우지 않고 알린다', men(pg)); pg.close()
         pg = fresh(HOME, me=GUEST); day(pg, D(-2)); ok(pg.locator('.pp-side .jh-pjt__paper').is_visible() and pg.locator('.pp-home :is([data-sc-new], [data-sc-edit], [data-rp-act=edit], [data-rp-act=save])').count() == 0, '★ 조회만 하는 사람은 일정·일보를 볼 수만 있다'); day(pg, D(1)); shot(pg, 'tri-guest'); ok(pg.locator('.pp-side [data-rp-act=save]').count() == 0, '일보가 없는 날에도 저장 버튼이 없다', pg.locator('.pp-side').text_content()[:200]); pg.close()
         ok(not errs, '화면 오류 없음', errs); b.close()
 run()
-pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 33
+pass_n = _ns['pass_n']; fail_n = _ns['fail_n']; FLOOR = 35
 if pass_n + fail_n < FLOOR: fail_n += 1; print('FAIL 시험이 끝까지 실행되지 않음(' + str(pass_n + fail_n) + '건 < ' + str(FLOOR) + ')')
 print('\n' + ('실패 ' + str(fail_n) + '건 / 통과 ' + str(pass_n) if fail_n else '전부 통과 (' + str(pass_n) + '건)')); sys.exit(1 if fail_n else 0)

@@ -874,3 +874,8 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
 .jh-pjt__attdiff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); & span { flex: 1 1 12rem; } }
 .pp-side .jh-pjt__attdiff { padding: .25rem .6rem; margin-bottom: 0; font-size: .8125rem; & .jh-btn { min-height: 0; padding: .2rem .7rem; font-size: .8125rem; } }
 .pp-side .jh-pjt__pad:has(> .jh-pjt__attdiff) { gap: var(--sp-1); }
+/* 출역·공수의 월 이동: PC 는 맨 위에서만 달을 넘기고 날짜는 달력에서 누른다. 폰은 위에서 날짜, 아래 달력에서 달(대표님 2026-12-24) */
+.jh-pa__monthnav { display: none; }
+.jh-pa__monthnav strong { font-size: var(--fs-lg); white-space: nowrap; min-width: 7.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+@media (min-width: 1200px) { .jh-pa__monthnav { display: inline-flex; } .jh-pa__daynav { display: none; } .jh-pa__dl { margin-left: auto; } .jh-pa__kpis { margin-left: 0; } }
+.jh-pa__month .jh-pjt__calc[data-today="true"] .jh-pjt__calnum { flex: 0 0 2rem; min-width: 0; padding-inline: 0; margin-inline: calc(50% - 1rem); text-align: center; }
