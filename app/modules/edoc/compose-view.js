@@ -1,8 +1,8 @@
-import { esc } from '../../core/ui.js?v=20261224q';
-import { MAX_FILES, ACCEPT, fmtSize } from './attach-logic.js?v=20261224q';
-import { isAnnualType } from './home-calc.js?v=20261224q';
-import { COMPOSE_TYPES, composeType, fieldRows, emptyItem, isLocked, guideStatus, lineIssues, MAX_APPROVERS, MAX_CC } from './compose.js?v=20261224q';
-import { SERVICE_ITEMS, OTHER_ITEMS, REC_KEYS, REC_LABEL, carCalcText, recKey } from '../../shared/car-cost.js?v=20261224q';
+import { esc } from '../../core/ui.js?v=20261224r';
+import { MAX_FILES, ACCEPT, fmtSize } from './attach-logic.js?v=20261224r';
+import { isAnnualType } from './home-calc.js?v=20261224r';
+import { COMPOSE_TYPES, composeType, fieldRows, emptyItem, isLocked, guideStatus, lineIssues, MAX_APPROVERS, MAX_CC } from './compose.js?v=20261224r';
+import { SERVICE_ITEMS, OTHER_ITEMS, REC_KEYS, REC_LABEL, carCalcText, recKey } from '../../shared/car-cost.js?v=20261224r';
 
 const uname = (ctx, uid) => { const u = ctx.byUid[uid]; return u ? esc(u.name) + (u.rank ? ' <small>' + esc(u.rank) + '</small>' : '') : '(알 수 없음)'; };
 

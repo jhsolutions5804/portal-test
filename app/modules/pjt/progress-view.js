@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261224q';
-import { calcAll, cellState, keyOf } from './progress.js?v=20261224q';
-import { holidayName } from '../../shared/holidays.js?v=20261224q';
-import { structureEditorHtml } from './structure-view.js?v=20261224q';
-import { layoutEditorHtml } from './layout-view.js?v=20261224q';
-import { snapToTuesday, weekNo, weekRange } from './layout.js?v=20261224q';
+import { esc } from '../../core/ui.js?v=20261224r';
+import { calcAll, cellState, keyOf } from './progress.js?v=20261224r';
+import { holidayName } from '../../shared/holidays.js?v=20261224r';
+import { structureEditorHtml } from './structure-view.js?v=20261224r';
+import { layoutEditorHtml } from './layout-view.js?v=20261224r';
+import { snapToTuesday, weekNo, weekRange } from './layout.js?v=20261224r';
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const chip = (t, tone) => '<span class="jh-pjt__chip" data-tone="' + esc(tone || '') + '">' + esc(t) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
