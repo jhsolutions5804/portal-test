@@ -793,7 +793,7 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
   #se-body .jh-pjt__pad :is(.jh-input, .jh-select, .jh-btn) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; }
   #se-body .jh-pjt__pad > .jh-btn { justify-self: end; width: auto; }
 }
-/* 넓은 화면(1320px 이상): [요약 카드 / 달력 | 그날 일정 / 기본정보] | 공사일보 — 일보는 오른쪽 끝에 위아래로 길게, 날짜를 누르면 일정과 일보가 함께 바뀐다 */
+/* 넓은 화면(본문 칸 1200px 이상): [요약 카드 / 달력 | 그날 일정 / 기본정보] | 공사일보 — 일보는 오른쪽 끝에 위아래로 길게, 날짜를 누르면 일정과 일보가 함께 바뀐다 */
 .ph-home.pp-home[data-tri] {
   grid-template-columns: minmax(0, 1fr) clamp(32rem, 34%, 48rem);
   & > .ph-head { grid-column: 1 / -1; } & > :is(.jh-plan__kpis, .ph-work, footer) { grid-column: 1; min-width: 0; }
@@ -879,3 +879,17 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
 .jh-pa__monthnav strong { font-size: var(--fs-lg); white-space: nowrap; min-width: 7.5rem; text-align: center; font-variant-numeric: tabular-nums; }
 @media (min-width: 1200px) { .jh-pa__monthnav { display: inline-flex; } .jh-pa__daynav { display: none; } .jh-pa__dl { margin-left: auto; } .jh-pa__kpis { margin-left: 0; } }
 .jh-pa__month .jh-pjt__calc[data-today="true"] .jh-pjt__calnum { flex: 0 0 2rem; min-width: 0; padding-inline: 0; margin-inline: calc(50% - 1rem); text-align: center; }
+/* 왼쪽 메뉴가 두 줄인 화면의 작은 창: 창은 넓어도 이 칸이 좁으므로 요약 카드를 접고(위쪽 탭으로 본다) 달력에 자리를 준다. 더 좁으면 폰처럼 위아래로 */
+#pa-body { container: pabody / inline-size; }
+@media (min-width: 1200px) { @container pabody (max-width: 54.99rem) {
+  .jh-pa.jh-pjt { grid-template-columns: minmax(0, 1fr) clamp(19rem, 42%, 22rem); }
+  .jh-pa .jh-pa__cards, .jh-pa .jh-pa__back, .jh-pa .jh-pa__dl { display: none; }
+  .jh-pa .jh-pa__kpis { margin-left: auto; }
+  .jh-pa .jh-ro__ftabs { display: flex; }
+  .jh-pa > .jh-pjt__side { grid-template-rows: auto minmax(0, 1fr); }
+} }
+@media (min-width: 900px) { @container pabody (max-width: 44rem) {
+  .jh-pa.jh-pjt { grid-template-columns: minmax(0, 1fr); }
+  .jh-pa > .jh-pjt__main { grid-column: 1; grid-row: 2; }
+  .jh-pa > .jh-pjt__side { grid-column: 1; grid-row: 3; }
+} }

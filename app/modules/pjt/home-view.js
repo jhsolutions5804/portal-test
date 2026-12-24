@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261224r';
-import { holidayName } from '../../shared/holidays.js?v=20261224r';
-import { itemsForKey, rangeText, TAG_COLOR, TAG_LABEL, dowOf, dotsFor, monthGrid } from './schedule.js?v=20261224r';
-import { dday, infoRows, statusLabel } from './home.js?v=20261224r';
-import { deskHtml } from './home-desk-view.js?v=20261224r';
-import { dateText } from './report.js?v=20261224r';
+import { esc } from '../../core/ui.js?v=20261224s';
+import { holidayName } from '../../shared/holidays.js?v=20261224s';
+import { itemsForKey, rangeText, TAG_COLOR, TAG_LABEL, dowOf, dotsFor, monthGrid } from './schedule.js?v=20261224s';
+import { dday, infoRows, statusLabel } from './home.js?v=20261224s';
+import { deskHtml } from './home-desk-view.js?v=20261224s';
+import { dateText } from './report.js?v=20261224s';
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
 const link = (st, sub, label, cls) => '<a class="' + (cls || 'jh-btn') + '" ' + (cls ? '' : 'data-variant="secondary" ') + 'href="#/pjt/' + encodeURIComponent(st.proj) + '/' + sub + '">' + label + '</a>';
