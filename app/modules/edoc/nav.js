@@ -1,6 +1,6 @@
 /* 전자결재 사이드 내비게이션 구성(순수) — 영업기획·인사총무·재무회계·PJT 관리와 같은 공용 사이드 내비게이션(shared/sidenav.js, 너비 220px)을 쓴다.
  * 메뉴 6개(대표님 2026-12-24): 홈(결재·달력·고른 문서) / 내 문서 / 전체 문서 / 투입 확인 / 내 이력서 / 설정. 새 문서 작성은 홈·목록의 오른쪽 위 버튼, 임시저장·반려·참조는 내 문서의 칸. */
-import { buildHash } from '../../core/router.js?v=20261225a';
+import { buildHash } from '../../core/router.js?v=20261225b';
 export const URL_DEFAULTS = { tab: 'todo', type: 'all', status: 'all', page: '1', size: '20', ym: '', by: '' };   // 주소에서 생략하는 기본값
 const box = (patch) => buildHash('edoc', '/box', patch, URL_DEFAULTS);
 /** route: { segs, query } → { label, title, current, sections } */

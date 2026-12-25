@@ -1,7 +1,7 @@
 /* 전자결재 홈 달력의 계산(순수 — 화면·네트워크 없이 시험 가능). 이미 불러온 문서(직원은 본인이 볼 수 있는 것만)로 날짜마다 업무일지 작성 수·결재 대기·연차를 센다.
  * 미작성 기준(대표님 2026-12-24): 최근 한 달 안에 업무일지를 쓴 사람만 세고, 종일 휴가·주말·공휴일은 뺀다. 공사일보에서 자동으로 올라온 일지는 작성 수에 넣지 않는다. */
-import { docDay, tabsOf, isDriveLog, isSiteReport } from './logic.js?v=20261225a';
-import { addDays } from '../../shared/cal-days.js?v=20261225a';
+import { docDay, tabsOf, isDriveLog, isSiteReport } from './logic.js?v=20261225b';
+import { addDays } from '../../shared/cal-days.js?v=20261225b';
 
 const OK_LEAVE = ['approved', 'posted'];
 const isLog = (d) => d.dtype === 'daily' && !isSiteReport(d);

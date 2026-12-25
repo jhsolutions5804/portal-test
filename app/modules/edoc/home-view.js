@@ -1,13 +1,13 @@
 /* 전자결재 홈(대표님 2026-12-24 개편): 위 요약 카드 4장, 아래 [목록 | 달력 | 고른 문서] 나란히. 문서를 골라도 달력은 그대로 있고 오른쪽 칸만 바뀐다.
  * HTML 만 만든다 — 불러오기·이벤트는 index.js 의 mountHome, 날짜별 계산은 home-cal.js. 틀·카드·달력 모양은 영업기획·PJT 홈(.ph-home, plan.css)과 같다. */
-import { esc } from '../../core/ui.js?v=20261225a';
-import { tabsOf, kindLabel, isDriveLog, docDay } from './logic.js?v=20261225a';
-import { docRowHtml, todoRowHtml, bulkBarHtml, detailHtml } from './views.js?v=20261225a';
-import { isPostWait } from './home-stats.js?v=20261225a';
-import { dayLines, dayDocs, logsOn, leavesOn, writesLogs } from './home-cal.js?v=20261225a';
-import { dailyToday, dayOfWeek } from './home-daily.js?v=20261225a';
-import { deskCal, DOW } from '../../shared/desk-cal.js?v=20261225a';
-import { holidayName } from '../../shared/holidays.js?v=20261225a';
+import { esc } from '../../core/ui.js?v=20261225b';
+import { tabsOf, kindLabel, isDriveLog, docDay } from './logic.js?v=20261225b';
+import { docRowHtml, todoRowHtml, bulkBarHtml, detailHtml } from './views.js?v=20261225b';
+import { isPostWait } from './home-stats.js?v=20261225b';
+import { dayLines, dayDocs, logsOn, leavesOn, writesLogs } from './home-cal.js?v=20261225b';
+import { dailyToday, dayOfWeek } from './home-daily.js?v=20261225b';
+import { deskCal, DOW } from '../../shared/desk-cal.js?v=20261225b';
+import { holidayName } from '../../shared/holidays.js?v=20261225b';
 
 export const keyOf = (d) => d.dtype + '/' + d.id;
 const LISTS = [['todo', '결재'], ['post', '게시'], ['cc', '참조'], ['mine', '내 문서']];
