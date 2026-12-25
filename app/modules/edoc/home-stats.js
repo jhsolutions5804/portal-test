@@ -1,4 +1,4 @@
-import { tabsOf, availableActions, NO_POST_TYPES } from './logic.js?v=20261224y';
+import { tabsOf, availableActions, NO_POST_TYPES } from './logic.js?v=20261225a';
 
 /** 게시를 기다리는 문서: 승인이 끝났고 게시하는 종류이며, 내가 올렸거나 내가 게시할 수 있는 것 */
 export const isPostWait = (d, me) => d.status === 'approved' && NO_POST_TYPES.indexOf(d.dtype) === -1 && (d.authorUid === me.uid || availableActions(d, me).some((a) => a.key === 'post'));

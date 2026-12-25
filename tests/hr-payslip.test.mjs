@@ -150,4 +150,19 @@ ok((VW.payslipHtml2(mkSt2({ taxFamily: 4 })).match(/data-tax-basis/g) || []).len
   const html7 = PD8.psHtml(Object.assign({}, rec8, { tplVer: 'v7' })); ok(html7.includes(PD8.PS_V8_TEXT.basicOld) && html7.includes(PD8.PS_V8_TEXT.weeklyOld), '이미 저장된 v7 명세서는 옛 산출식 그대로(저장 서류 불변)');
 }
 
+// ── 퇴직자도 급여명세서를 만들고 조회할 수 있다(2026-12-25): 퇴직한 달 급여는 퇴직 처리 뒤에 지급하므로
+{
+  const W = [{ id: 'a', name: '재직갑', empNo: 'T1' }, { id: 'b', name: '퇴직을', empNo: 'T2', status: 'resigned', resignDate: '2026-09-16' }, { id: 'c', name: '퇴직병', empNo: 'T3', status: 'resigned', resignDate: '2026-11-25' }];
+  const mk = (wid, month) => ({ pView: 'write', pWorkers: W, pWid: wid, pListWid: wid, pSlips: [], pBank: '', pMonth: month, pPayDate: '', pW: W.find((x) => x.id === wid) || null, pAnnual: { hourly: 12000, wageType: 'noncomprehensive' }, pPerCert: 50000, pHol: HOL, pAtt: { attHours: 160, leaveHours: 0, nightHours: 0, attDates: new Set(), leaveDocs: [], holidayRecords: [], businessTrips: [] }, pIn: {}, pItems: [], pDeducts: [], pO: {}, pTravel: [], pTravelTotal: 0 });
+  const g = VW.psWorkerGroups(W); ok(g.active.map((x) => x.id).join() === 'a' && g.resigned.map((x) => x.id).join() === 'c,b', '목록은 재직자 먼저, 퇴직자는 최근 퇴직순');
+  const h = VW.payslipHtml2(mk('', '2026-11')); ok(/<optgroup label="퇴직자"><option value="c">T3 · 퇴직병 · 퇴직 2026-11-25<\/option><option value="b">/.test(h) && h.indexOf('value="a"') < h.indexOf('<optgroup'), '작성 화면: 퇴직자가 따로 묶여 퇴직일과 함께 보인다');
+  ok(!/optgroup/.test(VW.payslipHtml2(Object.assign(mk('', '2026-11'), { pWorkers: [W[0]] }))), '퇴직자가 없으면 묶음도 없다');
+  ok(/data-tone="warn"[^>]*data-p-resign/.test(VW.payslipHtml2(mk('c', '2026-11'))) && /한 달 전액/.test(VW.psResignNote(W[2], '2026-11')), '월 중간에 퇴직한 달: 한 달 전액으로 계산된다는 확인 안내');
+  ok(/이후의 달/.test(VW.psResignNote(W[2], '2026-12')) && /data-tone="info"/.test(VW.psResignNote(W[2], '2026-10')) && /data-tone="info"/.test(VW.psResignNote({ status: 'resigned', resignDate: '2026-11-30' }, '2026-11')), '퇴직 뒤의 달은 기준월 확인, 다 채운 달은 일반 안내');
+  ok(VW.psResignNote(W[0], '2026-11') === '' && /퇴직일이 없으니/.test(VW.psResignNote({ status: 'resigned' }, '2026-11')), '재직자는 안내 없음, 퇴직일이 비면 명부 확인 안내');
+  ok(JSON.stringify(VW.payslipCalcOf(mk('c', '2026-11'))) === JSON.stringify(VW.payslipCalcOf(Object.assign(mk('c', '2026-11'), { pW: Object.assign({}, W[2], { status: '', resignDate: '' }) }))), '퇴직 여부로 계산값이 달라지지 않는다');
+  const l = VW.payslipListHtml(mk('b', '2026-11')); ok(/data-p-listworker="c"/.test(l) && /퇴직을 · 퇴직 2026-09-16/.test(l) && /퇴직을 급여명세서/.test(l), '조회 화면에서도 퇴직자를 골라 볼 수 있다');
+  const { readFileSync } = await import('node:fs'); const src = readFileSync(new URL('../app/modules/hr/index.js', import.meta.url), 'utf8'); const fn = src.slice(src.indexOf('export async function mountPayslip'), src.indexOf('export async function mountContract')); ok(fn.length > 1000 && !/'resigned'/.test(fn), '명부를 읽을 때 퇴직자를 빼지 않는다');
+}
+
 console.log(fail ? '\n실패 ' + fail + '건 / 통과 ' + pass : '\n전부 통과 (' + pass + '건)'); if (fail) process.exit(1);

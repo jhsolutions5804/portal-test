@@ -1,11 +1,11 @@
-import { LEGACY_BASE } from '../../core/config.js?v=20261224y';
-import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261224y';
-import { esc } from '../../core/ui.js?v=20261224y';
-import { attachActivity } from '../../core/idle.js?v=20261224y';
-import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey, HOME_PANELS, homeRoute } from './list.js?v=20261224y';
-import { settle } from '../../core/router.js?v=20261224y';
-import { workTabs } from '../../core/worktabs.js?v=20261224y';
-import { setSideCurrent } from '../../shared/sidenav.js?v=20261224y';
+import { LEGACY_BASE } from '../../core/config.js?v=20261225a';
+import { db, collection, doc, getDoc, getDocs, query, orderBy } from '../../core/firebase.js?v=20261225a';
+import { esc } from '../../core/ui.js?v=20261225a';
+import { attachActivity } from '../../core/idle.js?v=20261225a';
+import { itemsFor, firstKey, resolveItem, buildUrl, navHtml, attendTargets, PJT_TABS, sideCurrentKey, isProjectKey, PJT_SUB_LABELS, nativeViewKey, HOME_PANELS, homeRoute } from './list.js?v=20261225a';
+import { settle } from '../../core/router.js?v=20261225a';
+import { workTabs } from '../../core/worktabs.js?v=20261225a';
+import { setSideCurrent } from '../../shared/sidenav.js?v=20261225a';
 
 const base = () => new URL(LEGACY_BASE, location.href).href;
 const NATIVE = new Map();   // '모듈id/구역' → 그 구역을 새 모듈이 그리는 함수(modules/index.js 가 hostNative 로 등록)

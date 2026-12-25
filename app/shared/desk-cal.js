@@ -1,7 +1,7 @@
 /* PC 일정 달력 — PJT 프로젝트 홈·전체 일정과 전자결재 홈이 같이 쓴다(표시만). 월간·2주 보기는 메인 홈의 달력과 같은 이름·같은 규칙이고 모양도 공용 달력(calendar.css .jh-cal)을 쓴다. */
-import { esc } from '../core/ui.js?v=20261224y';
-import { holidayName } from './holidays.js?v=20261224y';
-import { pad, itemsForKey, monthGrid, twoWeeks, dowOf, addDays } from './cal-days.js?v=20261224y';
+import { esc } from '../core/ui.js?v=20261225a';
+import { holidayName } from './holidays.js?v=20261225a';
+import { pad, itemsForKey, monthGrid, twoWeeks, dowOf, addDays } from './cal-days.js?v=20261225a';
 export const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const monthOf = (k) => ({ y: Number(k.slice(0, 4)), m: Number(k.slice(5, 7)) - 1 });
 /** 2주 보기가 보여 줄 첫 주는 anchor 가 정한다 — 둘째 주 날짜를 골라도 보이는 두 주가 움직이지 않게(메인 홈과 같다)

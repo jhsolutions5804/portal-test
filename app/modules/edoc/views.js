@@ -1,13 +1,13 @@
-import { esc, escMultiline, money } from '../../core/ui.js?v=20261224y';
+import { esc, escMultiline, money } from '../../core/ui.js?v=20261225a';
 import {
   TYPE_LABEL, TYPE_GROUPS, STATUS_LABEL, STATUS_GROUPS, filterDocs, excerptOf, kindLabel, docDay,
   myTurn, canProxy, currentStepIndex, stepState, fmtDate, fmtDateTime, fmtYmd, isPassive, tabsOf, docTitle,
   PAGE_SIZES, normalizeSize, paginate, pageNumbers, pageOfIndex, legacyCurrentStep, availableActions
-} from './logic.js?v=20261224y';
-import { actionbarHtml } from './compose-view.js?v=20261224y';
-import { bulkEligible } from './bulk-logic.js?v=20261224y';
-import { FORMS } from './forms.js?v=20261224y';
-import { fmtSize as fmtFileSize } from './attach-logic.js?v=20261224y';
+} from './logic.js?v=20261225a';
+import { actionbarHtml } from './compose-view.js?v=20261225a';
+import { bulkEligible } from './bulk-logic.js?v=20261225a';
+import { FORMS } from './forms.js?v=20261225a';
+import { fmtSize as fmtFileSize } from './attach-logic.js?v=20261225a';
 
 export function badgeHtml(status, doc) {
   const label = doc && doc.recorded === true && (status === 'approved' || status === 'posted') ? '기록' : (STATUS_LABEL[status] || status || '-');   // 결재 없이 기록으로 남는 문서(차량 운행일지)

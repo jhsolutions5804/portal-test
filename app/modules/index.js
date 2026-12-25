@@ -1,21 +1,21 @@
 /* 플랫폼에 꽂는 모듈 목록 — 모듈을 더하거나 빼는 일은 이 파일 한 곳만 고친다.
  * 각 항목은 { manifest, mount }. 핵심부(core/)는 모듈 폴더를 직접 알지 못하고 이 목록만 읽는다. */
-import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261224y';
-import * as edoc from './edoc/index.js?v=20261224y';
-import * as attendance from './attendance/index.js?v=20261224y';
-import * as calendar from './calendar/index.js?v=20261224y';
-import * as company from './company/index.js?v=20261224y';
-import * as evalm from './eval/index.js?v=20261224y';
-import * as finance from './finance/index.js?v=20261224y';
-import * as plan from './plan/index.js?v=20261224y';
-import * as general from './general/index.js?v=20261224y';
-import * as hr from './hr/index.js?v=20261224y';
-import * as entry from './entry/index.js?v=20261224y';
-import * as myinfo from './myinfo/index.js?v=20261224y';
-import * as deploy from './deploy/index.js?v=20261224y';
-import * as myresume from './myresume/index.js?v=20261224y';
-import * as pjt from './pjt/index.js?v=20261224y';
-import { modules as legacy, hostNative } from './legacy/index.js?v=20261224y';
+import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261225a';
+import * as edoc from './edoc/index.js?v=20261225a';
+import * as attendance from './attendance/index.js?v=20261225a';
+import * as calendar from './calendar/index.js?v=20261225a';
+import * as company from './company/index.js?v=20261225a';
+import * as evalm from './eval/index.js?v=20261225a';
+import * as finance from './finance/index.js?v=20261225a';
+import * as plan from './plan/index.js?v=20261225a';
+import * as general from './general/index.js?v=20261225a';
+import * as hr from './hr/index.js?v=20261225a';
+import * as entry from './entry/index.js?v=20261225a';
+import * as myinfo from './myinfo/index.js?v=20261225a';
+import * as deploy from './deploy/index.js?v=20261225a';
+import * as myresume from './myresume/index.js?v=20261225a';
+import * as pjt from './pjt/index.js?v=20261225a';
+import { modules as legacy, hostNative } from './legacy/index.js?v=20261225a';
 
 export const MODULES = [
   { manifest: edoc.manifest, mount: edoc.mount },

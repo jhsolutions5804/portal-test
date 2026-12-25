@@ -1,8 +1,8 @@
 /* 포털 도우미(대기열 2-1-250) — 문장 해석기. 화면(DOM)·네트워크 없는 순수 함수만 둔다. AI 없이 정해진 규칙으로만 읽는다(대표님 2026-12-24).
  * 문장을 세 조각(대상·할 일·날짜/시간)으로 나눠 읽는다. 순서는 상관없다. 도우미는 저장하지 않는다 — 결과는 "열 화면의 주소"까지다.
  * 주소 값은 화면이 leavePrefill·schedulePrefill 로 다시 검사한다(잘못된 값은 버리고 빈칸). 창은 helper-bot.js. */
-import { buildHash } from '../core/router.js?v=20261224y';
-import { isWeekend } from './holidays.js?v=20261224y';
+import { buildHash } from '../core/router.js?v=20261225a';
+import { isWeekend } from './holidays.js?v=20261225a';
 
 /* ── 날짜 도구 ── */
 const pad = (n) => String(n).padStart(2, '0');

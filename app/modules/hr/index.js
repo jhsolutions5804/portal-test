@@ -1,68 +1,68 @@
-import { hrAccess } from '../../shared/hr-perm.js?v=20261224y';
-import { auth, functions, httpsCallable, getDoc, db, orderBy, limit, collection, getDocs, doc, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, serverTimestamp, writeBatch } from '../../core/firebase.js?v=20261224y';
-import { sortByEmpNo, byEmpNo } from '../../shared/worker-order.js?v=20261224y';
-import { pagerAction, pagerApply } from '../../shared/pager.js?v=20261224y';
-import { confirmDialog } from '../../core/dialog.js?v=20261224y';
-import { makeCareerIo } from './career-io.js?v=20261224y';
-import { careerInnerHtml } from './career-view.js?v=20261224y';
-import { emptyRow, toDraft, careerErrorText } from './career-tab.js?v=20261224y';
-import { resumeHtml } from './resume-print.js?v=20261224y';
-import { externalResumeHtml } from './external-print.js?v=20261224y';
-import { IS_TEST } from '../../core/config.js?v=20261224y';
-import { holidayName } from '../../shared/holidays.js?v=20261224y';
-import { esc, toast } from '../../core/ui.js?v=20261224y';
-import { retireLeavePay, retireCalc } from './retire.js?v=20261224y';
-import { homeStats, fitSize, validateSeal, SEAL_MAX_BYTES } from './home.js?v=20261224y';
-import { saveJumin, revealJumin, maskedView } from './identity.js?v=20261224y';
-import { lpTargets, lpFormNew, lpFormCtx, lpValidateIssue, lpBuildRecord, lpReplyUpdate, lpReceivedUpdate, lpDay, LP_STAGE } from './leave-promo.js?v=20261224y';
-import { configureLeavePromoDocs, leavePromoHtmlByVer } from './leave-promo-docs.js?v=20261224y';
-import { weekdayDays, defaultDays, adminLeaveNew, adminLeaveFromDoc, buildAdminLeave, entryEditFromDoc, buildEntryEdit, makeLeaveCalendar } from './leave-admin.js?v=20261224y';
-import { createDocLink, syncSignedLinks, loadSendLog, showLinkModal, sendDocLinkByEmail } from './sign-io.js?v=20261224y';
-import { annualNewForm, annualEnd, annualFillFromWorker, annualValidate, annualRecord, annualContractId, annualSummary, payBasisChange, payValueInput } from './annual.js?v=20261224y';
-import { annualSalary } from './offer.js?v=20261224y';
-import { __ANNUAL_TPL, __LABOR_TPL } from './frozen-docs.js?v=20261224y';
-import { laborNewForm, laborFillFromWorker, laborRecord } from './labor.js?v=20261224y';
-import { psPayDate, techAllowance, attendanceData, travelFromTrips, travelTotal, travelSet, payslipRecord } from './payslip.js?v=20261224y';
-import { docHtmlByVer } from './frozen-docs.js?v=20261224y';
-import { configureLaborDocs, laborDocHtml, annualDocHtml } from './labor-doc.js?v=20261224y';
-import { v7Check, v7Calc, v7HourlyFromPay, periodTypeOf, MAX_EXTRA } from './contract-v7.js?v=20261224y';
-import { c7SumHtml } from './contract-v7-view.js?v=20261224y';
-import { shortInit, shortCheck, shortRecord, SHORT_SIGN_ERROR } from './short-doc.js?v=20261224y';
-import { shortSummaryHtml } from './short-view.js?v=20261224y';
-import { psHtml } from './payslip-doc.js?v=20261224y';
-import { buildAttRecord, attDefaultBreak, attKey, holidaySetOf } from './attendance.js?v=20261224y';
-import { readSpreadsheet } from '../../shared/xls-read.js?v=20261224y';
-import { makeCapsIo, capsActions } from './caps-io.js?v=20261224y';
-import { otYm, otMoveMonth, otSyncPlan, otWage, otNewForm, otFormFromRecord, buildOvertime, otAmount } from './overtime.js?v=20261224y';
-import { dsNewForm, dsFindHourly, dsCalc, dsValidate, dsBuildData, dsFormFromDraft, dsHtmlByVer } from './dismissal.js?v=20261224y';
-import { offerNewForm, offerCalc, offerSwitchMode, offerPayload, offerFormFromSaved, offerCalendar, offerFillCurrent, offerBuildHtml } from './offer.js?v=20261224y';
-import { certsFromWorker, mergeWorker, salNormalize, salRegenerate, salSetField, salSetTenure, salEditCell, appStatusOf, joinInterview, splitInterview, interviewCalendar, prefillFromApplicant, resumePrintHtml, NEW_EVAL, buildEval, evalLatestRegular, buildStepInput, hcMove, hcMonthRange, hcValidate, hcExpandLeaves, hcResignPlan, rrqFindWorker, resignPrintHtml, rrqKindOf, NEW_INTERVIEW, buildInterview, latestInterview, JOB_HOME_BASE, jobHomeBase, jobCompose, jobFormOf, buildJob, normalizeOpt, buildChange, salaryEvents, historyEvent, leaveRows, kstToday, WP_FIELDS, buildEdit, stepNow, NEW_FORM, buildNew, newWorkerId, buildResign, resignAccountPlan, resignSyncMessage, linkCandidate } from './logic.js?v=20261224y';
-import { listHtml, tableHtml, leaveHtml, changeHtml, postingsHtml, interviewsHtml, resignReqHtml, calendarHtml, evalsHtml, applicantsHtml, salaryHtml, offersHtml, offerResultHtml, offerStateText, retireHtml, dismissalHtml, dsCalcHtml, attendCalHtml, payslipHtml2, payslipCalcOf, annualHtml, laborHtml, leavePromoHtml, homeHtml, homeSealHtml, homeListHtml, homeAlertHtml, homeKpiHtml } from './view.js?v=20261224y';
-import { openDocWindow, withDocTitle } from '../../shared/doc-title.js?v=20261224y';
-import { makeLedgerIo } from './ledger-io.js?v=20261224y';
-import { makeWeeklyIo } from './weekly-io.js?v=20261224y';
-import { weeklyReport, weekStart as wkStart } from './weekly.js?v=20261224y';
-import { weeklyHomeHtml } from './weekly-view.js?v=20261224y';
-import { renewItems } from './renew.js?v=20261224y';
-import { makeInsuranceIo } from './insurance-io.js?v=20261224y';
-import { insurancePageHtml } from './insurance-view.js?v=20261224y';
-import { insuranceShellHtml } from './insurance-edi-view.js?v=20261224y';
-import { makeEdiIo, ediActions, copyToClipboard } from './insurance-edi-io.js?v=20261224y';
-import { makePurgeIo } from './recruit-purge-io.js?v=20261224y';
-import { purgeReport } from './recruit-purge.js?v=20261224y';
-import { purgeHomeHtml } from './recruit-purge-view.js?v=20261224y';
-import { workforceStats } from './workforce.js?v=20261224y';
-import { workforceHtml } from './workforce-view.js?v=20261224y';
-import { makeHistoryIo } from './history-io.js?v=20261224y';
-import { historyInnerHtml, historyPrintHtml } from './history-view.js?v=20261224y';
-import { ledgerPageHtml } from './ledger-view.js?v=20261224y';
-import { isYm, ledgerCsv, ledgerHtml } from './ledger.js?v=20261224y';
-import { contractDocTitle, payslipDocTitle, dismissalDocTitle, resignDocTitle, leavePromoDocTitle, offerDocTitle, resumeDocTitle } from './doc-titles.js?v=20261224y';
+import { hrAccess } from '../../shared/hr-perm.js?v=20261225a';
+import { auth, functions, httpsCallable, getDoc, db, orderBy, limit, collection, getDocs, doc, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, serverTimestamp, writeBatch } from '../../core/firebase.js?v=20261225a';
+import { sortByEmpNo, byEmpNo } from '../../shared/worker-order.js?v=20261225a';
+import { pagerAction, pagerApply } from '../../shared/pager.js?v=20261225a';
+import { confirmDialog } from '../../core/dialog.js?v=20261225a';
+import { makeCareerIo } from './career-io.js?v=20261225a';
+import { careerInnerHtml } from './career-view.js?v=20261225a';
+import { emptyRow, toDraft, careerErrorText } from './career-tab.js?v=20261225a';
+import { resumeHtml } from './resume-print.js?v=20261225a';
+import { externalResumeHtml } from './external-print.js?v=20261225a';
+import { IS_TEST } from '../../core/config.js?v=20261225a';
+import { holidayName } from '../../shared/holidays.js?v=20261225a';
+import { esc, toast } from '../../core/ui.js?v=20261225a';
+import { retireLeavePay, retireCalc } from './retire.js?v=20261225a';
+import { homeStats, fitSize, validateSeal, SEAL_MAX_BYTES } from './home.js?v=20261225a';
+import { saveJumin, revealJumin, maskedView } from './identity.js?v=20261225a';
+import { lpTargets, lpFormNew, lpFormCtx, lpValidateIssue, lpBuildRecord, lpReplyUpdate, lpReceivedUpdate, lpDay, LP_STAGE } from './leave-promo.js?v=20261225a';
+import { configureLeavePromoDocs, leavePromoHtmlByVer } from './leave-promo-docs.js?v=20261225a';
+import { weekdayDays, defaultDays, adminLeaveNew, adminLeaveFromDoc, buildAdminLeave, entryEditFromDoc, buildEntryEdit, makeLeaveCalendar } from './leave-admin.js?v=20261225a';
+import { createDocLink, syncSignedLinks, loadSendLog, showLinkModal, sendDocLinkByEmail } from './sign-io.js?v=20261225a';
+import { annualNewForm, annualEnd, annualFillFromWorker, annualValidate, annualRecord, annualContractId, annualSummary, payBasisChange, payValueInput } from './annual.js?v=20261225a';
+import { annualSalary } from './offer.js?v=20261225a';
+import { __ANNUAL_TPL, __LABOR_TPL } from './frozen-docs.js?v=20261225a';
+import { laborNewForm, laborFillFromWorker, laborRecord } from './labor.js?v=20261225a';
+import { psPayDate, techAllowance, attendanceData, travelFromTrips, travelTotal, travelSet, payslipRecord } from './payslip.js?v=20261225a';
+import { docHtmlByVer } from './frozen-docs.js?v=20261225a';
+import { configureLaborDocs, laborDocHtml, annualDocHtml } from './labor-doc.js?v=20261225a';
+import { v7Check, v7Calc, v7HourlyFromPay, periodTypeOf, MAX_EXTRA } from './contract-v7.js?v=20261225a';
+import { c7SumHtml } from './contract-v7-view.js?v=20261225a';
+import { shortInit, shortCheck, shortRecord, SHORT_SIGN_ERROR } from './short-doc.js?v=20261225a';
+import { shortSummaryHtml } from './short-view.js?v=20261225a';
+import { psHtml } from './payslip-doc.js?v=20261225a';
+import { buildAttRecord, attDefaultBreak, attKey, holidaySetOf } from './attendance.js?v=20261225a';
+import { readSpreadsheet } from '../../shared/xls-read.js?v=20261225a';
+import { makeCapsIo, capsActions } from './caps-io.js?v=20261225a';
+import { otYm, otMoveMonth, otSyncPlan, otWage, otNewForm, otFormFromRecord, buildOvertime, otAmount } from './overtime.js?v=20261225a';
+import { dsNewForm, dsFindHourly, dsCalc, dsValidate, dsBuildData, dsFormFromDraft, dsHtmlByVer } from './dismissal.js?v=20261225a';
+import { offerNewForm, offerCalc, offerSwitchMode, offerPayload, offerFormFromSaved, offerCalendar, offerFillCurrent, offerBuildHtml } from './offer.js?v=20261225a';
+import { certsFromWorker, mergeWorker, salNormalize, salRegenerate, salSetField, salSetTenure, salEditCell, appStatusOf, joinInterview, splitInterview, interviewCalendar, prefillFromApplicant, resumePrintHtml, NEW_EVAL, buildEval, evalLatestRegular, buildStepInput, hcMove, hcMonthRange, hcValidate, hcExpandLeaves, hcResignPlan, rrqFindWorker, resignPrintHtml, rrqKindOf, NEW_INTERVIEW, buildInterview, latestInterview, JOB_HOME_BASE, jobHomeBase, jobCompose, jobFormOf, buildJob, normalizeOpt, buildChange, salaryEvents, historyEvent, leaveRows, kstToday, WP_FIELDS, buildEdit, stepNow, NEW_FORM, buildNew, newWorkerId, buildResign, resignAccountPlan, resignSyncMessage, linkCandidate } from './logic.js?v=20261225a';
+import { listHtml, tableHtml, leaveHtml, changeHtml, postingsHtml, interviewsHtml, resignReqHtml, calendarHtml, evalsHtml, applicantsHtml, salaryHtml, offersHtml, offerResultHtml, offerStateText, retireHtml, dismissalHtml, dsCalcHtml, attendCalHtml, payslipHtml2, payslipCalcOf, annualHtml, laborHtml, leavePromoHtml, homeHtml, homeSealHtml, homeListHtml, homeAlertHtml, homeKpiHtml } from './view.js?v=20261225a';
+import { openDocWindow, withDocTitle } from '../../shared/doc-title.js?v=20261225a';
+import { makeLedgerIo } from './ledger-io.js?v=20261225a';
+import { makeWeeklyIo } from './weekly-io.js?v=20261225a';
+import { weeklyReport, weekStart as wkStart } from './weekly.js?v=20261225a';
+import { weeklyHomeHtml } from './weekly-view.js?v=20261225a';
+import { renewItems } from './renew.js?v=20261225a';
+import { makeInsuranceIo } from './insurance-io.js?v=20261225a';
+import { insurancePageHtml } from './insurance-view.js?v=20261225a';
+import { insuranceShellHtml } from './insurance-edi-view.js?v=20261225a';
+import { makeEdiIo, ediActions, copyToClipboard } from './insurance-edi-io.js?v=20261225a';
+import { makePurgeIo } from './recruit-purge-io.js?v=20261225a';
+import { purgeReport } from './recruit-purge.js?v=20261225a';
+import { purgeHomeHtml } from './recruit-purge-view.js?v=20261225a';
+import { workforceStats } from './workforce.js?v=20261225a';
+import { workforceHtml } from './workforce-view.js?v=20261225a';
+import { makeHistoryIo } from './history-io.js?v=20261225a';
+import { historyInnerHtml, historyPrintHtml } from './history-view.js?v=20261225a';
+import { ledgerPageHtml } from './ledger-view.js?v=20261225a';
+import { isYm, ledgerCsv, ledgerHtml } from './ledger.js?v=20261225a';
+import { contractDocTitle, payslipDocTitle, dismissalDocTitle, resignDocTitle, leavePromoDocTitle, offerDocTitle, resumeDocTitle } from './doc-titles.js?v=20261225a';
 const leaveCal = makeLeaveCalendar({ db, doc, getDoc, updateDoc, deleteDoc });   // 연차 수정·삭제 때 달력 일정도 같이 맞춘다(전자결재가 게시 때 만든 company_schedules/leave_<문서ID>)
 
 /** 인사(플랫폼 기본 모듈): 근로자 명부 새 화면. 인사총무 틀 안의 구역으로만 열린다(modules/index.js 의 hostNative). 구포털 인사 화면은 그대로 두고 하나씩 옮기는 중이다. 관리자 전용 */
 /** 다른 모듈이 인사 모듈의 "본인 확인 링크" 발송 흐름을 쓸 수 있게 내보낸다 — modules/index.js 가 평가 결과 통보 화면에 주입한다(모듈 규약 R4: 등록부는 각 모듈의 index.js 만 불러온다) */
-export { sendDocLinkByEmail, showLinkModal, createResultLink } from './sign-io.js?v=20261224y';
+export { sendDocLinkByEmail, showLinkModal, createResultLink } from './sign-io.js?v=20261225a';
 export const manifest = { id: 'hr', order: 21, title: '인사', icon: '👥', defaultHash: '#/hr/workers', perm: hrAccess };
 const FORM_KEYS = ['name', 'empNo', 'dept', 'rank', 'empType', 'job', 'phone', 'email', 'address', 'bankAccount', 'hireDate', 'taxFamily', 'taxChildren', 'taxRate'];
 const toForm = (w) => { const f = {}; FORM_KEYS.forEach((k) => { f[k] = w[k] == null ? '' : String(w[k]); }); f.certs = certsFromWorker(w); f.step = stepNow(w) == null ? '' : String(stepNow(w)); f.reason = ''; return f; };
@@ -733,14 +733,14 @@ export async function mountAttendCal(root, route, ctx, opts) {
 /** 옛 주소(#/hr/overtimes) — 초과근로 현황은 출퇴근 달력 화면의 "월 초과근로 현황" 보기로 합쳐졌다 */
 export const mountOvertime = (root, route, ctx) => mountAttendCal(root, route, ctx, { mode: 'ot' });
 
-/** 급여명세서(새 화면) — 근로자·기준월을 고르면 연봉계약서·출퇴근 기록·초과근로·휴가·자격증을 자동으로 불러와 계산하고(지급·공제 항목은 직접 고칠 수 있음), 미리보기(A4)·저장(payslips/{근로자}/months/{월})·조회·삭제. 메일 발송·열람 링크/QR */
+/** 급여명세서(새 화면) — 퇴직자도 고를 수 있다(퇴직한 달 급여는 퇴직 처리 뒤에 만들게 되므로, 2026-12-25). 근로자·기준월을 고르면 연봉계약서·출퇴근 기록·초과근로·휴가·자격증을 자동으로 불러와 계산하고(지급·공제 항목은 직접 고칠 수 있음), 미리보기(A4)·저장(payslips/{근로자}/months/{월})·조회·삭제. 메일 발송·열람 링크/QR */
 export async function mountPayslip(root, route, ctx) {
   root.onclick = null; root.oninput = null; root.onchange = null;
   const now = new Date(); const ym0 = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
   const st = { pView: 'write', pMonth: ym0, pPayDate: psPayDate(ym0), pWorkers: [], pWid: '', pW: null, pAnnual: null, pBank: '', pHol: new Set(), pPerCert: 50000, pAtt: { attHours: 0, leaveHours: 0, nightHours: 0, attDates: new Set(), leaveDocs: [], holidayRecords: [], businessTrips: [] }, pIn: { bonus: '', specialBonus: '', extraPay: '', techAllowance: '', dormitory: '' }, pItems: [], pDeducts: [], pO: {}, pTravel: [], pTravelTotal: 0, pListWid: '', pSlips: [] };
   root.innerHTML = '<div class="jh-hr"><div id="p-body" aria-busy="true"><div class="jh-skeleton" style="height:var(--u-220)"></div></div></div>';
   const body = root.querySelector('#p-body'); const lst = (s) => { const l = []; s.forEach((d) => l.push(Object.assign({ id: d.id }, d.data()))); return l; }; const logo = new URL('../../theme/assets/jh-logo.png', import.meta.url).href; configureLaborDocs({ logo }); const num = (v) => Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')) || 0;
-  try { const [wsn, psn] = await Promise.all([getDocs(collection(db, 'workers')), getDocs(collection(db, 'worker_private')).catch(() => null)]); const privP = new Map(); if (psn) psn.forEach((d) => privP.set(d.id, d.data())); st.pWorkers = lst(wsn).map((w) => Object.assign({}, w, privP.get(w.id) || {})).filter((w) => w.status !== 'resigned').sort((a, b) => String(a.empNo || 'zzz').localeCompare(String(b.empNo || 'zzz'))); try { const sn = await getDoc(doc(db, 'company_settings', 'salaryTable')); if (sn.exists()) st.pPerCert = Number(sn.data().techAllowancePerCert) || 50000; } catch (e) { /* 기본값 */ } }
+  try { const [wsn, psn] = await Promise.all([getDocs(collection(db, 'workers')), getDocs(collection(db, 'worker_private')).catch(() => null)]); const privP = new Map(); if (psn) psn.forEach((d) => privP.set(d.id, d.data())); st.pWorkers = lst(wsn).map((w) => Object.assign({}, w, privP.get(w.id) || {})).sort((a, b) => String(a.empNo || 'zzz').localeCompare(String(b.empNo || 'zzz'))); try { const sn = await getDoc(doc(db, 'company_settings', 'salaryTable')); if (sn.exists()) st.pPerCert = Number(sn.data().techAllowancePerCert) || 50000; } catch (e) { /* 기본값 */ } }
   catch (e) { body.innerHTML = '<div class="jh-alert" data-tone="danger" role="alert">불러오지 못했습니다: ' + esc((e && e.message) || '') + '</div>'; return; }
   body.removeAttribute('aria-busy');
   const paint = () => { body.innerHTML = payslipHtml2(st); };

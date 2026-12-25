@@ -1,7 +1,7 @@
 /* 문서 처리 단추(승인·승인 후 게시·반려·회수·보완·게시·삭제)를 눌렀을 때 묻는 창 — 홈과 내 문서·전체 문서가 같이 쓴다. 서버 호출은 부르는 쪽(index.js)이 한다.
  * askAction(문서, 단추) → { go: 옮겨 갈 주소 } | { payload(서버에 보낼 값), msg(끝나고 알릴 말), gone(문서가 없어짐), decided(내 결재를 마침) } | null(취소) */
-import { toast, esc } from '../../core/ui.js?v=20261224y';
-import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261224y';
+import { toast, esc } from '../../core/ui.js?v=20261225a';
+import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261225a';
 
 const opinion = (label, placeholder) => ({ label, placeholder, required: false });
 export async function askAction(d, key) {
