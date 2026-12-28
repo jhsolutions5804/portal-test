@@ -1,8 +1,8 @@
 /* 포털 도우미(대기열 2-1-250) — 문장 해석기. 화면(DOM)·네트워크 없는 순수 함수만 둔다. AI 없이 정해진 규칙으로만 읽는다(대표님 2026-12-24).
  * 문장을 세 조각(대상·할 일·날짜/시간)으로 나눠 읽는다. 순서는 상관없다. 도우미는 저장하지 않는다 — 결과는 "열 화면의 주소"까지다.
  * 주소 값은 화면이 leavePrefill·schedulePrefill 로 다시 검사한다(잘못된 값은 버리고 빈칸). 창은 helper-bot.js. */
-import { buildHash } from '../core/router.js?v=20261228a';
-import { isWeekend } from './holidays.js?v=20261228a';
+import { buildHash } from '../core/router.js?v=20261228b';
+import { isWeekend } from './holidays.js?v=20261228b';
 
 /* ── 날짜 도구 ── */
 const pad = (n) => String(n).padStart(2, '0');
@@ -34,11 +34,11 @@ export function workdays(start, end, holidays) {
 const offText = (off) => { const show = off.slice(0, 6).map((o) => MD(o.date) + (o.name ? ' ' + o.name : '')); return show.join(', ') + (off.length > 6 ? ' 외 ' + (off.length - 6) + '일' : ''); };
 
 /** 받침에 맞는 조사: josa('안전', '으로', '로') → '안전으로'. 'ㄹ' 받침은 '로' */
-const josa = (w, a, b) => { const c = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return w + (/[가-힣]$/.test(w) && c && !(a === '으로' && c === 8) ? a : b); };
+export const josa = (w, a, b) => { const c = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return w + (/[가-힣]$/.test(w) && c && !(a === '으로' && c === 8) ? a : b); };
 
 /* ── 문장 조각 걷어 내기: 읽은 자리는 같은 길이의 빈칸으로 바꿔 나머지 조각과 섞이지 않게 한다 ── */
-const blank = (s, from, to) => s.slice(0, from) + ' '.repeat(to - from) + s.slice(to);
-const tidy = (text) => String(text == null ? '' : text).normalize('NFKC').replace(/[∼〜～]/g, '~').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 200);
+export const blank = (s, from, to) => s.slice(0, from) + ' '.repeat(to - from) + s.slice(to);
+export const tidy = (text) => String(text == null ? '' : text).normalize('NFKC').replace(/[∼〜～]/g, '~').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 200);
 
 /* ── 시간 ── */
 const MER = '(오전|오후|아침|새벽|낮|저녁|밤)?\\s*';
@@ -52,7 +52,7 @@ function clock(mer, h1, m1, h2, m2, half) {
 }
 const hm = (min) => pad(Math.floor(min / 60)) + ':' + pad(min % 60);
 /** 시간 조각을 읽는다 → { rest, start, end, nextDay, notes }. 오전·오후가 없는 1~6시는 오후로 본다(안내 문구를 남긴다) */
-function readTime(s) {
+export function readTime(s) {
   const notes = []; const t = s.replace(/정오/g, '12:00').replace(/(?<![\d/.:])(\d{1,2})\s*([~-])\s*(\d{1,2}\s*시)(?!간)/, '$1시$2$3');   // 「3~5시」 → 「3시~5시」
   const m = TIME_RE.exec(t); if (!m) return { rest: t, start: '', end: '', nextDay: false, notes };
   const rest = blank(t, m.index, m.index + m[0].length);
@@ -82,6 +82,7 @@ const RULES = [
   [/^(지난|이번|다다음|다음|담|금|차)\s*주\s*([월화수목금토일])(?:요일|(?![가-힣]))/, (m, today) => plus(mondayOf(today), WEEK[m[1]] * 7 + ((DOW.indexOf(m[2]) + 6) % 7)), 'ymd'],
   [/^([월화수목금토일])요일/, (m, today, base) => nextDow(DOW.indexOf(m[1]), base), 'dow'],
   [/^(내일모레|오늘|금일|내일(?!정)|낼(?![가-힣])|명일|모레|글피|어제)/, (m, today) => plus(today, REL[m[1]]), 'ymd'],
+  [/^(\d{1,2})\s*(일|주)\s*전(?![가-힣])/, (m, today) => plus(today, -m[1] * (m[2] === '주' ? 7 : 1)), 'ymd'],
   [/^(\d{1,2})\s*(일|주)\s*(?:뒤|후)(?!반)/, (m, today) => plus(today, +m[1] * (m[2] === '주' ? 7 : 1)), 'ymd']
 ];
 const DAY_ONLY = /^(\d{1,2})\s*일(?!\s*(?:간|동안|치|짜리|차|정|반))/;   // "7일" — 기간의 끝이거나, 앞뒤로 날짜임이 드러날 때만
@@ -99,7 +100,7 @@ function readAt(s, i, today, base, isEnd) {
   return null;
 }
 /** 날짜 조각을 모두 읽는다 → { rest, list: [{ start, end }], notes, vague }. 기간의 끝은 시작일 이후에서 가장 가까운 날 */
-function readDates(s0, today) {
+export function readDates(s0, today) {
   let s = s0; const list = [], notes = []; let vague = false;
   for (let i = 0; i < s.length; i++) {
     const a = readAt(s, i, today, today, false); if (!a) continue;
@@ -128,7 +129,7 @@ function readDates(s0, today) {
   return { rest: s, list, notes, vague };
 }
 
-/* ── 할 일 사전 ── 낱말을 보탤 때는 여기만 고친다. later = 자리만 둔 기능(이번 범위 밖) */
+/* ── 할 일 사전 ── 휴가·일정 낱말. 다른 문서는 helper-docs.js, 메뉴 열기는 helper-menu.js */
 export const LEAVE_WORDS = [
   [/예비군|민방위/, '예비군/민방위(유급)', '예비군/민방위'], [/병가/, '병가(무급)', '병가'], [/생리\s*휴가/, '생리휴가(무급)', '생리휴가'], [/배우자\s*출산/, '배우자출산휴가(유급)', '배우자출산휴가'], [/유산|사산/, '유산·사산휴가(유급)', '유산·사산휴가'],
   [/출산\s*(?:전후)?\s*휴가/, '출산전후휴가(유급)', '출산전후휴가'], [/육아\s*휴직/, '육아휴직(무급)', '육아휴직'], [/가족\s*돌봄/, '가족돌봄휴가(무급)', '가족돌봄휴가'], [/반차/, 'half', '반차'], [/연차|연가|월차|휴가/, '연차(유급)', '연차']
@@ -137,11 +138,10 @@ const HALF = { 오전: '반차-오전(유급)', 오후: '반차-오후(유급)' 
 /** 일정 분류 추정 — PJT 일정 화면(pjt/schedule.js detectCat)과 같은 순서·같은 결과(시험이 맞대 본다) */
 export const CAT_WORDS = [[/회의/, 'meeting', '회의'], [/교육|훈련/, 'edu', '교육'], [/반입|입고/, 'in', '반입'], [/설치|시공|FCU|EHU/, 'fcu', '설치'], [/휴무|휴일|휴가/, 'off', '휴무'], [/안전|점검|대피|소방|TBM/, 'safety', '안전'], [/품질|QC|공정회의|KISCO/, 'quality', '품질']];
 export const catOf = (text) => { const c = CAT_WORDS.find((x) => x[0].test(text)); return c ? c[1] : 'admin'; };
-export const LATER = [[/업무\s*일지|일지/, 'daily', '업무일지'], [/공수|출역/, 'manday', '내 공수']];
-const POS = /등록|신청|추가|잡아|잡자|넣어|올려|작성|상신|만들|쓸게|쓸래|쓰고|써\s*줘|낼게|내\s*줘/g;
-const HARD = /취소|삭제|지워|철회|회수|수정|변경|바꿔|바꾸|옮겨|미뤄|연기|촉진|수당/g;
+export const POS = /등록|신청|추가|잡아|잡자|넣어|올려|작성|상신|만들|쓸게|쓸래|쓰고|써\s*줘|낼게|내\s*줘/g;
+export const HARD = /취소|삭제|지워|철회|회수|수정|변경|바꿔|바꾸|옮겨|미뤄|연기|촉진|수당/g;
 const SOFT = /조회|확인|보여|알려|남은|남았|잔여|며칠|몇|얼마|언제|누구|누가|어디|규정/g;
-const lastAt = (re, s) => { let at = -1; for (const m of s.matchAll(re)) at = m.index; return at; };
+export const lastAt = (re, s) => { let at = -1; for (const m of s.matchAll(re)) at = m.index; return at; };
 
 /* ── 프로젝트 찾기 ── */
 const TOKEN = /[a-z]+\d*|\d+|[가-힣]+/g;
@@ -193,16 +193,16 @@ function titleOf(rest) {
 }
 
 /* ── 결과 만들기 ── */
-export const leaveHash = (v) => buildHash('edoc', '/new/leave', { leaveType: v.leaveType, start: v.start, end: v.end, days: v.days ? String(v.days) : '' });
+export const leaveHash = (v) => buildHash('edoc', '/new/leave', { fill: '1', leaveType: v.leaveType, start: v.start, end: v.end, days: v.days ? String(v.days) : '', reason: v.reason, deputy: v.deputy });
 export const scheduleHash = (id, v) => buildHash('pjt', '/' + encodeURIComponent(id) + '/schedule' + (v.date ? '/' + v.date : ''), { add: '1', end: v.end && v.end !== v.date ? v.end : '', time: v.time, timeEnd: v.timeEnd, cat: v.cat, title: v.title });
 
 function leaveResult(s, word, dates, ctx) {
-  const { today, holidays } = ctx; const notes = dates.notes.slice(); let type = word[1], label = word[2]; const half = type === 'half';
+  const { today, holidays } = ctx; const x = ctx.extra || {}; const plusX = (v) => Object.assign(v, x.reason ? { reason: x.reason } : {}, x.deputy ? { deputy: x.deputy } : {}); const notes = dates.notes.slice(); let type = word[1], label = word[2]; const half = type === 'half';
   if (half) { const am = /오전/.test(s), pm = /오후/.test(s); if (am !== pm) { label = (am ? '오전' : '오후') + ' 반차'; type = HALF[am ? '오전' : '오후']; } }
   const needHalf = type === 'half';
   const build = (r, t) => {
-    if (!r) return { leaveType: t, start: '', end: '', days: half ? 0.5 : '' };
-    const end = half ? r.start : r.end; const w = end ? workdays(r.start, end, holidays) : { days: '', off: [] }; return { leaveType: t, start: r.start, end, days: half ? (w.days ? 0.5 : 0) : w.days, off: w.off };
+    if (!r) return plusX({ leaveType: t, start: '', end: '', days: half ? 0.5 : '' });
+    const end = half ? r.start : r.end; const w = end ? workdays(r.start, end, holidays) : { days: '', off: [] }; return plusX({ leaveType: t, start: r.start, end, days: half ? (w.days ? 0.5 : 0) : w.days, off: w.off });
   };
   const base = { intent: 'leave', notes, options: [] };
   if (dates.list.length > 1) return Object.assign(base, { status: 'ask', say: '날짜가 여러 개입니다. 신청서는 한 번에 한 장이라 하나를 골라 주세요.', options: dates.list.slice(0, 6).flatMap((r) => (needHalf ? ['오전', '오후'] : ['']).map((h) => ({ label: dayText(r.start, today) + (r.end && r.end !== r.start ? '~' + MD(r.end) : '') + ' ' + (h ? h + ' 반차' : label), hash: leaveHash(build(r, h ? HALF[h] : type)) }))) });
@@ -212,7 +212,7 @@ function leaveResult(s, word, dates, ctx) {
   if (needHalf) return Object.assign(base, { status: 'ask', say: (r ? dayText(r.start, today) + ' ' : '') + '오전 반차인가요, 오후 반차인가요?', options: ['오전', '오후'].map((h) => ({ label: h + ' 반차', hash: leaveHash(build(r, HALF[h])) })) });
   if (v.off && v.off.length && !half) { const t = offText(v.off); notes.push((/[가-힣]$/.test(t) ? josa(t, '은', '는') : t + '은') + ' 뺐습니다.'); }
   if (r && !holidays) notes.push('공휴일 자료를 읽지 못해 주말만 뺐습니다. 일수를 확인해 주세요.');
-  notes.push('사유와 업무 대리인은 화면에서 적어 주세요.');
+  if (!x.reason || !x.deputy) notes.push((!x.reason && !x.deputy ? '사유와 업무 대리인은' : x.reason ? '업무 대리인은' : '사유는') + ' 이어서 말씀하시거나 화면에서 적어 주세요.');
   const when = !r ? '' : dayText(r.start, today) + (v.end && v.end !== v.start ? '~' + dayText(v.end, today) : '') + ' '; const many = v.end && v.end !== v.start ? ' ' + v.days + '일' : '';
   return Object.assign(base, { status: 'open', values: v, hash: leaveHash(v), say: when + label + many + ' 신청 화면을 열겠습니다.' + (r || dates.notes.length ? '' : ' 날짜는 화면에서 골라 주세요.') });
 }
@@ -236,12 +236,12 @@ function scheduleResult(rest, dates, time, found, ctx) {
 }
 
 /** 문장 → 결과. ctx = { today:'YYYY-MM-DD', holidays: {날짜:이름}|null, projects: [{ id, name, nicknames, allowed }]|undefined, can: { leave, schedule } }
- *  결과 status: open(hash 로 바로 이동) · ask(options 중 고르기) · off(쉬는 날) · denied(권한 없음) · needProjects(목록을 읽어 다시 부를 것) · later(준비 중) · unsupported(등록·신청이 아닌 요청) · unknown */
+ *  결과 status: open(hash 로 바로 이동) · ask(options 중 고르기) · off(쉬는 날) · denied(권한 없음) · needProjects(목록을 읽어 다시 부를 것) · unsupported(등록·신청이 아닌 요청) · unknown */
 export function parseCommand(text, ctx) {
   const c = Object.assign({ can: {} }, ctx); const src = tidy(text); const none = (status, intent, say) => ({ status, intent: intent || '', say, notes: [], options: [] });
   if (!src) return none('unknown', '', '무엇을 도와드릴까요?');
   const word = LEAVE_WORDS.find((w) => w[0].test(src)); const sched = /일정|스케줄/.test(src); const cue = CAT_WORDS.some((x) => x[0].test(src)); const pos = lastAt(POS, src), hard = lastAt(HARD, src), soft = lastAt(SOFT, src);
-  const wantSched = sched || (!word && (/회의|교육|반입/.test(src) || (cue && pos !== -1))); const later = LATER.find((w) => w[0].test(src));
+  const wantSched = sched || (!word && (/회의|교육|반입/.test(src) || (cue && pos !== -1)));
   const time = readTime(src); const dates = readDates(time.rest, c.today);
   let found = null; const look = () => { if (!found) found = findProjects(dates.rest, c.projects); return found; };
   const unsupported = (intent) => none('unsupported', intent, '도우미는 새로 등록·신청하는 화면만 열어 드립니다. 조회·수정·취소는 해당 화면에서 해 주세요.');
@@ -255,7 +255,7 @@ export function parseCommand(text, ctx) {
     if (!c.can.leave) return none('denied', 'leave', '권한이 없습니다. 전자결재를 쓸 수 있는 계정이 아닙니다.');
     return leaveResult(src, word, dates, c);
   }
-  if (wantSched || (cue && !later)) {
+  if (wantSched || cue) {
     const lost = none('unknown', '', '무슨 뜻인지 알아듣지 못했습니다.'); if (!wantSched && !c.can.schedule) return lost;   // 「안전」「점검」 같은 낱말만 있으면 프로젝트 이름이 함께 있을 때만 일정으로 본다
     if (wantSched && Math.max(hard, soft) > pos) return unsupported('schedule');
     if (!c.can.schedule) return none('denied', 'schedule', '권한이 없습니다. PJT 일정은 PJT 권한이 있는 계정만 등록할 수 있습니다.');
@@ -263,17 +263,19 @@ export function parseCommand(text, ctx) {
     if (!wantSched && look().state === 'none') return lost; if (Math.max(hard, soft) > pos) return unsupported('schedule');
     return scheduleResult(dates.rest, dates, time, look(), c);
   }
-  if (later) return none('later', later[1], '「' + later[2] + '」 기능은 아직 준비 중입니다.');
   return none('unknown', '', '무슨 뜻인지 알아듣지 못했습니다.');
 }
 
 /* ── 화면 쪽 검사: 주소 값은 누구나 고칠 수 있으므로 화면이 다시 확인하고, 잘못된 값은 버린다 ── */
-/** 휴가 신청 화면의 미리 채울 값. 주소에 도우미 값이 하나도 없으면 null(원래 기본값). 일수는 주소 값을 믿지 않고 다시 센다 */
+/** 주소로 받은 글: 줄바꿈·제어문자를 빼고 200자까지 */
+export const cleanText = (v) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+/** 휴가 신청 화면의 미리 채울 값(대리인은 직원 목록이 있는 화면이 직접 확인한다). 주소에 도우미 값이 하나도 없으면 null(원래 기본값). 일수는 주소 값을 믿지 않고 다시 센다 */
 export function leavePrefill(query, types, holidays) {
-  const q = query || {}; if (!['leaveType', 'start', 'end', 'days'].some((k) => q[k])) return null;
+  const q = query || {}; if (!['leaveType', 'start', 'end', 'days'].some((k) => q[k]) && q.fill !== '1') return null;
   const leaveType = types.indexOf(q.leaveType) !== -1 ? q.leaveType : types[0]; const half = leaveType.indexOf('반차') !== -1; const startDate = isRealDate(q.start) ? q.start : '';
   const endDate = !startDate ? '' : half ? startDate : isRealDate(q.end) && q.end >= startDate && span(startDate, q.end) <= 366 ? q.end : '';
-  return { leaveType, startDate, endDate, days: half ? 0.5 : startDate && endDate ? workdays(startDate, endDate, holidays).days || '' : '' };
+  const reason = q.fill === '1' ? cleanText(q.reason) : '';
+  return Object.assign({ leaveType, startDate, endDate, days: half ? 0.5 : startDate && endDate ? workdays(startDate, endDate, holidays).days || '' : '' }, reason ? { reason } : {});
 }
 /** PJT 일정 등록 창의 미리 채울 값(add=1 일 때만). date = 주소의 날짜 칸, cats = 허용된 분류 */
 export function schedulePrefill(query, date, cats) {

@@ -1,11 +1,11 @@
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261228a';
-import { canAccessProject } from '../../shared/pjt-access.js?v=20261228a';
-import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261228a';
-import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261228a';
-import { companyPerm } from '../../shared/company-perm.js?v=20261228a';
-import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261228a';
-import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261228a';
-import { isProjectKey } from '../../shared/pjt-key.js?v=20261228a';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261228b';
+import { canAccessProject } from '../../shared/pjt-access.js?v=20261228b';
+import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261228b';
+import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261228b';
+import { companyPerm } from '../../shared/company-perm.js?v=20261228b';
+import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261228b';
+import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261228b';
+import { isProjectKey } from '../../shared/pjt-key.js?v=20261228b';
 export { isProjectKey };
 /* 옛 모듈 어댑터의 목록과 규칙 — 화면(DOM)·네트워크 없이 시험할 수 있는 순수 함수만 둔다.
  * 옛 모듈이 새 모듈로 바뀌면 여기서 항목을 지우고 modules/index.js 의 새 모듈 목록으로 옮긴다. */
@@ -131,5 +131,14 @@ export function navHtml(def, items, activeKey, esc, sub, me, dyn) {
 export function attendTargets(dyn, me) {
   const d = dyn || { registry: [] }; const out = []; const can = (proj) => !me || !dyn || dyn.loaded === undefined ? true : canAccessProject(me, proj);   // 참여자로 지정되지 않은 프로젝트는 고르지 못한다
   (d.registry || []).forEach((r) => { if (can(r)) out.push({ key: r.id, label: r.name || 'PJT', hash: '#/pjt/' + encodeURIComponent(r.id) + '/attend' }); });   // 프로젝트 아래의 출역·공수 탭 — 모든 프로젝트 같은 규칙
+  return out;
+}
+/** 이 사람의 왼쪽 메뉴에 보이는 화면 목록 [{ label, hash, group }] — 도우미가 이름으로 메뉴를 열 때 쓴다. 메뉴를 그리는 함수(sideConfig·pjtSideConfig)를 그대로 써서 메뉴에 없는 화면은 여기에도 없다. has(id) = 그 모듈이 보이는가 */
+export function legacyMenus(me, has) {
+  const out = [];
+  LEGACY_DEFS.filter((d) => has(d.id)).forEach((d) => {
+    const cfg = d.dynamicNav ? pjtSideConfig(d, pjtNav(me, { registry: [], loaded: true }), 'home', '', me) : d.groups ? sideConfig(d, '', '', me, null) : { sections: [{ items: (d.nav || []).map((n) => ({ label: n.label, href: '#/' + d.id + '/' + n.key })) }] };
+    cfg.sections.forEach((s) => (s.items || []).forEach((i) => out.push({ label: i.label, hash: i.href, group: d.title })));
+  });
   return out;
 }

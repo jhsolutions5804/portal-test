@@ -1,18 +1,18 @@
-import { watchMe, login, logout, authErrorMessage } from './auth.js?v=20261228a';
-import { register, visibleFor, get } from './registry.js?v=20261228a';
-import { parseHash, onChange } from './router.js?v=20261228a';
-import { renderLogin, renderDenied, renderShell } from './shell.js?v=20261228a';
-import { hasMicrosoftCallback, finishMicrosoftLogin, startMicrosoftLogin, msErrorMessage } from './ms-auth.js?v=20261228a';
-import { initTheme } from './theme.js?v=20261228a';
-import { checkForUpdate } from './update.js?v=20261228a';
-import { MODULES, installShellDocks } from '../modules/index.js?v=20261228a'; import { helperDeps } from '../modules/index.js?v=20261228a';
-import { mountPlatformHome } from './home.js?v=20261228a';
-import { startIdle, stopIdle, OUT_FLAG, IDLE_LIMIT_MS, durationText } from './idle.js?v=20261228a';
-import { ensureTime24 } from '../shared/time24.js?v=20261228a';
-import { installRecent, describeNow } from './recent.js?v=20261228a'; import { installFeedback } from '../shared/feedback.js?v=20261228a'; import { installHelper } from '../shared/helper-bot.js?v=20261228a';
-import { workTabs, resumeHash } from './worktabs.js?v=20261228a';
-import { legacyProjectHash } from '../shared/pjt-key.js?v=20261228a';
-import { renderEntry } from '../shared/entry-form.js?v=20261228a';
+import { watchMe, login, logout, authErrorMessage } from './auth.js?v=20261228b';
+import { register, visibleFor, get } from './registry.js?v=20261228b';
+import { settle, parseHash, onChange } from './router.js?v=20261228b';
+import { renderLogin, renderDenied, renderShell } from './shell.js?v=20261228b';
+import { hasMicrosoftCallback, finishMicrosoftLogin, startMicrosoftLogin, msErrorMessage } from './ms-auth.js?v=20261228b';
+import { initTheme } from './theme.js?v=20261228b';
+import { checkForUpdate } from './update.js?v=20261228b';
+import { MODULES, installShellDocks } from '../modules/index.js?v=20261228b'; import { helperDeps } from '../modules/index.js?v=20261228b';
+import { mountPlatformHome } from './home.js?v=20261228b';
+import { startIdle, stopIdle, OUT_FLAG, IDLE_LIMIT_MS, durationText } from './idle.js?v=20261228b';
+import { ensureTime24 } from '../shared/time24.js?v=20261228b';
+import { installRecent, describeNow } from './recent.js?v=20261228b'; import { installFeedback } from '../shared/feedback.js?v=20261228b'; import { installHelper } from '../shared/helper-bot.js?v=20261228b';
+import { workTabs, resumeHash } from './worktabs.js?v=20261228b';
+import { legacyProjectHash } from '../shared/pjt-key.js?v=20261228b';
+import { renderEntry } from '../shared/entry-form.js?v=20261228b';
 
 initTheme();   // 이 기기에 저장된 화면 모드(자동·라이트·다크) 적용
 MODULES.forEach((m) => register(Object.assign({}, m.manifest, { mount: m.mount })));
@@ -29,7 +29,7 @@ function scheduleLabel(full) { labelTimers.forEach(clearTimeout); labelTimers = 
 function route() {
   if (!me || !shell) return;
   const legacy = legacyProjectHash(location.hash); if (legacy) { location.replace(legacy); return; }   // 옛 북마크 #/pjt/reg_<id> → #/pjt/<id>
-  const r = parseHash();
+  const r = parseHash(); const once = r.module === 'edoc' && r.segs[0] === 'new' && r.query.fill === '1'; if (once) settle(location.hash.split('?')[0]);   // 도우미가 채운 값(사유·대리인 포함)은 한 번만 쓰고 주소·최근 메뉴·작업 탭에 남기지 않는다
   if (curView) { curView.scroll = window.scrollY; curView = null; }   // 떠나는 화면의 스크롤 위치
   if (!r.module || r.module === 'home') {   // 플랫폼 홈: 모듈이 등록한 위젯을 모아 보여 준다
     workTabs.leave(); shell.showKeep(false); shell.setActive('home'); shell.setTitle('홈', '#/home'); shell.setQuickVisible(true); shell.setFab(null);
@@ -52,7 +52,7 @@ function route() {
       drop: () => { shell.dropView(key); mainViews.delete(key); if (curView === v) curView = null; },
       reload: () => { v.hash = null; if (workTabs.currentKey() === key) route(); }   // 처음 상태로 다시 불러오기
     });
-    if (v.hash === full) window.scrollTo(0, v.scroll || 0);   // 같은 화면·같은 주소로 돌아옴: 다시 그리지 않고 그대로
+    if (v.hash === full && !once) window.scrollTo(0, v.scroll || 0);   // 같은 화면·같은 주소로 돌아옴: 다시 그리지 않고 그대로
     else { v.hash = full; v.el.className = 'jh-main'; mod.mount(v.el, r, ctx); }
   } else mod.mount(keepMode ? shell.keep : shell.main, r, ctx);
   scheduleLabel(location.hash);

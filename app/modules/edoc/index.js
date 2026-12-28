@@ -1,35 +1,35 @@
-import { fetchAll, fetchOne } from './data.js?v=20261228a';
-import { listHtml, detailHtml, boxTabs, boxTabOf, boxRows } from './views.js?v=20261228a';
-import { tabCounts, tabsOf, edocPrintTitle } from './logic.js?v=20261228a';
-import { askAction } from './doc-actions.js?v=20261228a';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261228a';
-import { buildHash, navigate } from '../../core/router.js?v=20261228a';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261228a';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261228a';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261228a';
-import { toast } from '../../core/ui.js?v=20261228a';
-import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261228a';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261228a';
-import { act, partAct } from './api.js?v=20261228a';
-import * as C from './compose.js?v=20261228a';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261228a';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261228a';
-import { homeHtml, kpisHtml, listInner, calInner, docInner, homeLists, firstList, rowsOf, nextTodo, keyOf, dayDialogHtml, dayDialogTitle, todoHtml, homeTarget } from './home-view.js?v=20261228a';
-import { dayIndex } from './home-cal.js?v=20261228a';
-import { kstKey } from './home-daily.js?v=20261228a';
-import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261228a';
-import { leavePrefill } from '../../shared/helper-parse.js?v=20261228a';
-import { moveCal } from '../../shared/desk-cal.js?v=20261228a';
-import { twoWeeks } from '../../shared/cal-days.js?v=20261228a';
-import { todoCounts } from './home-stats.js?v=20261228a';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261228a';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261228a';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261228a';
-import * as AT from './attach-logic.js?v=20261228a';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261228a';
-import * as SL from './settings-logic.js?v=20261228a';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261228a';
-import { printWithTitle } from '../../shared/print-title.js?v=20261228a';
+import { fetchAll, fetchOne } from './data.js?v=20261228b';
+import { listHtml, detailHtml, boxTabs, boxTabOf, boxRows } from './views.js?v=20261228b';
+import { tabCounts, tabsOf, edocPrintTitle } from './logic.js?v=20261228b';
+import { askAction } from './doc-actions.js?v=20261228b';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261228b';
+import { buildHash, navigate } from '../../core/router.js?v=20261228b';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261228b';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261228b';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261228b';
+import { toast } from '../../core/ui.js?v=20261228b';
+import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261228b';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261228b';
+import { act, partAct } from './api.js?v=20261228b';
+import * as C from './compose.js?v=20261228b';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261228b';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261228b';
+import { homeHtml, kpisHtml, listInner, calInner, docInner, homeLists, firstList, rowsOf, nextTodo, keyOf, dayDialogHtml, dayDialogTitle, todoHtml, homeTarget } from './home-view.js?v=20261228b';
+import { dayIndex } from './home-cal.js?v=20261228b';
+import { kstKey } from './home-daily.js?v=20261228b';
+import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261228b';
+import { leavePrefill } from '../../shared/helper-parse.js?v=20261228b'; import { docPrefill } from '../../shared/helper-docs.js?v=20261228b';
+import { moveCal } from '../../shared/desk-cal.js?v=20261228b';
+import { twoWeeks } from '../../shared/cal-days.js?v=20261228b';
+import { todoCounts } from './home-stats.js?v=20261228b';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261228b';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261228b';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261228b';
+import * as AT from './attach-logic.js?v=20261228b';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261228b';
+import * as SL from './settings-logic.js?v=20261228b';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261228b';
+import { printWithTitle } from '../../shared/print-title.js?v=20261228b';
 
 
 export const manifest = {
@@ -44,6 +44,13 @@ export const manifest = {
   hideQuickOn: ['new', 'edit', 'print', 'admin'],                                // 이미 작성·인쇄 중인 화면에서는 숨김
   widgets: [{ id: 'todo', order: 20, mobileOrder: 2, mount: mountTodoWidget }]   // 플랫폼 홈에 놓이는 위젯
 };
+
+/** 도우미가 업무 대리인을 찾을 때 쓰는 직원 목록 — 휴가 신청 화면의 대리인 칸과 같은 사람들(본인·게스트 제외) */
+const deputiesOf = (users, me) => (users || []).filter((u) => u.uid !== me.uid && !/^guest/i.test(u.empNo || ''));
+export const helperPeople = async (me) => deputiesOf((await loadDirectory(false)).users, me).map((u) => ({ uid: u.uid, name: u.name, rank: u.rank, dept: u.dept }));
+/** 도우미가 이름으로 여는 전자결재 메뉴 — 왼쪽 메뉴와 같은 목록 */
+export const helperMenu = (me) => edocSideCfg(me, null).sections.flatMap((x) => x.items.map((i) => ({ label: i.label, hash: i.href, group: '전자결재' })));
+export const helperDocProjects = async () => (await loadDirectory(false)).projects.map((p) => ({ id: p.id, name: p.name, code: p.code, reg: p.reg }));
 
 let cache = { uid: null, docs: null };
 let version = 0;   // 문서가 바뀔 때마다 1씩 — 살려 둔 다른 화면이 다시 보일 때 옛 내용인지 알아본다
@@ -162,6 +169,9 @@ async function mountBox(root, route, ctx) {
   root.oninput = null;
 }
 
+const helperToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);   // 한국 날짜
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('jh:helper-fill', (ev) => { document.querySelectorAll('.jh-edoc__body').forEach((b) => { if (b.__helperFill && ev.detail && !ev.detail.done) b.__helperFill(ev.detail); }); });
+
 /* ───────────────────────── 작성·수정 ───────────────────────── */
 async function mountCompose(root, route, ctx) {
   const { me } = ctx;
@@ -191,7 +201,7 @@ async function mountCompose(root, route, ctx) {
   const lc = (type) => Object.assign(C.lineContext(me, dir.policy, dir.guides, dir.users, type), { projects: dir.projects, vehicles: dir.vehicles });
   const projs = () => (dir && dir.projects) || (S.ctx && S.ctx.projects) || [];   // (2026-11-26 위치 이동: 기존 문서 열기 코드가 이 줄보다 먼저 실행돼 'Cannot access projs before initialization' 으로 빠지고, 저장돼 있던 참여 칩이 대표 프로젝트 하나로 줄던 문제) 칩 항목(영업기획 id·PJT 관리 id 연결 포함)
 
-  let filled = false;   // 도우미가 값을 채워 연 휴가 신청인가
+  let filled = false;   // 도우미가 값을 채워 연 문서인가
   if (route.segs[0] === 'edit') {
     const [, dt, did] = route.segs;
     let d = null; try { d = await fetchOne(dt, did); } catch (e) { d = null; }
@@ -211,9 +221,13 @@ async function mountCompose(root, route, ctx) {
       const q = route.query; if (/^\d{4}-\d{2}-\d{2}$/.test(q.date || '')) S.values.date = q.date;
       if (/^\d{2}:\d{2}$/.test(q.in || '')) S.values.checkIn = q.in; if (/^\d{2}:\d{2}$/.test(q.out || '')) S.values.checkOut = q.out;
     }
-    if (type === 'leave' && leavePrefill(route.query, C.LEAVE_TYPES, {})) {   // 도우미가 넘긴 휴가 종류·시작일·종료일. 주소 값은 다시 검사해 잘못된 것은 버리고, 일수는 공휴일을 읽어 다시 센다. 사유·대리인은 채우지 않는다
+    if (type === 'leave' && leavePrefill(route.query, C.LEAVE_TYPES, {})) {   // 도우미가 넘긴 휴가 종류·시작일·종료일. 주소 값은 다시 검사해 잘못된 것은 버리고, 일수는 공휴일을 읽어 다시 센다. 대리인은 이 화면에서 고를 수 있는 사람일 때만
       try { await Promise.race([loadHolidays(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* 공휴일 없이 주말만 뺀다 */ }
       Object.assign(S.values, leavePrefill(route.query, C.LEAVE_TYPES, holidayMap())); filled = true;
+      if (route.query.fill === '1' && deputiesOf(dir.users, me).some((u) => u.uid === route.query.deputy)) S.values.deputyUid = route.query.deputy;
+    } else if (route.query && route.query.fill === '1') {   // 도우미가 연 다른 문서(업무일지·지출결의 …) — 값 검사는 docPrefill
+      const v = docPrefill(type, route.query, { projects: dir.projects, categories: C.SPEND_CATEGORIES, today: helperToday() });
+      if (v) { if (v.rec) S.values = C.setRec(S.values, v.rec); Object.assign(S.values, v); filled = true; if (type === 'daily' && v.pjtId && S.partsOn) { S.values.parts = C.partsDefault(v.pjtId); S.partsMain = v.pjtId; } }
     }
   }
   S.worker = undefined;   // 근태 기록 수정 요청: 근무자 명부와 연동된 계정만(서버도 다시 확인)
@@ -257,7 +271,7 @@ async function mountCompose(root, route, ctx) {
   };
   if (S.type === 'leave' && S.values.deputyUid) applyDeputy();   // 불러온 문서의 업무 대리인 반영
   paint();
-  if (filled) { const f = root.querySelector('[data-input="leaveType"]'); if (f && f.getBoundingClientRect().bottom > window.innerHeight * 0.6) (f.closest('.jh-card') || f).scrollIntoView({ block: 'start' }); }   // 폰은 문서 종류 목록이 위에 있어 채운 칸이 화면 밖이다 — 작성 칸으로 내려 준다
+  if (filled) { const f = root.querySelector('[data-input]'); if (f && f.getBoundingClientRect().bottom > window.innerHeight * 0.6) (f.closest('.jh-card') || f).scrollIntoView({ block: 'start' }); }   // 폰은 문서 종류 목록이 위에 있어 채운 칸이 화면 밖이다 — 작성 칸으로 내려 준다
   if (S.type === 'attend') updateAttend();
   if (S.type === 'leave') {   // 내 잔여 연차를 불러와 신청 화면에 안내(명부에 입사일이 없으면 안내 생략)
     (async () => {
@@ -268,6 +282,13 @@ async function mountCompose(root, route, ctx) {
     })();
   }
 
+  // 도우미에 이어서 말한 사유·대리인을 지금 보이는 작성 화면에 넣는다. 이미 다른 내용이 있으면 덮지 않고 had 로 알린다(다시 물어본 뒤 force)
+  root.__helperFill = (d) => {
+    if (S.busy || root.offsetParent === null) return; const f = (d && d.fill) || {}; const keys = C.fieldsFor(S.type, S.values).map((x) => x.key); const want = {};
+    if (f.reason && keys.indexOf('reason') !== -1) want.reason = String(f.reason).slice(0, 200); if (f.deputy && keys.indexOf('deputyUid') !== -1 && deputiesOf(dir.users, me).some((u) => u.uid === f.deputy)) want.deputyUid = f.deputy; if (!Object.keys(want).length) return;
+    sync(); d.done = true; d.had = Object.keys(want).some((k) => S.values[k] && S.values[k] !== want[k]); if (d.had && !d.force) return;
+    Object.assign(S.values, want); if (want.deputyUid) applyDeputy(); Object.keys(want).forEach((k) => { delete S.errors[k]; }); paint(); const el = root.querySelector('[data-input="' + Object.keys(want)[0] + '"]'); if (el) el.scrollIntoView({ block: 'center' });
+  };
   const firstInvalid = () => { const el = root.querySelector('[data-invalid="true"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); const inp = el.querySelector('input,select,textarea'); if (inp) inp.focus({ preventScroll: true }); } };
 
   const paintAttach = () => { const el = root.querySelector('#edoc-attach'); if (el) el.innerHTML = attachHtml(S); };
