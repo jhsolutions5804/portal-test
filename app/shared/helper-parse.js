@@ -1,8 +1,8 @@
 /* 포털 도우미(대기열 2-1-250) — 문장 해석기. 화면(DOM)·네트워크 없는 순수 함수만 둔다. AI 없이 정해진 규칙으로만 읽는다(대표님 2026-12-24).
  * 문장을 세 조각(대상·할 일·날짜/시간)으로 나눠 읽는다. 순서는 상관없다. 도우미는 저장하지 않는다 — 결과는 "열 화면의 주소"까지다.
  * 주소 값은 화면이 leavePrefill·schedulePrefill 로 다시 검사한다(잘못된 값은 버리고 빈칸). 창은 helper-bot.js. */
-import { buildHash } from '../core/router.js?v=20261228b';
-import { isWeekend } from './holidays.js?v=20261228b';
+import { buildHash } from '../core/router.js?v=20261228c';
+import { isWeekend } from './holidays.js?v=20261228c';
 
 /* ── 날짜 도구 ── */
 const pad = (n) => String(n).padStart(2, '0');
@@ -244,7 +244,7 @@ export function parseCommand(text, ctx) {
   const wantSched = sched || (!word && (/회의|교육|반입/.test(src) || (cue && pos !== -1)));
   const time = readTime(src); const dates = readDates(time.rest, c.today);
   let found = null; const look = () => { if (!found) found = findProjects(dates.rest, c.projects); return found; };
-  const unsupported = (intent) => none('unsupported', intent, '도우미는 새로 등록·신청하는 화면만 열어 드립니다. 조회·수정·취소는 해당 화면에서 해 주세요.');
+  const unsupported = (intent) => none('unsupported', intent, '「빠른 작성」은 새로 등록·신청하는 화면만 열어 드립니다. 조회·수정·취소는 해당 화면에서 해 주세요.');
   if (word) {
     const both = sched && c.can.leave && c.can.schedule; if (both && !c.projects) return none('needProjects', 'schedule', '');
     if (hard !== -1 || soft > pos) return unsupported('leave');

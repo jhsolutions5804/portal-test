@@ -1,7 +1,7 @@
 /* 포털 도우미(대기열 2-1-250) — 「급여명세서 열어줘」처럼 메뉴를 여는 말과, 「p4 ph2 공사일보」처럼 프로젝트 화면을 여는 말을 읽는다. 순수 함수만.
  * 열 수 있는 메뉴 목록은 화면 왼쪽 메뉴를 만드는 함수에서 그대로 받는다(modules/index.js helperMenus) — 메뉴에 안 보이는 화면은 여기서도 열리지 않는다. */
-import { findProjects, readDates, readTime, josa } from './helper-parse.js?v=20261228b';
-import { pastOf } from './helper-docs.js?v=20261228b';
+import { findProjects, readDates, readTime, josa } from './helper-parse.js?v=20261228c';
+import { pastOf } from './helper-docs.js?v=20261228c';
 
 export const VIEW = /열어|열기|보여|볼래|보고\s*싶|보기|조회|확인|이동|들어가|가\s*줘|가자|어디|화면|메뉴|띄워/;
 const VERBS = /열어\s*(?:줘요?|주세요|봐)?|열기|보여\s*(?:줘요?|주세요)?|볼래요?|보고\s*싶어요?|보기|조회(?:\s*해\s*(?:줘요?|주세요))?|확인(?:\s*해\s*(?:줘요?|주세요)|\s*할래)?|이동(?:\s*해\s*(?:줘요?|주세요))?|들어가\s*(?:줘|자)?|가\s*줘|가자|어디(?:에|서)?(?:\s*(?:있어요?|있나요|봐요?|보나요|봅니까|인가요))?|띄워\s*(?:줘|주세요)?|화면|메뉴|좀|해\s*줘요?|해\s*주세요|부탁(?:해요?|드려요|드립니다)|알려\s*(?:줘요?|주세요)/g;

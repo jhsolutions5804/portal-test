@@ -1,12 +1,12 @@
 /* 포털 도우미 창(대기열 2-1-250) — 한 줄로 말하면 해당 화면을 열고 값을 미리 채워 준다. 저장·신청·등록은 하지 않는다(사람이 화면에서 누른다).
  * 문장 해석은 helper-route.js(휴가·일정 = helper-parse, 다른 문서 = helper-docs, 메뉴 = helper-menu. AI 없음, 정해진 규칙). 이 파일은 창·단축키·이동만 맡고 서버에 아무것도 보내지 않는다. 못 알아들은 문장은 이 기기에만 최근 20개를 남긴다.
  * 권한(can)과 프로젝트 목록(loadProjects)은 modules/index.js 의 helperDeps 가 넘겨준다 — 메뉴와 같은 판정이다. */
-import { esc } from '../core/ui.js?v=20261228b';
-import { leaveHash } from './helper-parse.js?v=20261228b';
-import { loadHolidays, holidayMap } from './holidays.js?v=20261228b';
-import { helperParse } from './helper-route.js?v=20261228b';
+import { esc } from '../core/ui.js?v=20261228c';
+import { leaveHash } from './helper-parse.js?v=20261228c';
+import { loadHolidays, holidayMap } from './holidays.js?v=20261228c';
+import { helperParse } from './helper-route.js?v=20261228c';
 
-export const HELPER_NAME = '도우미';   // 버튼·창 이름(대표님 확인 전 — 바꿀 때는 여기만)
+export const HELPER_NAME = '빠른 작성';   // 버튼·창 이름(대표님 2026-12-28 확정. 옆의 「문의·건의」와 헷갈려 「도우미」에서 바꿈)
 /** 지금은 테섭에서만 켠다. 본섭은 대표님 승인 뒤 이 줄을 고쳐 연다 */
 export const helperEnabledFor = (pathname) => /^\/portal-test(\/|$)/.test(String(pathname || ''));
 export const UNKNOWN_MAX = 20;
@@ -29,9 +29,9 @@ export function installHelper(me, deps) {
   const can = (deps && deps.can) || {}; const none = async () => []; const LOAD = { projects: (deps && deps.loadProjects) || none, docProjects: (deps && deps.loadDocProjects) || none, people: (deps && deps.loadPeople) || none }; const NAMES = { projects: '프로젝트 목록', docProjects: '프로젝트 목록', people: '직원 목록' };
   const old = document.getElementById('jh-hb'); if (old) old.remove();
   const host = document.createElement('div'); host.id = 'jh-hb'; host.className = 'jh-hb'; host.setAttribute('data-open', 'false');
-  host.innerHTML = '<button type="button" class="jh-hb__btn" data-hb-toggle aria-expanded="false" aria-controls="jh-hb-panel" title="한 줄로 말하면 화면을 열어 드립니다 (단축키 /)"><span aria-hidden="true">🙋</span><span class="jh-hb__lbl">' + esc(HELPER_NAME) + '</span></button>'
+  host.innerHTML = '<button type="button" class="jh-hb__btn" data-hb-toggle aria-expanded="false" aria-controls="jh-hb-panel" title="한 줄로 말하면 화면을 열어 드립니다 (단축키 /)"><span aria-hidden="true">✏️</span><span class="jh-hb__lbl">' + esc(HELPER_NAME) + '</span></button>'
     + '<section class="jh-hb__panel" id="jh-hb-panel" role="dialog" aria-label="' + esc(HELPER_NAME) + '" hidden><div class="jh-hb__head"><strong>' + esc(HELPER_NAME) + '</strong><button type="button" class="jh-btn" data-variant="ghost" data-hb-close aria-label="닫기">✕</button></div><div class="jh-hb__log" role="log" aria-live="polite" tabindex="0" aria-label="대화"></div>'
-    + '<div class="jh-hb__chips">' + chipsFor(can).map((c) => optHtml({ label: c })).join('') + '</div><form class="jh-hb__bar"><input class="jh-input" type="text" data-hb-input maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="도우미에게 할 말" placeholder="예: 1/7 연차 등록해줘"><button type="submit" class="jh-btn" data-variant="primary">보내기</button></form>'
+    + '<div class="jh-hb__chips">' + chipsFor(can).map((c) => optHtml({ label: c })).join('') + '</div><form class="jh-hb__bar"><input class="jh-input" type="text" data-hb-input maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="작성할 내용" placeholder="예: 1/7 연차 등록해줘"><button type="submit" class="jh-btn" data-variant="primary">보내기</button></form>'
     + '<div class="jh-hb__mini"><button type="button" class="jh-btn" data-variant="secondary" data-hb-expand>이어서 쓰기</button><button type="button" class="jh-btn" data-variant="ghost" data-hb-close>닫기</button></div></section>';
   document.body.appendChild(host);
   const q = (s) => host.querySelector(s); const btn = q('.jh-hb__btn'), panel = q('.jh-hb__panel'), log = q('.jh-hb__log'), input = q('[data-hb-input]'), form = q('form');
@@ -83,7 +83,7 @@ export function installHelper(me, deps) {
     if (t.hasAttribute('data-hb-close')) { close(true); return; } if (t.hasAttribute('data-hb-expand')) { open(); return; }
     if (t.hasAttribute('data-hb-go')) { say({ who: 'bot', text: '「' + t.textContent + '」 화면을 열겠습니다.' }); go(t.getAttribute('data-hb-go')); return; }
     if (t.hasAttribute('data-hb-fill')) { let v = null; try { v = JSON.parse(t.getAttribute('data-hb-fill')); } catch (e) { v = null; } if (v) fill(v, '채웠습니다.', [], t.textContent === '바꾸기'); return; }
-    if (t.hasAttribute('data-hb-report')) { close(false); document.dispatchEvent(new CustomEvent('jh:feedback-draft', { detail: { text: '[도우미가 못 알아들음] ' + t.getAttribute('data-hb-report') } })); return; }
+    if (t.hasAttribute('data-hb-report')) { close(false); document.dispatchEvent(new CustomEvent('jh:feedback-draft', { detail: { text: '[' + HELPER_NAME + '에서 못 알아들음] ' + t.getAttribute('data-hb-report') } })); return; }
     ask(t.getAttribute('data-hb-say'));
   });
   const typing = (el) => el instanceof Element && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));

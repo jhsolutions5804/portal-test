@@ -1,9 +1,9 @@
-import { menuTrial } from './menu-trial.js?v=20261228b';
-import { esc } from './ui.js?v=20261228b';
-import { openSettings } from './settings.js?v=20261228b';
-import { openProfile } from './profile.js?v=20261228b';
-import { phoneTabs } from './nav.js?v=20261228b';
-import { IS_TEST } from './config.js?v=20261228b';
+import { menuTrial } from './menu-trial.js?v=20261228c';
+import { esc } from './ui.js?v=20261228c';
+import { openSettings } from './settings.js?v=20261228c';
+import { openProfile } from './profile.js?v=20261228c';
+import { phoneTabs } from './nav.js?v=20261228c';
+import { IS_TEST } from './config.js?v=20261228c';
 
 export function renderLogin(root, { onSubmit, onMicrosoft, message }) {
   root.innerHTML =

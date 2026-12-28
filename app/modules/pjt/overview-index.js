@@ -1,20 +1,20 @@
 /* PJT 전체 홈(주소 #/pjt/home)과 종료 PJT(#/pjt/ended) — 새 화면. 규칙은 overview.js, 표시는 overview-view.js.
  * 프로젝트를 만들거나 종료·재개·삭제하면 메뉴의 프로젝트 칩도 바뀌어야 하므로 'jh:pjt-changed' 알림을 보낸다(legacy/frame.js 가 받아 칩을 다시 읽는다). */
-import { db, collection, doc, getDocs, setDoc, addDoc, deleteDoc, deleteField, getDoc, serverTimestamp } from '../../core/firebase.js?v=20261228b';
-import { esc, toast } from '../../core/ui.js?v=20261228b';
-import { confirmDialog } from '../../core/dialog.js?v=20261228b';
-import { canAccessProject } from '../../shared/pjt-access.js?v=20261228b';
-import { loadHolidays, holidayName } from '../../shared/holidays.js?v=20261228b';
-import { pathsFor } from './adapter.js?v=20261228b';
-import { appToday } from './attendance.js?v=20261228b';
-import { visibleProjects } from './projects.js?v=20261228b';
-import { dowOf } from './schedule.js?v=20261228b';
-import { overviewHtml, schedInner, detailInner, endedHtml } from './overview-view.js?v=20261228b';
-import { deskCalInner, projectsInner } from './overview-desk-view.js?v=20261228b';
-import { moveCal } from '../../shared/desk-cal.js?v=20261228b';
-import { loadProgress } from './progress-stat.js?v=20261228b';
-import { monthWork } from './home.js?v=20261228b';
-import { newProjectData, deleteConfirmed, endedSorted, schedHash } from './overview.js?v=20261228b';
+import { db, collection, doc, getDocs, setDoc, addDoc, deleteDoc, deleteField, getDoc, serverTimestamp } from '../../core/firebase.js?v=20261228c';
+import { esc, toast } from '../../core/ui.js?v=20261228c';
+import { confirmDialog } from '../../core/dialog.js?v=20261228c';
+import { canAccessProject } from '../../shared/pjt-access.js?v=20261228c';
+import { loadHolidays, holidayName } from '../../shared/holidays.js?v=20261228c';
+import { pathsFor } from './adapter.js?v=20261228c';
+import { appToday } from './attendance.js?v=20261228c';
+import { visibleProjects } from './projects.js?v=20261228c';
+import { dowOf } from './schedule.js?v=20261228c';
+import { overviewHtml, schedInner, detailInner, endedHtml } from './overview-view.js?v=20261228c';
+import { deskCalInner, projectsInner } from './overview-desk-view.js?v=20261228c';
+import { moveCal } from '../../shared/desk-cal.js?v=20261228c';
+import { loadProgress } from './progress-stat.js?v=20261228c';
+import { monthWork } from './home.js?v=20261228c';
+import { newProjectData, deleteConfirmed, endedSorted, schedHash } from './overview.js?v=20261228c';
 const ts = (d) => (d.createdAt && d.createdAt.seconds) || 0;
 /** 프로젝트가 바뀌었음을 메뉴(legacy/frame.js)에 알리고, 메뉴가 칩을 다시 읽을 때까지 기다린다 */
 export async function notifyPjtChanged() { const waits = []; try { window.dispatchEvent(new CustomEvent('jh:pjt-changed', { detail: { waits } })); await Promise.all(waits); } catch (e) { /* 알림 실패는 화면 동작을 막지 않는다 */ } }
