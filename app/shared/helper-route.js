@@ -1,8 +1,8 @@
 /* 포털 도우미(대기열 2-1-250) — 문장 하나를 알맞은 해석기로 보낸다(순수 함수). 순서: 사유·대리인 떼기 → 결재 문서 → 프로젝트 화면 → 메뉴 열기 → 휴가·일정(helper-parse) → 메뉴 이름만 말한 경우.
  * 목록이 필요하면 { status:'need', need:'projects'|'docProjects'|'people' } 를 돌려주고, 창(helper-bot.js)이 읽어서 다시 부른다. */
-import { parseCommand, tidy, LEAVE_WORDS, POS, lastAt } from './helper-parse.js?v=20261228c';
-import { takeReason, takeDeputy, hasDeputy, personLabel, docWordOf, parseDoc } from './helper-docs.js?v=20261228c';
-import { parseMenu, parseProjectView, VIEW } from './helper-menu.js?v=20261228c';
+import { parseCommand, tidy, LEAVE_WORDS, POS, lastAt } from './helper-parse.js?v=20261228d';
+import { takeReason, takeDeputy, hasDeputy, personLabel, docWordOf, parseDoc } from './helper-docs.js?v=20261228d';
+import { parseMenu, parseProjectView, VIEW } from './helper-menu.js?v=20261228d';
 
 const plain = (status, intent, say, more) => Object.assign({ status, intent, say, notes: [], options: [] }, more);
 const HOME = '#/edoc/home';

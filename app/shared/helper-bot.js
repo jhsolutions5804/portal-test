@@ -1,14 +1,12 @@
 /* 포털 도우미 창(대기열 2-1-250) — 한 줄로 말하면 해당 화면을 열고 값을 미리 채워 준다. 저장·신청·등록은 하지 않는다(사람이 화면에서 누른다).
  * 문장 해석은 helper-route.js(휴가·일정 = helper-parse, 다른 문서 = helper-docs, 메뉴 = helper-menu. AI 없음, 정해진 규칙). 이 파일은 창·단축키·이동만 맡고 서버에 아무것도 보내지 않는다. 못 알아들은 문장은 이 기기에만 최근 20개를 남긴다.
  * 권한(can)과 프로젝트 목록(loadProjects)은 modules/index.js 의 helperDeps 가 넘겨준다 — 메뉴와 같은 판정이다. */
-import { esc } from '../core/ui.js?v=20261228c';
-import { leaveHash } from './helper-parse.js?v=20261228c';
-import { loadHolidays, holidayMap } from './holidays.js?v=20261228c';
-import { helperParse } from './helper-route.js?v=20261228c';
+import { esc } from '../core/ui.js?v=20261228d';
+import { leaveHash } from './helper-parse.js?v=20261228d';
+import { loadHolidays, holidayMap } from './holidays.js?v=20261228d';
+import { helperParse } from './helper-route.js?v=20261228d';
 
 export const HELPER_NAME = '빠른 작성';   // 버튼·창 이름(대표님 2026-12-28 확정. 옆의 「문의·건의」와 헷갈려 「도우미」에서 바꿈)
-/** 지금은 테섭에서만 켠다. 본섭은 대표님 승인 뒤 이 줄을 고쳐 연다 */
-export const helperEnabledFor = (pathname) => /^\/portal-test(\/|$)/.test(String(pathname || ''));
 export const UNKNOWN_MAX = 20;
 export const unknownKey = (uid) => 'jh_helper_unknown_v1_' + (uid || 'anon');
 /** 못 알아들은 문장 목록: 최근 것이 앞, 같은 문장은 하나로, 최대 20개 */
@@ -25,7 +23,7 @@ const within = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))
 
 /** 로그인한 사용자에게 도우미 버튼과 창을 붙인다. 돌려주는 함수로 정리한다(로그아웃 때). deps = { can: { leave, schedule, pjt, myteam, admin }, menus, menusAll, loadProjects(), loadDocProjects(), loadPeople() } */
 export function installHelper(me, deps) {
-  if (!helperEnabledFor(location.pathname) || !me || !me.uid) return () => {};
+  if (!me || !me.uid) return () => {};
   const can = (deps && deps.can) || {}; const none = async () => []; const LOAD = { projects: (deps && deps.loadProjects) || none, docProjects: (deps && deps.loadDocProjects) || none, people: (deps && deps.loadPeople) || none }; const NAMES = { projects: '프로젝트 목록', docProjects: '프로젝트 목록', people: '직원 목록' };
   const old = document.getElementById('jh-hb'); if (old) old.remove();
   const host = document.createElement('div'); host.id = 'jh-hb'; host.className = 'jh-hb'; host.setAttribute('data-open', 'false');

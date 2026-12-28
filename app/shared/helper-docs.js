@@ -1,7 +1,7 @@
 /* 포털 도우미(대기열 2-1-250) — 휴가·일정 말고 다른 결재 문서(업무일지·지출결의·구매품의·근태 수정·재직증명서·운행일지·휴직/퇴직)와, 문장 속 「사유」·「업무 대리인」을 읽는다.
  * 화면(DOM)·네트워크 없는 순수 함수만 둔다. 여기서도 저장하지 않는다 — 작성 화면의 주소까지만 만들고, 화면이 docPrefill 로 다시 검사한다. */
-import { buildHash } from '../core/router.js?v=20261228c';
-import { readDates, readTime, findProjects, LEAVE_WORDS, blank, josa, isRealDate, cleanText } from './helper-parse.js?v=20261228c';
+import { buildHash } from '../core/router.js?v=20261228d';
+import { readDates, readTime, findProjects, LEAVE_WORDS, blank, josa, isRealDate, cleanText } from './helper-parse.js?v=20261228d';
 
 const DOWS = '일월화수목금토';
 const md = (k) => Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8)) + '일(' + DOWS[new Date(k + 'T00:00:00Z').getUTCDay()] + ')';

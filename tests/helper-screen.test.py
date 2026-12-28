@@ -36,10 +36,10 @@ SC = '() => { const f = [...document.querySelectorAll(".jh-pjt__sform")].find((e
 def run():
     with _ns['sync_playwright']() as p:
         b = p.chromium.launch(); errs = []
-        def fresh(uid, hash_='#/home', w=1536, h=864):
+        def fresh(uid, hash_='#/home', w=1536, h=864, url=URL):
             cx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if SHOTS else 1, has_touch=w < 700, timezone_id='Asia/Seoul', locale='ko-KR'); pg = cx.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.clock.install(time='2026-12-24T01:00:00Z'); pg.route('**/core/firebase.js*', lambda r: r.fulfill(status=200, content_type='text/javascript', body=fake(uid)))
-            pg.goto(URL + hash_); pg.wait_for_selector('#jh-hb', state='attached', timeout=15000); return pg
+            pg.goto(url + hash_); pg.wait_for_selector('#jh-hb', state='attached', timeout=15000); return pg
         def shot(pg, n):
             if SHOTS: pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(SHOTS, n + '.png'))
         H_ = lambda pg: urllib.parse.unquote(pg.evaluate('location.hash')); LAST = lambda pg: pg.locator('.jh-hb__msg[data-who=bot]').last.inner_text(); saved = lambda pg: [x for x in pg.evaluate('window.__saved || []')]
@@ -102,6 +102,8 @@ def run():
         # ── 메뉴·프로젝트 화면
         say(pg, '조직도 열어줘'); pg.wait_for_function('() => location.hash.startsWith("#/company/org")'); ok(True, '★ 「조직도 열어줘」'); h0 = H_(pg); say(pg, '급여명세서 열어줘'); ok(LAST(pg).startswith('권한이 없습니다') and H_(pg) == h0, '★ 직원은 급여명세서 메뉴가 열리지 않는다', LAST(pg)); say(pg, '내 연차 며칠 남았어?'); pg.wait_for_function('() => location.hash === "#/edoc/home"'); ok('내 연차' in LAST(pg), '남은 연차는 전자결재 홈으로', LAST(pg)); pg.context.close()
         pg = fresh('boss'); say(pg, '급여명세서 열어줘'); pg.wait_for_function('() => location.hash.startsWith("#/hr/payslips")'); ok(True, '관리자는 열린다'); say(pg, 'ph2 어제 공사일보'); pg.wait_for_function('() => location.hash.includes("/p4ph2/") && location.hash.includes("2026-12-23")'); ok('report' in H_(pg), '★ 「ph2 어제 공사일보」 → 그날 일보', H_(pg)); shot(pg, 'pc-report'); say(pg, 'ph2 출역'); pg.wait_for_function('() => location.hash.startsWith("#/pjt/p4ph2/attend")'); ok(True, '「ph2 출역」'); pg.context.close()
+        # ── 본섭 주소 모양(/app/…): 테섭 표시 없이 같은 창이 뜨고 채워진다
+        pg = fresh('plain', url=URL.replace('/portal-test/', '/')); say(pg, '1/7 연차 사유는 병원 진료 대리인은 가나다'); v = leave(pg); W(pg, 'reason', '병원 진료'); ok(v['startDate'] == '2027-01-07' and '테섭' not in pg.locator('.jh-sidebar').inner_text() and saved(pg) == [], '★ 본섭 주소에서도 같은 창이 뜨고 값이 채워진다', v); pg.context.close()
         # ── 폰
         for w, h in [(390, 780), (280, 653)]:
             pg = fresh('staff', '#/home', w, h); g = pg.evaluate('() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const a = r(".jh-fb__btn"), h = r(".jh-hb__btn"); return [h.left, h.right, a.left, Math.abs(h.bottom - a.bottom)]; }'); ok(g[0] >= 0 and g[1] <= g[2] and g[3] < 3, '폰 ' + str(w) + ': 두 버튼이 겹치지 않고 나란하다', g); shot(pg, 'phone-button-' + str(w))

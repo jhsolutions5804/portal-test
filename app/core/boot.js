@@ -1,18 +1,18 @@
-import { watchMe, login, logout, authErrorMessage } from './auth.js?v=20261228c';
-import { register, visibleFor, get } from './registry.js?v=20261228c';
-import { settle, parseHash, onChange } from './router.js?v=20261228c';
-import { renderLogin, renderDenied, renderShell } from './shell.js?v=20261228c';
-import { hasMicrosoftCallback, finishMicrosoftLogin, startMicrosoftLogin, msErrorMessage } from './ms-auth.js?v=20261228c';
-import { initTheme } from './theme.js?v=20261228c';
-import { checkForUpdate } from './update.js?v=20261228c';
-import { MODULES, installShellDocks } from '../modules/index.js?v=20261228c'; import { helperDeps } from '../modules/index.js?v=20261228c';
-import { mountPlatformHome } from './home.js?v=20261228c';
-import { startIdle, stopIdle, OUT_FLAG, IDLE_LIMIT_MS, durationText } from './idle.js?v=20261228c';
-import { ensureTime24 } from '../shared/time24.js?v=20261228c';
-import { installRecent, describeNow } from './recent.js?v=20261228c'; import { installFeedback } from '../shared/feedback.js?v=20261228c'; import { installHelper } from '../shared/helper-bot.js?v=20261228c';
-import { workTabs, resumeHash } from './worktabs.js?v=20261228c';
-import { legacyProjectHash } from '../shared/pjt-key.js?v=20261228c';
-import { renderEntry } from '../shared/entry-form.js?v=20261228c';
+import { watchMe, login, logout, authErrorMessage } from './auth.js?v=20261228d';
+import { register, visibleFor, get } from './registry.js?v=20261228d';
+import { settle, parseHash, onChange } from './router.js?v=20261228d';
+import { renderLogin, renderDenied, renderShell } from './shell.js?v=20261228d';
+import { hasMicrosoftCallback, finishMicrosoftLogin, startMicrosoftLogin, msErrorMessage } from './ms-auth.js?v=20261228d';
+import { initTheme } from './theme.js?v=20261228d';
+import { checkForUpdate } from './update.js?v=20261228d';
+import { MODULES, installShellDocks } from '../modules/index.js?v=20261228d'; import { helperDeps } from '../modules/index.js?v=20261228d';
+import { mountPlatformHome } from './home.js?v=20261228d';
+import { startIdle, stopIdle, OUT_FLAG, IDLE_LIMIT_MS, durationText } from './idle.js?v=20261228d';
+import { ensureTime24 } from '../shared/time24.js?v=20261228d';
+import { installRecent, describeNow } from './recent.js?v=20261228d'; import { installFeedback } from '../shared/feedback.js?v=20261228d'; import { installHelper } from '../shared/helper-bot.js?v=20261228d';
+import { workTabs, resumeHash } from './worktabs.js?v=20261228d';
+import { legacyProjectHash } from '../shared/pjt-key.js?v=20261228d';
+import { renderEntry } from '../shared/entry-form.js?v=20261228d';
 
 initTheme();   // 이 기기에 저장된 화면 모드(자동·라이트·다크) 적용
 MODULES.forEach((m) => register(Object.assign({}, m.manifest, { mount: m.mount })));

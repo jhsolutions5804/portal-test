@@ -1,5 +1,5 @@
-import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261228c';
-import { esc } from '../../core/ui.js?v=20261228c';
+import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261228d';
+import { esc } from '../../core/ui.js?v=20261228d';
 
 // Render the same authorized figures, excluding the snapshot history and controls.
 export function reportDocument(state) {
