@@ -1,35 +1,35 @@
-import { fetchAll, fetchOne } from './data.js?v=20261228d';
-import { listHtml, detailHtml, boxTabs, boxTabOf, boxRows } from './views.js?v=20261228d';
-import { tabCounts, tabsOf, edocPrintTitle } from './logic.js?v=20261228d';
-import { askAction } from './doc-actions.js?v=20261228d';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261228d';
-import { buildHash, navigate } from '../../core/router.js?v=20261228d';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261228d';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261228d';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261228d';
-import { toast } from '../../core/ui.js?v=20261228d';
-import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261228d';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261228d';
-import { act, partAct } from './api.js?v=20261228d';
-import * as C from './compose.js?v=20261228d';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261228d';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261228d';
-import { homeHtml, kpisHtml, listInner, calInner, docInner, homeLists, firstList, rowsOf, nextTodo, keyOf, dayDialogHtml, dayDialogTitle, todoHtml, homeTarget } from './home-view.js?v=20261228d';
-import { dayIndex } from './home-cal.js?v=20261228d';
-import { kstKey } from './home-daily.js?v=20261228d';
-import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261228d';
-import { leavePrefill } from '../../shared/helper-parse.js?v=20261228d'; import { docPrefill } from '../../shared/helper-docs.js?v=20261228d';
-import { moveCal } from '../../shared/desk-cal.js?v=20261228d';
-import { twoWeeks } from '../../shared/cal-days.js?v=20261228d';
-import { todoCounts } from './home-stats.js?v=20261228d';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261228d';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261228d';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261228d';
-import * as AT from './attach-logic.js?v=20261228d';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261228d';
-import * as SL from './settings-logic.js?v=20261228d';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261228d';
-import { printWithTitle } from '../../shared/print-title.js?v=20261228d';
+import { fetchAll, fetchOne } from './data.js?v=20261228e';
+import { listHtml, detailHtml, boxTabs, boxTabOf, boxRows } from './views.js?v=20261228e';
+import { tabCounts, tabsOf, edocPrintTitle } from './logic.js?v=20261228e';
+import { askAction } from './doc-actions.js?v=20261228e';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261228e';
+import { buildHash, navigate } from '../../core/router.js?v=20261228e';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261228e';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261228e';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261228e';
+import { toast } from '../../core/ui.js?v=20261228e';
+import { confirmDialog, infoDialog } from '../../core/dialog.js?v=20261228e';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261228e';
+import { act, partAct } from './api.js?v=20261228e';
+import * as C from './compose.js?v=20261228e';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261228e';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261228e';
+import { homeHtml, kpisHtml, listInner, calInner, docInner, homeLists, firstList, rowsOf, nextTodo, keyOf, dayDialogHtml, dayDialogTitle, todoHtml, homeTarget } from './home-view.js?v=20261228e';
+import { dayIndex } from './home-cal.js?v=20261228e';
+import { kstKey } from './home-daily.js?v=20261228e';
+import { isOffDay, holidayMap } from '../../shared/holidays.js?v=20261228e';
+import { leavePrefill } from '../../shared/helper-parse.js?v=20261228e'; import { docPrefill } from '../../shared/helper-docs.js?v=20261228e';
+import { moveCal } from '../../shared/desk-cal.js?v=20261228e';
+import { twoWeeks } from '../../shared/cal-days.js?v=20261228e';
+import { todoCounts } from './home-stats.js?v=20261228e';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261228e';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261228e';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261228e';
+import * as AT from './attach-logic.js?v=20261228e';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261228e';
+import * as SL from './settings-logic.js?v=20261228e';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261228e';
+import { printWithTitle } from '../../shared/print-title.js?v=20261228e';
 
 
 export const manifest = {
@@ -542,7 +542,7 @@ async function mountHome(root, route, ctx) {
     if (JSON.stringify(d) !== JSON.stringify(st.cur)) { st.cur = d; st.gone = !d; paintDoc(); } if (v !== version) { seen = version; index(); paintKpis(); paintCal(); paintList(); }
   };
   const first = () => { const r = rowsOf(st); return r.some((d) => keyOf(d) === st.sel) ? st.sel : r[0] ? keyOf(r[0]) : ''; };
-  const showList = (k) => { if (st.list !== 'day') st.back = st.list; st.list = k; st.kind = ''; st.more = false; paintKpis(); paintCal(); paintList(true); if (st.desktop) choose(first()); };
+  const showList = (k) => { if (st.list !== 'day') st.back = st.list; st.list = k; st.kind = ''; st.search = ''; st.more = false; paintKpis(); paintCal(); paintList(true); if (st.desktop) choose(first()); };
   const load = async () => {
     const [docs, d] = await Promise.all([ensureDocs(me, false), withPolicy(me), loadHolidays()]); if (!root.isConnected) return false; st.docs = docs; dir = d; seen = version; index(); return true;
   };
@@ -575,6 +575,21 @@ async function mountHome(root, route, ctx) {
     if (a.decided && next) await choose(keyOf(next)); else if (a.gone || (a.decided && st.list !== 'day')) await choose(first()); else await choose(rowsOf(st).some((d) => keyOf(d) === st.sel) || st.list === 'day' ? st.sel : first());
   };
   const eligible = () => bulkTargets(rowsOf(st), me);
+  root.__searchEvents?.abort();
+  const searchEvents = root.__searchEvents = new AbortController();
+  const findDocs = text => {
+    if (busy) return;
+    st.search = text.trim();
+    st.bulk.clear();
+    paintList(true);
+    choose(first());
+    $('list').querySelector('[data-eh-find] input')?.focus({preventScroll:true});
+  };
+  root.addEventListener('submit', function find(ev) {
+    if (!ev.target.matches('[data-eh-find]')) return;
+    ev.preventDefault();
+    findDocs(ev.target.querySelector('input').value);
+  }, {signal: searchEvents.signal});
   const runBulkAll = async () => {   // 업무일지 일괄 결재(2-5-104): 체크 → 확인 창 → 건별 승인을 순서대로
     const items = eligible().filter((d) => st.bulk.has(keyOf(d))); if (!items.length) return;
     const r = await confirmDialog({ title: '일괄 승인', body: bulkConfirmBody(items), confirmLabel: items.length + '건 승인' }); if (!r.ok) return;
@@ -594,6 +609,7 @@ async function mountHome(root, route, ctx) {
   const openPage = (key, tab) => navigate('#/edoc/doc/' + key + (tab ? '?tab=' + tab : ''), { state: { jh: 'fromList' } });   // 폰: 문서는 한 화면을 다 쓴다
   root.onclick = async (ev) => {
     const T = ev.target; if (!(T instanceof Element)) return; const has = (a) => { const e = T.closest('[' + a + ']'); return e ? e.getAttribute(a) || true : null; }; let v; const refocus = (sel) => { const e = st.desktop && root.querySelector(sel); if (e) e.focus({ preventScroll: true }); };   // 다시 그려도 키보드 자리를 잃지 않게
+    if (has('data-eh-clear')) { findDocs(''); return; }
     if (has('data-bulk-run')) { runBulkAll().catch((e) => { busy = false; toast((e && e.message) || '일괄 승인을 마치지 못했습니다.'); }); return; }
     if ((v = has('data-file'))) { openFile(v).catch((e) => toast((e && e.message) || '파일을 열지 못했습니다.')); return; }
     if ((v = has('data-do'))) { if (st.cur) { const next = nextTodo(st, st.cur); await doAction(root, st.cur, v, (a) => after(a, next)); } return; }

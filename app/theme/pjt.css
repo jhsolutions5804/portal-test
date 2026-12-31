@@ -893,3 +893,4 @@ button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transpa
   .jh-pa > .jh-pjt__main { grid-column: 1; grid-row: 2; }
   .jh-pa > .jh-pjt__side { grid-column: 1; grid-row: 3; }
 } }
+.pp-home .ph-box header [data-report-month] { width:auto; max-width:52%; font-size:.82rem; padding:.35rem; }

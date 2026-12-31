@@ -1,7 +1,7 @@
-import { esc } from '../../core/ui.js?v=20261228d';
-import { itemsForKey, TAG_COLOR, dowOf } from './schedule.js?v=20261228d';
-import { DOW, deskCal } from '../../shared/desk-cal.js?v=20261228d';
-import { dday, infoRows, statusLabel, missingReports } from './home.js?v=20261228d';
+import { esc } from '../../core/ui.js?v=20261228e';
+import { itemsForKey, TAG_COLOR, dowOf } from './schedule.js?v=20261228e';
+import { DOW, deskCal } from '../../shared/desk-cal.js?v=20261228e';
+import { dday, infoRows, statusLabel, missingReports } from './home.js?v=20261228e';
 /* 프로젝트 홈(PC) — 영업기획 홈과 같은 구성(대표님 2026-12-24): 제목·보기 전환 → 요약 카드 4칸(누르면 목록) → 일정 달력 + 그날 목록 → 맨 아래 기본정보 한 줄.
  * 모양도 영업기획 홈·공용 달력의 스타일(plan.css .ph-home, calendar.css .jh-cal)을 그대로 쓴다. 폰은 home-view.js 의 세로 배치. 모든 프로젝트 같은 형식이고, 화면 안에서 프로젝트를 고르지 않는다. */
 const f1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toFixed(1);
@@ -45,9 +45,12 @@ function day(st) {
 const cur = (st, k) => (st.tri && k === st.date ? ' aria-current="true"' : '');   // 오른쪽 칸에 열려 있는 일보
 /** 공사일보 보기: 최근 일보 | 출역은 있는데 일보가 없는 날(이달) */
 function reports(st) {
-  const recent = st.reports.slice(0, 30); const miss = st.work ? missingReports(st.work.days, st.reportDates, st.today) : [];
-  const box = (title, count, note, rows, none) => '<section class="ph-box"><header><div><h3>' + title + ' <em>' + count + '</em></h3><small>' + note + '</small></div></header><div class="ph-list">' + (rows || '<p class="jh-empty">' + none + '</p>') + '</div></section>';
-  return '<div class="ph-queues">' + box('최근 공사일보', recent.length, '전체 ' + st.reports.length + '건 중 최근 순', recent.map((r) => '<button type="button" class="ph-entry" data-hm-open="' + r.date + '"' + cur(st, r.date) + '><span class="ph-date">' + md(r.date) + '</span><span class="ph-party"><b>' + esc(line(r.content) || '(내용 없음)') + '</b><small>' + esc(r.author) + '</small></span><span class="ph-money">' + (r.head ? r.head + '명' : '') + '</span><span class="ph-term">보기</span></button>').join(''), '작성된 공사일보가 없습니다.')
+  const months = [...new Set(st.reports.map(r => r.date.slice(0,7)))].sort().reverse();
+  const month = months.includes(st.reportMonth) ? st.reportMonth : '';
+  const recent = month ? st.reports.filter(r => r.date.startsWith(month+'-')) : st.reports.slice(0,30);
+  const picker = months.length ? '<select class="jh-select" data-report-month aria-label="공사일보 조회월"><option value="">최근 30건</option>' + months.map(m => '<option value="'+esc(m)+'"'+(month===m?' selected':'')+'>'+esc(m.replace('-','년 '))+'월</option>').join('')+'</select>' : ''; const miss = st.work ? missingReports(st.work.days, st.reportDates, st.today) : [];
+  const box = (title, count, note, rows, none, control = '') => '<section class="ph-box"><header><div><h3>' + title + ' <em>' + count + '</em></h3><small>' + note + '</small></div>' + control + '</header><div class="ph-list">' + (rows || '<p class="jh-empty">' + none + '</p>') + '</div></section>';
+  return '<div class="ph-queues">' + box(month ? '공사일보' : '최근 공사일보', recent.length, '전체 ' + st.reports.length + '건 · 최신순', recent.map((r) => '<button type="button" class="ph-entry" data-hm-open="' + r.date + '"' + cur(st, r.date) + '><span class="ph-date">' + md(r.date) + '</span><span class="ph-party"><b>' + esc(line(r.content) || '(내용 없음)') + '</b><small>' + esc(r.author) + '</small></span><span class="ph-money">' + (r.head ? r.head + '명' : '') + '</span><span class="ph-term">보기</span></button>').join(''), '작성된 공사일보가 없습니다.', picker)
     + box('작성할 일보', miss.length, Number(st.today.slice(5, 7)) + '월 · 출역은 있는데 일보가 없는 날', miss.map((d) => '<button type="button" class="ph-entry" data-hm-open="' + d.date + '"' + cur(st, d.date) + '><span class="ph-date">' + md(d.date) + '</span><span class="ph-party"><b>출역 ' + d.head + '명 · 공수 ' + f1(d.md) + '</b><small>' + dayText(d.date) + '</small></span><span></span><span class="ph-term" data-late="' + (d.date < st.today) + '">' + (d.date < st.today ? '작성 전' : '오늘') + '</span></button>').join(''), st.work ? '이달에 빠진 일보가 없습니다.' : st.work === undefined ? '불러오는 중...' : '출역 기록을 불러오지 못했습니다.') + '</div>';
 }
 /** 넓은 화면(본문 칸 1200px 이상)의 맨 오른쪽 칸: 고른 날짜의 공사일보, 「목록」을 누르면 이 칸만 목록으로 바뀐다(대표님 2026-12-24 "달력을 줄이고 일정은 왼쪽으로, 일보를 오른쪽 끝에") */

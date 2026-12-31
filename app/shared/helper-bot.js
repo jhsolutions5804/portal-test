@@ -1,10 +1,10 @@
 /* 포털 도우미 창(대기열 2-1-250) — 한 줄로 말하면 해당 화면을 열고 값을 미리 채워 준다. 저장·신청·등록은 하지 않는다(사람이 화면에서 누른다).
  * 문장 해석은 helper-route.js(휴가·일정 = helper-parse, 다른 문서 = helper-docs, 메뉴 = helper-menu. AI 없음, 정해진 규칙). 이 파일은 창·단축키·이동만 맡고 서버에 아무것도 보내지 않는다. 못 알아들은 문장은 이 기기에만 최근 20개를 남긴다.
  * 권한(can)과 프로젝트 목록(loadProjects)은 modules/index.js 의 helperDeps 가 넘겨준다 — 메뉴와 같은 판정이다. */
-import { esc } from '../core/ui.js?v=20261228d';
-import { leaveHash } from './helper-parse.js?v=20261228d';
-import { loadHolidays, holidayMap } from './holidays.js?v=20261228d';
-import { helperParse } from './helper-route.js?v=20261228d';
+import { esc } from '../core/ui.js?v=20261228e';
+import { leaveHash } from './helper-parse.js?v=20261228e';
+import { loadHolidays, holidayMap } from './holidays.js?v=20261228e';
+import { helperParse } from './helper-route.js?v=20261228e';
 
 export const HELPER_NAME = '빠른 작성';   // 버튼·창 이름(대표님 2026-12-28 확정. 옆의 「문의·건의」와 헷갈려 「도우미」에서 바꿈)
 export const UNKNOWN_MAX = 20;

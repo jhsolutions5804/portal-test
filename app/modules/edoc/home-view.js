@@ -1,13 +1,13 @@
 /* 전자결재 홈(대표님 2026-12-24 개편): 위 요약 카드 4장, 아래 [목록 | 달력 | 고른 문서] 나란히. 문서를 골라도 달력은 그대로 있고 오른쪽 칸만 바뀐다.
  * HTML 만 만든다 — 불러오기·이벤트는 index.js 의 mountHome, 날짜별 계산은 home-cal.js. 틀·카드·달력 모양은 영업기획·PJT 홈(.ph-home, plan.css)과 같다. */
-import { esc } from '../../core/ui.js?v=20261228d';
-import { tabsOf, kindLabel, isDriveLog, docDay } from './logic.js?v=20261228d';
-import { docRowHtml, todoRowHtml, bulkBarHtml, detailHtml } from './views.js?v=20261228d';
-import { isPostWait } from './home-stats.js?v=20261228d';
-import { dayLines, dayDocs, logsOn, leavesOn, writesLogs } from './home-cal.js?v=20261228d';
-import { dailyToday, dayOfWeek } from './home-daily.js?v=20261228d';
-import { deskCal, DOW } from '../../shared/desk-cal.js?v=20261228d';
-import { holidayName } from '../../shared/holidays.js?v=20261228d';
+import { esc } from '../../core/ui.js?v=20261228e';
+import { tabsOf, kindLabel, docTitle, isDriveLog, docDay } from './logic.js?v=20261228e';
+import { docRowHtml, todoRowHtml, bulkBarHtml, detailHtml } from './views.js?v=20261228e';
+import { isPostWait } from './home-stats.js?v=20261228e';
+import { dayLines, dayDocs, logsOn, leavesOn, writesLogs } from './home-cal.js?v=20261228e';
+import { dailyToday, dayOfWeek } from './home-daily.js?v=20261228e';
+import { deskCal, DOW } from '../../shared/desk-cal.js?v=20261228e';
+import { holidayName } from '../../shared/holidays.js?v=20261228e';
 
 export const keyOf = (d) => d.dtype + '/' + d.id;
 const LISTS = [['todo', '결재'], ['post', '게시'], ['cc', '참조'], ['mine', '내 문서']];
@@ -22,7 +22,12 @@ export function homeLists(docs, me) {
 /** 처음 보일 목록: 할 일이 있는 것부터 */
 export const firstList = (lists) => (lists.todo.length ? 'todo' : lists.post.length ? 'post' : 'mine');
 /** 지금 보이는 목록의 문서. 종류를 골랐으면 그 종류만 */
-export function rowsOf(st) { const all = st.list === 'day' ? dayDocs(st.ix, st.day) : st.lists[st.list] || []; return st.kind ? all.filter((d) => kindLabel(d) === st.kind) : all; }
+export function rowsOf(st) {
+  const all = st.list === 'day' ? dayDocs(st.ix, st.day) : st.lists[st.list] || [];
+  const query = st.desktop && st.search ? st.search.toLowerCase() : '';
+  return all.filter(d => (!st.kind || kindLabel(d) === st.kind) &&
+    (!query || [docTitle(d), d.authorName, d.pjtName, d.pjtCode].some(v => v && String(v).toLowerCase().includes(query))));
+}
 const kindsOf = (rows) => { const m = new Map(); rows.forEach((d) => m.set(kindLabel(d), (m.get(kindLabel(d)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
 const dayTitle = (k) => Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8)) + '일 (' + DOW[dayOfWeek(k)] + ')';
 
@@ -53,13 +58,15 @@ function dayNote(st) {   // 고른 날짜의 업무일지·연차 한 줄 요약
   return out ? '<div class="eh-note">' + out + '</div>' : '';
 }
 export function listInner(st) {
-  const day = st.list === 'day'; const base = day ? dayDocs(st.ix, st.day) : st.lists[st.list] || []; const rows = rowsOf(st); const kinds = kindsOf(base); const max = st.more ? Infinity : st.desktop ? LIST_MAX : 5;
+  const day = st.list === 'day'; const base = day ? dayDocs(st.ix, st.day) : st.lists[st.list] || []; const rows = rowsOf(st); const kinds = kindsOf(base); const max = st.more || (st.desktop && st.search) ? Infinity : st.desktop ? LIST_MAX : 5;
   const head = day ? '<div class="eh-dayhead"><h3>' + dayTitle(st.day) + (holidayName(st.day) ? ' <small>' + esc(holidayName(st.day)) + '</small>' : '') + ' <small>' + base.length + '건</small></h3><button type="button" class="jh-btn" data-variant="ghost" data-eh-list="' + st.back + '">✕ 닫기</button></div>' + dayNote(st)
     : '<div class="jh-edoc-tabs" role="tablist" aria-label="문서 목록">' + LISTS.map(([k, l]) => '<button type="button" role="tab" class="jh-tab' + (st.list === k ? ' is-active' : '') + '" aria-selected="' + (st.list === k) + '" data-eh-list="' + k + '">' + l + '<span class="jh-tab__count">' + st.lists[k].length + '</span></button>').join('') + '</div>';
   const chips = kinds.length > 1 && (day || st.list === 'todo') ? '<div class="eh-kinds" role="group" aria-label="문서 종류">' + [['', base.length, '전체']].concat(kinds.map((x) => [x[0], x[1], x[0]])).map(([k, n, l]) => '<button type="button" data-eh-kind="' + esc(k) + '" aria-pressed="' + ((st.kind || '') === k) + '">' + esc(l) + ' <b>' + n + '</b></button>').join('') + '</div>' : '';
   const shown = rows.slice(0, max); const rest = rows.length - shown.length;
   const more = rest <= 0 ? '' : MORE[st.list] && st.desktop ? '<a class="jh-link eh-more" href="' + MORE[st.list] + '">' + rest + '건 더 보기 ›</a>' : '<button type="button" class="jh-btn eh-more" data-variant="ghost" data-eh-more>' + rest + '건 더 보기</button>';
-  return head + chips + '<div class="jh-doclist" data-rows>' + (shown.length ? shown.map((d) => (tabsOf(d, st.me).todo ? todoRowHtml(d, st.me, st.sel, st.bulk) : docRowHtml(d, st.me, st.sel))).join('') : '<div class="jh-empty">' + EMPTY[st.list] + '</div>') + more + '</div>' + bulkBarHtml(rows, st.me, st.bulk);
+  const search = st.desktop ? '<form class="eh-find" data-eh-find><input class="jh-input" aria-label="현재 목록 검색" placeholder="제목 · 작성자 · 현장" value="'+esc(st.search||'')+'"><button class="jh-btn" type="submit">검색</button>' +
+    (st.search ? '<button type="button" class="jh-btn" data-eh-clear aria-label="검색 해제">×</button>' : '') + '</form>' : '';
+  return head + chips + search + '<div class="jh-doclist" data-rows>' + (shown.length ? shown.map((d) => (tabsOf(d, st.me).todo ? todoRowHtml(d, st.me, st.sel, st.bulk) : docRowHtml(d, st.me, st.sel))).join('') : '<div class="jh-empty">' + (st.desktop && st.search ? '검색 결과가 없습니다.' : EMPTY[st.list]) + '</div>') + more + '</div>' + bulkBarHtml(rows, st.me, st.bulk);
 }
 
 /* ── 가운데 달력 ── */
@@ -70,7 +77,7 @@ export const calInner = (st) => deskCal({ two: st.two, month: st.month, date: st
 export function docInner(st) {
   const rows = rowsOf(st); const i = rows.findIndex((d) => keyOf(d) === st.sel); const nav = (d, label, aria) => '<button type="button" class="jh-btn" data-variant="ghost" data-eh-step="' + d + '" aria-label="' + aria + '"' + (rows[i + d] ? '' : ' disabled') + '>' + label + '</button>';
   const bar = i >= 0 && rows.length > 1 ? '<div class="eh-step"><span>' + (st.list === 'day' ? dayTitle(st.day) : LISTS.find((x) => x[0] === st.list)[1]) + ' <b>' + (i + 1) + '</b> / ' + rows.length + '</span>' + nav(-1, '‹ 이전', '이전 문서') + nav(1, '다음 ›', '다음 문서') + '</div>' : '';
-  return bar + detailHtml({ me: st.me, doc: st.cur, loading: st.sel && !st.cur && !st.gone, empty: st.gone ? '문서를 찾을 수 없거나 열람 권한이 없습니다.' : EMPTY[st.list], next: !!nextTodo(st, st.cur) });
+  return bar + detailHtml({ me: st.me, doc: st.cur, loading: st.sel && !st.cur && !st.gone, empty: st.gone ? '문서를 찾을 수 없거나 열람 권한이 없습니다.' : st.desktop && st.search ? '검색 결과가 없습니다.' : EMPTY[st.list], next: !!nextTodo(st, st.cur) });
 }
 /** 지금 문서를 처리한 뒤 이어서 볼 결재 문서: 보이는 목록에서 아래쪽 먼저, 없으면 위쪽 */
 export function nextTodo(st, cur) {

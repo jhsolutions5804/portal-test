@@ -544,3 +544,4 @@ button.jh-kpi:hover { border-color: var(--c-primary); }
 .jh-check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); cursor: pointer; }
 .jh-check input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--c-primary); }
 .jh-admin__types { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-block: var(--sp-2); }
+.eh-find { display:flex; gap:var(--sp-1); padding:var(--sp-2); flex:none; } .eh-find .jh-input { min-width:0; flex:1; } .eh-find .jh-btn { padding:var(--sp-2); white-space:nowrap; }
