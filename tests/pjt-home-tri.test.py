@@ -20,7 +20,7 @@ def run():
         def go(pg, h): pg.evaluate('(h) => { location.hash = h; }', h); pg.wait_for_timeout(350)
         def shot(pg, n):
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, n + '.png'))
-        W = '.pp-side [data-rp-f=content]'; dot = lambda k: k.replace('-', '. '); day = lambda pg, k, ms=350: (pg.locator('[data-hm-day="' + k + '"]').click(), pg.wait_for_timeout(ms)); sel = lambda pg: pg.locator('.pp-home .jh-cal__day[aria-current=date]').get_attribute('data-hm-day'); rep = lambda pg: pg.locator('.pp-side .jh-panel__head h3').first.text_content(); sch = lambda pg: pg.locator('.pp-day:not(.pp-side)').text_content()
+        W = '.pp-side [data-rp-f=content]'; dot = lambda k: '. '.join(str(int(n)) for n in k.split('-')) + ' ('; day = lambda pg, k, ms=350: (pg.locator('[data-hm-day="' + k + '"]').click(), pg.wait_for_timeout(ms)); sel = lambda pg: pg.locator('.pp-home .jh-cal__day[aria-current=date]').get_attribute('data-hm-day'); rep = lambda pg: pg.locator('.pp-side .jh-panel__head h3').first.text_content(); sch = lambda pg: pg.locator('.pp-day:not(.pp-side)').text_content()
         both = lambda pg, k: sel(pg) == k and dot(k) in rep(pg) and (str(int(k[5:7])) + '월 ' + str(int(k[8:])) + '일') in sch(pg)
         for w, h in [(1836, 920), (2560, 1300), (1920, 1080), (1536, 730), (1366, 650), (1320, 760)]:
             pg = fresh(HOME, w, h); pg.wait_for_selector(W); g = pg.evaluate(G); x = [round(pg.locator(q).bounding_box()['x']) for q in ('.pp-home .jh-cal__grid', '.pp-day:not(.pp-side)', '.pp-side')]; shot(pg, 'tri-' + str(w))
