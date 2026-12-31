@@ -20,7 +20,7 @@ def run():
         def go(pg, h): pg.evaluate('(h) => { location.hash = h; }', h); pg.wait_for_timeout(350)
         def shot(pg, n):
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, n + '.png'))
-        W = '.pp-day [data-rp-f=content]'; day = lambda pg, k: (pg.locator('[data-hm-day="' + k + '"]').click(), pg.wait_for_timeout(300)); sel = lambda pg: pg.locator('.pp-home [aria-current=date]').get_attribute('data-hm-day'); head = lambda pg: pg.locator('.pp-day .jh-panel__head h3').first.text_content(); dot = lambda k: k.replace('-', '. ')
+        W = '.pp-day [data-rp-f=content]'; day = lambda pg, k: (pg.locator('[data-hm-day="' + k + '"]').click(), pg.wait_for_timeout(300)); sel = lambda pg: pg.locator('.pp-home [aria-current=date]').get_attribute('data-hm-day'); head = lambda pg: pg.locator('.pp-day .jh-panel__head h3').first.text_content(); dot = lambda k: '. '.join(str(int(n)) for n in k.split('-')) + ' ('
         for w, h in [(1300, 920), (1000, 700)]:
             pg = fresh('#/pjt/p1/report/' + TODAY, w, h); g = pg.evaluate(G); shot(pg, 'merge-' + str(w)); ok(g['wide'] <= 0 and g['over'] <= 0 and g['innerw'] <= 0 and g['hit'] == 0 and g['bar'] <= 1 and g['save'] and (h < 900 or g['inner'] <= 1), '★ 일보 쓰기 ' + str(w) + '×' + str(h) + ': 달력과 함께 한 화면, 저장 버튼이 늘 보인다' + ('(입력칸 전부)' if h >= 900 else ''), g); pg.close()
         # 주소: 옛 주소로 와도 홈의 그 날짜가 열리고, 다른 날짜를 보다가 같은 링크를 다시 눌러도 그 날짜로
